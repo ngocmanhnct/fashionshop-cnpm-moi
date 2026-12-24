@@ -356,12 +356,6 @@ textarea:disabled {
   text-decoration: none;
 }
 
-.icon-link.active {
-  background: var(--primary-soft);
-  color: var(--primary);
-  font-weight: 600;
-}
-
 /* Công tắc sáng/tối (components/ThemeSwitch.jsx): núm che 1 trong 2 biểu tượng */
 .theme-switch {
   position: relative;

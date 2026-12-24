@@ -4,11 +4,13 @@ import AuthProvider from '../../src/context/AuthProvider';
 import { useAuth } from '../../src/hooks/useAuth';
 import * as authApi from '../../src/services/authApi';
 import { UNAUTHORIZED_EVENT } from '../../src/services/apiClient';
+import { getErrorMessage } from '../../src/services/errorMessage';
 import { getToken, saveToken } from '../../src/services/tokenStorage';
 
 vi.mock('../../src/services/authApi');
 
 const ACCOUNT = { id: 7, email: 'khach@example.com', role: 'CUSTOMER' };
+const ADMIN = { id: 1, email: 'admin@example.com', role: 'ADMIN' };
 const AUTH = { accessToken: 'token-moi', expiresIn: 3600, account: ACCOUNT };
 
 function renderAuth() {
@@ -92,6 +94,26 @@ describe('AuthProvider', () => {
     await act(() => result.current.register(payload));
     expect(authApi.register).toHaveBeenCalledWith(payload);
     expect(getToken()).toBe('token-dang-ky');
+  });
+
+  it('tài khoản quản trị đăng nhập thì được chỉ sang trang quản trị, không lưu token', async () => {
+    vi.mocked(authApi.login).mockResolvedValue({ ...AUTH, account: ADMIN });
+    const { result } = renderAuth();
+    const error = await result.current.login('admin@example.com', 'mat-khau').catch((e) => e);
+    expect(getErrorMessage(error)).toBe(
+      'Tài khoản quản trị không dùng được ở cửa hàng. Vui lòng đăng nhập ở trang quản trị.'
+    );
+    expect(result.current.user).toBeNull();
+    expect(getToken()).toBeNull();
+  });
+
+  it('token cũ là của tài khoản quản trị thì xóa, coi như chưa đăng nhập', async () => {
+    saveToken('token-admin', 3600);
+    vi.mocked(authApi.getMe).mockResolvedValue(ADMIN);
+    const { result } = renderAuth();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.user).toBeNull();
+    expect(getToken()).toBeNull();
   });
 
   it('API trả 401 thì đăng xuất', async () => {

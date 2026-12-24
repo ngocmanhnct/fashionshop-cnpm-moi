@@ -75,9 +75,6 @@ function Layout() {
     navigate('/');
   };
 
-  // Trang quản trị tự làm hiệu ứng cho phần nội dung, để menu bên trái đứng yên khi đổi mục.
-  const transitionKey = pathname.startsWith('/admin') ? '/admin' : pathname;
-
   return (
     <div className={promoHidden ? 'app is-promo-hidden' : 'app'}>
       <a href="#noi-dung" className="skip-link">
@@ -115,7 +112,7 @@ function Layout() {
       />
 
       <main id="noi-dung" className="page">
-        <div key={transitionKey} className="page-transition">
+        <div key={pathname} className="page-transition">
           <Outlet />
         </div>
       </main>
@@ -139,17 +136,11 @@ function useLoginState() {
  */
 function HeaderActions({ user, onLogout }) {
   const loginState = useLoginState();
-  const { mode: cartMode, count: cartCount } = useCart();
+  const { count: cartCount } = useCart();
   return (
     <nav className="header-actions" aria-label="Tài khoản">
       <span className="header-divider" aria-hidden="true" />
-      {user?.role === 'ADMIN' && (
-        <NavLink to="/admin" className="icon-link">
-          <Icon name="gauge" />
-          <span className="icon-link-label">Quản trị</span>
-        </NavLink>
-      )}
-      {user?.role === 'CUSTOMER' && (
+      {user && (
         <>
           <NavLink to="/orders" className="icon-link">
             <Icon name="receipt" />
@@ -158,18 +149,16 @@ function HeaderActions({ user, onLogout }) {
           <span className="header-divider" aria-hidden="true" />
         </>
       )}
-      {cartMode !== 'none' && (
-        <NavLink to="/cart" className="icon-link cart-link">
-          <Icon name="cart" />
-          <span className="icon-link-label">Giỏ hàng</span>
-          {cartCount > 0 && (
-            // key đổi theo số lượng: thêm hàng là badge được vẽ lại và "nảy" lên 1 lần.
-            <span key={cartCount} className="cart-badge" aria-label={`${cartCount} sản phẩm`}>
-              {cartCount > 99 ? '99+' : cartCount}
-            </span>
-          )}
-        </NavLink>
-      )}
+      <NavLink to="/cart" className="icon-link cart-link">
+        <Icon name="cart" />
+        <span className="icon-link-label">Giỏ hàng</span>
+        {cartCount > 0 && (
+          // key đổi theo số lượng: thêm hàng là badge được vẽ lại và "nảy" lên 1 lần.
+          <span key={cartCount} className="cart-badge" aria-label={`${cartCount} sản phẩm`}>
+            {cartCount > 99 ? '99+' : cartCount}
+          </span>
+        )}
+      </NavLink>
       {!user && (
         <>
           <NavLink to="/login" state={loginState} className="icon-link guest-link">
@@ -272,27 +261,18 @@ function DrawerAccount({ user, onLogout }) {
         <li>
           <Link to="/profile">Hồ sơ cá nhân</Link>
         </li>
-        {user.role === 'ADMIN' && (
-          <li>
-            <Link to="/admin">Quản trị</Link>
-          </li>
-        )}
-        {user.role === 'CUSTOMER' && (
-          <>
-            <li>
-              <Link to="/orders">Đơn hàng</Link>
-            </li>
-            <li>
-              <Link to="/offers">Ưu đãi của bạn</Link>
-            </li>
-            <li>
-              <Link to="/wishlist">Yêu thích</Link>
-            </li>
-            <li>
-              <Link to="/addresses">Sổ địa chỉ</Link>
-            </li>
-          </>
-        )}
+        <li>
+          <Link to="/orders">Đơn hàng</Link>
+        </li>
+        <li>
+          <Link to="/offers">Ưu đãi của bạn</Link>
+        </li>
+        <li>
+          <Link to="/wishlist">Yêu thích</Link>
+        </li>
+        <li>
+          <Link to="/addresses">Sổ địa chỉ</Link>
+        </li>
       </ul>
       <button type="button" className="btn btn-ghost" onClick={onLogout}>
         Đăng xuất

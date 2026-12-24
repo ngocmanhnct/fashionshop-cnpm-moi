@@ -163,12 +163,7 @@ describe('SurveyPage', () => {
     });
   });
 
-  it('bỏ qua khảo sát thì ghi nhận rồi về trang chủ; quản trị viên không có nút bỏ qua', async () => {
-    const { unmount } = renderSurvey(users.ADMIN);
-    await screen.findByRole('heading', { name: 'Bạn mua cho ai?' });
-    expect(screen.queryByRole('button', { name: 'Bỏ qua khảo sát' })).not.toBeInTheDocument();
-    unmount();
-
+  it('bỏ qua khảo sát thì ghi nhận rồi về trang chủ', async () => {
     renderSurvey();
     await userEvent.click(await screen.findByRole('button', { name: 'Bỏ qua khảo sát' }));
     expect(readLocalSurvey()).toEqual({ status: 'SKIPPED', answers: [] });

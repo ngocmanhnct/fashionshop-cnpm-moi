@@ -22,10 +22,6 @@ function AddToCart({ variant, missingTiers, onAdded }) {
   const [quantity, setQuantity] = useState(1);
   const [status, setStatus] = useState({ type: 'idle', message: '' });
 
-  if (mode === 'none') {
-    return <p className="muted">Tài khoản quản trị không dùng giỏ hàng.</p>;
-  }
-
   const inCart = variant
     ? (cart?.items.find((item) => item.variantId === variant.id)?.quantity ?? 0)
     : 0;

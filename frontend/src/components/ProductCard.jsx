@@ -10,7 +10,7 @@ import QuickAddDialog from './QuickAddDialog';
 /**
  * Thẻ sản phẩm trong lưới: ảnh và phần chữ là 1 liên kết tới trang chi tiết; nút trái tim và nút
  * "Thêm vào giỏ" nằm cạnh liên kết (không lồng trong liên kết). Điểm đánh giá chỉ hiện khi đã có
- * đánh giá, số đã bán chỉ hiện khi lớn hơn 0. Quản trị viên không thấy 2 nút.
+ * đánh giá, số đã bán chỉ hiện khi lớn hơn 0.
  * reason: lý do gợi ý (danh sách sản phẩm liên quan), không bắt buộc.
  * onClick: gọi khi khách mở sản phẩm, tức bấm vào thẻ hoặc mở hộp thêm vào giỏ (ghi lượt bấm gợi
  * ý), không bắt buộc.
@@ -20,7 +20,6 @@ function ProductCard({ product, reason, onClick, isNew = false }) {
   const { mode: cartMode } = useCart();
   const hasRating = product.ratingAverage != null;
   const hasSold = product.soldCount > 0;
-  const canBuy = cartMode !== 'none';
   return (
     <div className="product-card">
       <Link to={`/products/${product.id}`} className="product-card-link" onClick={onClick}>
@@ -30,7 +29,6 @@ function ProductCard({ product, reason, onClick, isNew = false }) {
             productId={product.id}
             categoryName={product.categoryName}
           />
-          {!product.inStock && !canBuy && <span className="badge badge-soldout">Hết hàng</span>}
           {isNew && <span className="badge badge-new">Mới</span>}
         </span>
         <span className="product-card-body">
@@ -56,7 +54,7 @@ function ProductCard({ product, reason, onClick, isNew = false }) {
         </span>
       </Link>
       <CardWishButton product={product} />
-      {canBuy && <CardCartButton product={product} ready={cartMode !== null} onOpen={onClick} />}
+      <CardCartButton product={product} ready={cartMode !== null} onOpen={onClick} />
     </div>
   );
 }

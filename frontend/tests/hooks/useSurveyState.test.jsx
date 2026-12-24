@@ -45,12 +45,6 @@ describe('useSurveyState', () => {
     expect(surveyApi.skipMySurvey).not.toHaveBeenCalled();
   });
 
-  it('quản trị viên không làm khảo sát', () => {
-    const { result } = renderSurvey({ id: 1, role: 'ADMIN' });
-    expect(result.current).toMatchObject({ status: null, loading: false });
-    expect(surveyApi.getMySurvey).not.toHaveBeenCalled();
-  });
-
   it('khách hàng đọc khảo sát của tài khoản', async () => {
     vi.mocked(surveyApi.getMySurvey).mockResolvedValue({ status: 'COMPLETED', answers: ANSWERS });
     const { result } = renderSurvey(customer());

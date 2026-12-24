@@ -1,5 +1,4 @@
 import { Link } from 'react-router';
-import { useAuth } from '../hooks/useAuth';
 import Icon from './Icon';
 import Outfit from './Outfit';
 
@@ -10,7 +9,6 @@ const PHOTOS = '/anh-trang-chu';
  * lọc sẵn. balosPath, autumnPath: đường dẫn của 2 ô nhỏ.
  */
 function HomeHero({ balosPath, autumnPath }) {
-  const { user } = useAuth();
   return (
     <section className="home-hero">
       <div className="hero-main">
@@ -28,11 +26,6 @@ function HomeHero({ balosPath, autumnPath }) {
               Khám phá ngay
               <Icon name="arrow" size={18} />
             </Link>
-            {user?.role === 'ADMIN' && (
-              <Link to="/admin" className="btn btn-lg hero-admin">
-                Vào trang quản trị
-              </Link>
-            )}
           </div>
         </div>
         <Outfit />

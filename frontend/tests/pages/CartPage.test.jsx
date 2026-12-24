@@ -91,7 +91,7 @@ describe('CartPage', () => {
     expect(cart.dismissNotices).toHaveBeenCalled();
   });
 
-  it('giỏ trống, đang tải, tải lỗi, quản trị viên', async () => {
+  it('giỏ trống, đang tải, tải lỗi', async () => {
     const { unmount } = renderCart({ cart: { ...CART, items: [] } });
     expect(screen.getByText('Giỏ hàng của bạn đang trống.')).toBeInTheDocument();
     unmount();
@@ -104,10 +104,6 @@ describe('CartPage', () => {
     expect(screen.getByText('Không tải được giỏ hàng')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
     expect(failed.cart.refresh).toHaveBeenCalledTimes(2);
-    failed.unmount();
-
-    renderCart({ mode: 'none', cart: null });
-    expect(screen.getByText('Tài khoản quản trị không dùng giỏ hàng.')).toBeInTheDocument();
   });
 
   it('hiện "Thường được mua cùng" theo các sản phẩm trong giỏ', async () => {

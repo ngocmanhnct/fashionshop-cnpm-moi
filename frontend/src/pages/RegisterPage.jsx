@@ -37,7 +37,7 @@ function RegisterPage() {
   // Đăng ký xong là đã đăng nhập: về trang đang muốn vào trước khi bị đưa tới đăng nhập/đăng ký
   // (vd bước thanh toán, US-08), không có thì về trang chủ.
   if (user) {
-    return <Navigate to={landingPath(user, location.state?.from)} replace />;
+    return <Navigate to={landingPath(location.state?.from)} replace />;
   }
 
   // Lỗi thấy được ngay khi gõ; sửa ô nào thì bỏ lỗi cũ (của lần gửi trước) ở ô đó.

@@ -26,10 +26,6 @@ function CartPage() {
     });
   }, [refresh]);
 
-  if (mode === 'none') {
-    return <p className="muted">Tài khoản quản trị không dùng giỏ hàng.</p>;
-  }
-
   const handleCheckout = () => {
     if (mode === 'guest') {
       navigate('/login', { state: { from: '/checkout' } });

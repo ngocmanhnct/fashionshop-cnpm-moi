@@ -18,8 +18,9 @@ function AuthProvider({ children }) {
         assertRole(account);
         setUser(account);
       })
-      // Token sai, tài khoản không còn hoặc không phải quản trị viên thì xóa token. Lỗi khác (mất mạng, backend đang khởi
-      // động) thì giữ token: tải lại trang là vào lại được, không bắt đăng nhập lại.
+      // Token sai, tài khoản không còn hoặc không phải quản trị viên thì xóa token. Lỗi khác (mất
+      // mạng, backend đang khởi động) thì giữ token: tải lại trang là vào lại được, không bắt đăng
+      // nhập lại.
       .catch((error) => {
         if ([401, 403, 404].includes(error?.response?.status)) clearToken();
       })

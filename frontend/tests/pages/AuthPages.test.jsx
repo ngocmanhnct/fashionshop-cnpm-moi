@@ -58,7 +58,7 @@ describe('LoginPage', () => {
     expect(screen.getByRole('button', { name: 'Đăng nhập' })).toBeEnabled();
   });
 
-  it('đã đăng nhập thì về trang đang muốn vào, không có thì theo vai trò', () => {
+  it('đã đăng nhập thì về trang đang muốn vào, không có thì về trang chủ', () => {
     const { unmount } = renderWithContext(<LoginPage />, {
       auth: authValue({ user: users.CUSTOMER }),
       path: '/login',
@@ -66,17 +66,8 @@ describe('LoginPage', () => {
     });
     expect(screen.getByTestId('location')).toHaveTextContent('/checkout');
     unmount();
-    renderWithContext(<LoginPage />, { auth: authValue({ user: users.ADMIN }), path: '/login' });
-    expect(screen.getByTestId('location')).toHaveTextContent('/admin');
-  });
-
-  it('admin bấm đăng nhập khi đang xem cửa hàng vẫn vào trang quản trị', () => {
-    renderWithContext(<LoginPage />, {
-      auth: authValue({ user: users.ADMIN }),
-      path: '/login',
-      state: { from: '/products/5' },
-    });
-    expect(screen.getByTestId('location')).toHaveTextContent(/^\/admin$/);
+    renderWithContext(<LoginPage />, { auth: authValue({ user: users.CUSTOMER }), path: '/login' });
+    expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/);
   });
 
   it('liên kết đăng ký giữ trang đang muốn vào', async () => {

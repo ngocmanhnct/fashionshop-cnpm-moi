@@ -175,7 +175,7 @@ describe('HomePage', () => {
     expect(within(steps).getByText('02')).toBeInTheDocument();
   });
 
-  it('quản trị viên có lối vào trang quản trị; chưa có danh mục, sản phẩm thì ẩn hoặc báo trống', async () => {
+  it('chưa có danh mục, sản phẩm thì ẩn hoặc báo trống', async () => {
     vi.mocked(productApi.searchProducts).mockResolvedValue({
       content: [],
       page: 0,
@@ -183,11 +183,7 @@ describe('HomePage', () => {
       totalElements: 0,
     });
     vi.mocked(catalogApi.getCategories).mockResolvedValue([]);
-    renderWithContext(<HomePage />, { auth: authValue({ user: users.ADMIN }) });
-    expect(screen.getByRole('link', { name: 'Vào trang quản trị' })).toHaveAttribute(
-      'href',
-      '/admin'
-    );
+    renderWithContext(<HomePage />);
     expect(await screen.findByText('Chưa có sản phẩm nào.')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Khám phá danh mục' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Khám phá bộ sưu tập' })).toHaveAttribute(

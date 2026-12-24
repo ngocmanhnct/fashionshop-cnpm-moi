@@ -28,11 +28,8 @@ describe('Khung trang', () => {
     expect(screen.getByText('Nội dung trang')).toBeInTheDocument();
   });
 
-  it.each([
-    ['quản trị viên', users.ADMIN],
-    ['người chưa đăng nhập', null],
-  ])('%s chỉ thấy nội dung, không có menu của khách', (_, user) => {
-    renderAccount(user);
+  it('người chưa đăng nhập chỉ thấy nội dung, không có menu của khách', () => {
+    renderAccount(null);
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
     expect(screen.getByText('Nội dung trang')).toBeInTheDocument();
   });

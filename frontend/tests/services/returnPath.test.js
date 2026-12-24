@@ -6,7 +6,6 @@ import {
   safeReturnPath,
   takeReturnPath,
 } from '../../src/services/returnPath';
-import { users } from '../renderWithContext';
 
 describe('returnPath', () => {
   afterEach(() => {
@@ -45,12 +44,10 @@ describe('returnPath', () => {
     expect(takeReturnPath()).toBeNull();
   });
 
-  it('trang sau khi đăng nhập hợp với vai trò', () => {
-    expect(landingPath(users.CUSTOMER, '/checkout')).toBe('/checkout');
-    expect(landingPath(users.CUSTOMER, '/admin/orders')).toBe('/');
-    expect(landingPath(users.CUSTOMER, undefined)).toBe('/');
-    expect(landingPath(users.ADMIN, '/admin/orders')).toBe('/admin/orders');
-    expect(landingPath(users.ADMIN, '/profile')).toBe('/profile');
-    expect(landingPath(users.ADMIN, '/products/5')).toBe('/admin');
+  it('trang sau khi đăng nhập: trang đang muốn vào, không có thì trang chủ', () => {
+    expect(landingPath('/checkout')).toBe('/checkout');
+    expect(landingPath(undefined)).toBe('/');
+    expect(landingPath('/login')).toBe('/');
+    expect(landingPath('//evil.example')).toBe('/');
   });
 });

@@ -1,10 +1,7 @@
 import { Route, Routes } from 'react-router';
 import AccountLayout from './components/AccountLayout';
-import AdminLayout from './components/AdminLayout';
 import AuthLayout from './components/AuthLayout';
 import Layout from './components/Layout';
-import RequireAdmin from './components/RequireAdmin';
-import RequireCustomer from './components/RequireCustomer';
 import RequireLogin from './components/RequireLogin';
 import AddressesPage from './pages/AddressesPage';
 import CartPage from './pages/CartPage';
@@ -25,20 +22,6 @@ import ResetPasswordPage from './pages/ResetPasswordPage';
 import SurveyPage from './pages/SurveyPage';
 import VnPayReturnPage from './pages/VnPayReturnPage';
 import WishlistPage from './pages/WishlistPage';
-import BrandAdminPage from './pages/admin/BrandAdminPage';
-import CategoryAdminPage from './pages/admin/CategoryAdminPage';
-import CustomerDetailPage from './pages/admin/CustomerDetailPage';
-import CustomerListPage from './pages/admin/CustomerListPage';
-import DashboardPage from './pages/admin/DashboardPage';
-import OrderAdminDetailPage from './pages/admin/OrderAdminDetailPage';
-import OrderListPage from './pages/admin/OrderListPage';
-import ProductCreatePage from './pages/admin/ProductCreatePage';
-import ProductEditPage from './pages/admin/ProductEditPage';
-import ProductListPage from './pages/admin/ProductListPage';
-import RecommendationStatsPage from './pages/admin/RecommendationStatsPage';
-import SegmentDetailPage from './pages/admin/SegmentDetailPage';
-import SegmentPage from './pages/admin/SegmentPage';
-import VoucherAdminPage from './pages/admin/VoucherAdminPage';
 
 function App() {
   return (
@@ -58,50 +41,50 @@ function App() {
         <Route
           path="checkout"
           element={
-            <RequireCustomer>
+            <RequireLogin>
               <CheckoutPage />
-            </RequireCustomer>
+            </RequireLogin>
           }
         />
         <Route element={<AccountLayout />}>
           <Route
             path="orders"
             element={
-              <RequireCustomer>
+              <RequireLogin>
                 <OrdersPage />
-              </RequireCustomer>
+              </RequireLogin>
             }
           />
           <Route
             path="orders/:id"
             element={
-              <RequireCustomer>
+              <RequireLogin>
                 <OrderDetailPage />
-              </RequireCustomer>
+              </RequireLogin>
             }
           />
           <Route
             path="addresses"
             element={
-              <RequireCustomer>
+              <RequireLogin>
                 <AddressesPage />
-              </RequireCustomer>
+              </RequireLogin>
             }
           />
           <Route
             path="wishlist"
             element={
-              <RequireCustomer>
+              <RequireLogin>
                 <WishlistPage />
-              </RequireCustomer>
+              </RequireLogin>
             }
           />
           <Route
             path="offers"
             element={
-              <RequireCustomer>
+              <RequireLogin>
                 <OffersPage />
-              </RequireCustomer>
+              </RequireLogin>
             }
           />
           <Route
@@ -116,29 +99,6 @@ function App() {
         <Route path="survey" element={<SurveyPage />} />
         <Route path="payment/vnpay-return" element={<VnPayReturnPage />} />
         <Route path="health" element={<HealthCheckPage />} />
-        <Route
-          path="admin"
-          element={
-            <RequireAdmin>
-              <AdminLayout />
-            </RequireAdmin>
-          }
-        >
-          <Route index element={<DashboardPage />} />
-          <Route path="products" element={<ProductListPage />} />
-          <Route path="products/new" element={<ProductCreatePage />} />
-          <Route path="products/:id" element={<ProductEditPage />} />
-          <Route path="categories" element={<CategoryAdminPage />} />
-          <Route path="brands" element={<BrandAdminPage />} />
-          <Route path="orders" element={<OrderListPage />} />
-          <Route path="orders/:id" element={<OrderAdminDetailPage />} />
-          <Route path="customers" element={<CustomerListPage />} />
-          <Route path="customers/:id" element={<CustomerDetailPage />} />
-          <Route path="segments" element={<SegmentPage />} />
-          <Route path="segments/:code" element={<SegmentDetailPage />} />
-          <Route path="vouchers" element={<VoucherAdminPage />} />
-          <Route path="recommendations" element={<RecommendationStatsPage />} />
-        </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

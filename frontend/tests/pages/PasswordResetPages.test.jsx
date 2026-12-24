@@ -85,10 +85,10 @@ describe('ResetPasswordPage', () => {
   });
 
   it('đang đăng nhập tài khoản khác thì báo trước, đặt xong đăng xuất để đăng nhập lại', async () => {
-    const auth = authValue({ user: users.ADMIN });
+    const auth = authValue({ user: users.CUSTOMER });
     renderWithContext(<ResetPasswordPage />, { auth, path: '/reset-password?token=abc' });
     expect(screen.getByRole('status')).toHaveTextContent(
-      'Bạn đang đăng nhập bằng admin@example.com'
+      'Bạn đang đăng nhập bằng khach@example.com'
     );
     await fill('matkhaumoi2');
     expect(auth.logout).toHaveBeenCalledTimes(1);

@@ -54,15 +54,7 @@ export function takeReturnPath() {
   }
 }
 
-/**
- * Trang mở ra ngay sau khi đăng nhập: trang đang muốn vào nếu hợp với vai trò, không thì trang mặc
- * định (admin vào /admin, khách về trang chủ). Admin bấm "Đăng nhập" khi đang xem cửa hàng vẫn vào
- * trang quản trị; khách không bị đưa vào trang quản trị rồi bị đẩy ra.
- */
-export function landingPath(user, from) {
-  const path = safeReturnPath(from);
-  if (user?.role === 'ADMIN') {
-    return path && (path.startsWith('/admin') || path.startsWith('/profile')) ? path : '/admin';
-  }
-  return path && !path.startsWith('/admin') ? path : '/';
+/** Trang mở ra ngay sau khi đăng nhập: trang đang muốn vào, không có thì trang chủ. */
+export function landingPath(from) {
+  return safeReturnPath(from) ?? '/';
 }

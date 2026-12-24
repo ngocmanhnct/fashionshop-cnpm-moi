@@ -9,8 +9,8 @@ import { getErrorMessage, getFieldErrors } from '../services/errorMessage';
 const EMPTY_PASSWORDS = { currentPassword: '', newPassword: '', confirmPassword: '' };
 
 /**
- * Trang /profile (chức năng 21): sửa họ tên, giới tính, ngày sinh và đổi mật khẩu. Dùng cho cả
- * khách hàng lẫn quản trị viên; email không đổi được.
+ * Trang /profile (chức năng 21): sửa họ tên, giới tính, ngày sinh và đổi mật khẩu; email không đổi
+ * được.
  */
 function ProfilePage() {
   const { user } = useAuth();

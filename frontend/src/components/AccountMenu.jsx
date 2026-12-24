@@ -60,28 +60,24 @@ function AccountMenu({ user, onLogout }) {
             Hồ sơ
           </Link>
         </li>
-        {user.role === 'CUSTOMER' && (
-          <>
-            <li>
-              <Link to="/wishlist" onClick={close}>
-                <Icon name="heart" size={18} />
-                Yêu thích
-              </Link>
-            </li>
-            <li>
-              <Link to="/offers" onClick={close}>
-                <Icon name="ticket" size={18} />
-                Ưu đãi
-              </Link>
-            </li>
-            <li>
-              <Link to="/addresses" onClick={close}>
-                <Icon name="pin" size={18} />
-                Sổ địa chỉ
-              </Link>
-            </li>
-          </>
-        )}
+        <li>
+          <Link to="/wishlist" onClick={close}>
+            <Icon name="heart" size={18} />
+            Yêu thích
+          </Link>
+        </li>
+        <li>
+          <Link to="/offers" onClick={close}>
+            <Icon name="ticket" size={18} />
+            Ưu đãi
+          </Link>
+        </li>
+        <li>
+          <Link to="/addresses" onClick={close}>
+            <Icon name="pin" size={18} />
+            Sổ địa chỉ
+          </Link>
+        </li>
         <li>
           <button type="button" onClick={handleLogout}>
             <Icon name="logout" size={18} />
