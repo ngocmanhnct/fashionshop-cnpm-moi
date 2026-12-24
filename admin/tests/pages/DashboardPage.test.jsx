@@ -106,9 +106,9 @@ describe('DashboardPage', () => {
     expect(within(statuses).getByText('Đang giao').closest('li')).toHaveClass('is-empty');
     expect(document.querySelector('.status-donut-chart')).toHaveTextContent('5 đơn');
 
-    expect(screen.getByRole('link', { name: 'Giày chạy bộ' })).toHaveAttribute(
-      'href',
-      '/products/7'
+    expect(screen.getByRole('button', { name: 'Giày chạy bộ' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog'
     );
   });
 

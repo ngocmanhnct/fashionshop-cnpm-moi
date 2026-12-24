@@ -1,11 +1,15 @@
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
+import DetailTrigger from '../components/DetailTrigger';
+import OrderDetailModal from '../components/OrderDetailModal';
 import Pagination from '../components/Pagination';
+import RowAction from '../components/RowAction';
 import { useApiData } from '../hooks/useApiData';
 import { getErrorMessage } from '../services/errorMessage';
 import { formatPrice } from '../services/format';
 import { searchOrders } from '../services/orderAdminApi';
 import {
   formatDateTime,
+  needsHandling,
   ORDER_STATUS_LABELS,
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
@@ -121,6 +125,7 @@ function OrderListPage() {
                 <th>Tổng tiền</th>
                 <th>Thanh toán</th>
                 <th>Trạng thái</th>
+                <th className="actions">Thao tác</th>
               </tr>
             </thead>
             <tbody>
@@ -128,7 +133,9 @@ function OrderListPage() {
                 <tr key={o.id}>
                   <td className="stt">{rowNumber(result.page, index)}</td>
                   <td>
-                    <Link to={`/orders/${o.id}`}>#{o.id}</Link>
+                    <DetailTrigger detail={OrderDetailModal} id={o.id}>
+                      #{o.id}
+                    </DetailTrigger>
                   </td>
                   <td>{formatDateTime(o.createdAt)}</td>
                   <td>
@@ -155,11 +162,16 @@ function OrderListPage() {
                       {ORDER_STATUS_LABELS[o.status]}
                     </span>
                   </td>
+                  <td className="actions">
+                    {needsHandling(o.status, o.refundStatus) && (
+                      <RowAction icon="pencil" label="Xử lý đơn" to={`/orders/${o.id}`} />
+                    )}
+                  </td>
                 </tr>
               ))}
               {result.content.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="muted">
+                  <td colSpan={10} className="muted">
                     Không có đơn hàng nào.
                   </td>
                 </tr>

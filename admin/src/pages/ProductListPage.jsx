@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import DetailTrigger from '../components/DetailTrigger';
 import Pagination from '../components/Pagination';
+import ProductDetailModal from '../components/ProductDetailModal';
 import RowAction from '../components/RowAction';
 import { useConfirm } from '../hooks/useConfirm';
 import { useToast } from '../hooks/useToast';
@@ -144,7 +146,9 @@ function ProductListPage() {
                     )}
                   </td>
                   <td>
-                    <Link to={`/products/${p.id}`}>{p.name}</Link>
+                    <DetailTrigger detail={ProductDetailModal} id={p.id}>
+                      {p.name}
+                    </DetailTrigger>
                     {p.deleted && <span className="badge">Ngừng bán</span>}
                   </td>
                   <td>{p.categoryName}</td>
@@ -154,13 +158,16 @@ function ProductListPage() {
                     {p.totalStock} ({p.variantCount} biến thể)
                   </td>
                   <td className="actions">
-                    <RowAction
-                      icon={p.deleted ? 'eye' : 'pencil'}
-                      label={p.deleted ? 'Xem' : 'Sửa'}
-                      to={`/products/${p.id}`}
-                    />
                     {!p.deleted && (
-                      <RowAction icon="trash" label="Xóa" danger onClick={() => handleDelete(p)} />
+                      <>
+                        <RowAction icon="pencil" label="Sửa" to={`/products/${p.id}`} />
+                        <RowAction
+                          icon="trash"
+                          label="Xóa"
+                          danger
+                          onClick={() => handleDelete(p)}
+                        />
+                      </>
                     )}
                   </td>
                 </tr>

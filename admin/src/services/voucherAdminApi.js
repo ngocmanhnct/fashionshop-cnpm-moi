@@ -11,6 +11,11 @@ export function searchVouchers({ keyword, page = 0, size = PAGE_SIZE }) {
     .then((res) => res.data);
 }
 
+/** Một mã theo id, cùng dạng với dòng trong danh sách. */
+export function getVoucher(id) {
+  return apiClient.get(`${BASE}/${id}`).then((res) => res.data);
+}
+
 /** Tạo mã mới (đang bật). */
 export function createVoucher(voucher) {
   return apiClient.post(BASE, voucher).then((res) => res.data);

@@ -32,7 +32,8 @@ function ProductEditPage() {
     getProduct(id)
       .then((p) => {
         setProduct(p);
-        setInfo(toProductInfoForm(p));
+        // Tải lại sau khi sửa biến thể: giữ phần thông tin đang gõ mà chưa lưu.
+        setInfo((current) => current ?? toProductInfoForm(p));
       })
       .catch((err) => setError(getErrorMessage(err, 'Không tải được sản phẩm')));
   }, [id]);

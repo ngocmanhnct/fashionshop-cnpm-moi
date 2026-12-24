@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
+import CustomerDetailModal from '../components/CustomerDetailModal';
+import DetailTrigger from '../components/DetailTrigger';
 import Pagination from '../components/Pagination';
 import ShareBars from '../components/ShareBars';
 import StatTile from '../components/StatTile';
+import VoucherDetailModal from '../components/VoucherDetailModal';
 import VoucherForm from '../components/VoucherForm';
 import { useApiData } from '../hooks/useApiData';
 import { useConfirm } from '../hooks/useConfirm';
@@ -266,7 +269,7 @@ function NextAction({ profile, campaigns }) {
         {running ? (
           <>
             <p className="small">
-              <span className="status status-delivered">Đang chạy</span> Mã{' '}
+              <span className="status status-active">Đang chạy</span> Mã{' '}
               <strong className="voucher-code">{running.voucher.code}</strong> (
               {describeDiscount(running.voucher)}), mỗi khách dùng trong {running.validDays} ngày kể
               từ khi nhận. Đã tặng {formatNumber(running.recipientCount)} khách, hết chương trình
@@ -500,7 +503,13 @@ function CampaignResults({ campaigns, onPageChange }) {
                     <td className="stt">{rowNumber(result.page, index)}</td>
                     <td className="small">{formatDateTime(c.createdAt)}</td>
                     <td>
-                      <strong className="voucher-code">{c.voucher.code}</strong>
+                      <DetailTrigger
+                        detail={VoucherDetailModal}
+                        voucher={c.voucher}
+                        className="voucher-code"
+                      >
+                        {c.voucher.code}
+                      </DetailTrigger>
                       <div className="small">{describeDiscount(c.voucher)}</div>
                       <div className="muted small">
                         {VOUCHER_STATUS_LABELS[c.voucher.status] ?? c.voucher.status}
@@ -593,7 +602,9 @@ function CareList({ code }) {
                 <tr key={c.accountId}>
                   <td className="stt">{rowNumber(result.page, index)}</td>
                   <td>
-                    <Link to={`/customers/${c.accountId}`}>{c.fullName}</Link>
+                    <DetailTrigger detail={CustomerDetailModal} id={c.accountId}>
+                      {c.fullName}
+                    </DetailTrigger>
                     <div className="muted small">{c.email}</div>
                   </td>
                   <td>{formatNumber(c.orders)}</td>

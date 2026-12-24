@@ -35,6 +35,7 @@ describe('App', () => {
     ['/', 'Bảng điều khiển'],
     ['/products', 'Sản phẩm'],
     ['/products/new', 'Thêm sản phẩm'],
+    ['/vouchers/new', 'Tạo mã giảm giá'],
     ['/categories', 'Danh mục'],
     ['/brands', 'Thương hiệu'],
     ['/orders', 'Đơn hàng'],
@@ -53,6 +54,7 @@ describe('App', () => {
     ['/products/5', '/api/admin/products/5'],
     ['/orders/5', '/api/admin/orders/5'],
     ['/customers/5', '/api/admin/customers/5'],
+    ['/vouchers/5', '/api/admin/vouchers/5'],
     ['/segments', '/api/admin/segments'],
     ['/segments/VIP', '/api/admin/segments/VIP'],
   ])('%s tải đúng dữ liệu của mục đó', async (path, url) => {

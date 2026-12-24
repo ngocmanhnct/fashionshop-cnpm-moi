@@ -19,6 +19,8 @@ import RecommendationStatsPage from './pages/RecommendationStatsPage';
 import SegmentDetailPage from './pages/SegmentDetailPage';
 import SegmentPage from './pages/SegmentPage';
 import VoucherAdminPage from './pages/VoucherAdminPage';
+import VoucherCreatePage from './pages/VoucherCreatePage';
+import VoucherEditPage from './pages/VoucherEditPage';
 
 function App() {
   return (
@@ -45,6 +47,8 @@ function App() {
           <Route path="segments" element={<SegmentPage />} />
           <Route path="segments/:code" element={<SegmentDetailPage />} />
           <Route path="vouchers" element={<VoucherAdminPage />} />
+          <Route path="vouchers/new" element={<VoucherCreatePage />} />
+          <Route path="vouchers/:id" element={<VoucherEditPage />} />
           <Route path="recommendations" element={<RecommendationStatsPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="*" element={<NotFoundPage />} />

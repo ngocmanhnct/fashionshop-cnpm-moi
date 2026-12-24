@@ -35,13 +35,13 @@
   /* Chữ tím than cỡ lớn ở trang đăng nhập; lớp phủ sau hộp thoại */
   --heading-strong: var(--deep);
   --scrim: var(--deep);
-  /* Màu các trạng thái đơn trên vòng tròn tỷ lệ: đã kiểm tra người mù màu vẫn phân biệt được 2 phần
-     cạnh nhau, đổi màu thì kiểm tra lại */
-  --chart-pending: #4c35d0;
-  --chart-processing: #a78bfa;
-  --chart-shipping: #0f9fbf;
-  --chart-delivered: #15803d;
-  --chart-cancelled: #f59e42;
+  /* Màu các trạng thái đơn trên vòng tròn tỷ lệ, cùng tông với nhãn .status-*: đã kiểm tra người mù màu
+     vẫn phân biệt được mọi cặp, đổi màu thì kiểm tra lại */
+  --chart-pending: #fbbf24;
+  --chart-processing: #7e22ce;
+  --chart-shipping: #4f8ff7;
+  --chart-delivered: #14532d;
+  --chart-cancelled: #ef4444;
   /* Biểu tượng tròn, nền ô số liệu: xanh dương (các màu khác dùng lại màu trạng thái, nhãn) */
   --info-bg: #e4edff;
   --info-text: #2857d9;
@@ -63,13 +63,15 @@
   --error-text: #a11d24;
   --warning-bg: #fff4dc;
   --warning-text: #7c5205;
-  /* Nhãn phân nhóm khách hàng */
-  --tag-gold-bg: #fdf1d8;
-  --tag-gold-text: #8a5a00;
-  --tag-teal-bg: #e6f4f7;
-  --tag-teal-text: #1b6474;
-  --tag-orange-bg: #fff0e3;
-  --tag-orange-text: #9a4a0b;
+  /* Nhãn phân nhóm khách hàng, trạng thái: các màu đủ xa nhau để không nhầm */
+  --tag-gold-bg: #fdeea6;
+  --tag-gold-text: #6b5000;
+  --tag-teal-bg: #c9eef9;
+  --tag-teal-text: #0b5872;
+  --tag-orange-bg: #ffdcc2;
+  --tag-orange-text: #8f3d06;
+  --tag-violet-bg: #f3e6ff;
+  --tag-violet-text: #7e22ce;
   /* Chữ: Plus Jakarta Sans (đậm, hiện đại) cho tiêu đề, Be Vietnam Pro cho nội dung */
   --font-body: 'Be Vietnam Pro', system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-heading: 'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, sans-serif;
@@ -121,11 +123,11 @@
   --on-deep-muted: #b7b2cc;
   --heading-strong: var(--text);
   --scrim: #04030c;
-  --chart-pending: #7045e8;
-  --chart-processing: #a488f0;
-  --chart-shipping: #1494b8;
-  --chart-delivered: #23803a;
-  --chart-cancelled: #d08c30;
+  --chart-pending: #facc15;
+  --chart-processing: #c084fc;
+  --chart-shipping: #2563eb;
+  --chart-delivered: #34c07a;
+  --chart-cancelled: #dc2626;
   --info-bg: #1c2d5e;
   --info-text: #a9c1ff;
   --sidebar-wave: rgb(132 92 246 / 16%);
@@ -138,16 +140,32 @@
   --error-text: #ffb0b8;
   --warning-bg: #40310f;
   --warning-text: #f7d27e;
-  --tag-gold-bg: #40310f;
-  --tag-gold-text: #f7d27e;
-  --tag-teal-bg: #12363f;
-  --tag-teal-text: #8bd8e8;
-  --tag-orange-bg: #43260f;
+  --tag-gold-bg: #4a420c;
+  --tag-gold-text: #f9e47c;
+  --tag-teal-bg: #0c435a;
+  --tag-teal-text: #8bdcf8;
+  --tag-orange-bg: #5e2c0c;
   --tag-orange-text: #ffbd8a;
+  --tag-violet-bg: #3f2163;
+  --tag-violet-text: #dcb8ff;
   --shadow-soft: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 14px rgb(0 0 0 / 22%);
   --shadow-card: 0 22px 40px -22px rgb(0 0 0 / 80%);
 
   color-scheme: dark;
+}
+
+/* Ẩn thanh cuộn của mọi khối cuộn bên trong trang (hộp thoại, menu, danh sách...): thanh cuộn vuông
+   che mất góc bo. Vẫn cuộn được bằng chuột, cảm ứng, bàn phím. Thanh cuộn của cả trang giữ nguyên. */
+body * {
+  scrollbar-width: none;
+}
+
+/* Giữ lại ở bảng rộng (kéo ngang bằng chuột) và ô nhập nhiều dòng */
+.admin-content,
+.table-scroll,
+select,
+textarea {
+  scrollbar-width: auto;
 }
 
 * {
@@ -1167,8 +1185,6 @@ textarea:disabled {
   padding: 14px 12px;
   overflow: hidden auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 25%) transparent;
 }
 
 .sidebar-nav ul {
@@ -1522,10 +1538,6 @@ textarea:disabled {
   color: var(--muted);
 }
 
-.row-new td {
-  background: color-mix(in srgb, var(--primary) 4%, transparent);
-}
-
 .badge {
   display: inline-block;
   margin-left: 8px;
@@ -1534,6 +1546,12 @@ textarea:disabled {
   border-radius: var(--radius-pill);
   background: var(--warning-bg);
   color: var(--warning-text);
+}
+
+/* Mã chỉ dành cho khách được tặng: khác màu vàng của tình trạng mã nằm cùng hàng */
+.badge-private {
+  background: var(--tag-violet-bg);
+  color: var(--tag-violet-text);
 }
 
 .thumb {
@@ -1635,6 +1653,7 @@ legend {
   width: min(400px, 100%);
 }
 
+.variant-dialog h2,
 .confirm-dialog h2 {
   margin: 0;
   font-size: 1.15rem;
@@ -1652,6 +1671,119 @@ legend {
   justify-content: flex-end;
   gap: 10px;
   margin-top: 20px;
+}
+
+/* Tên, mã trong bảng bấm vào mở hộp chi tiết: trông như liên kết (components/DetailTrigger.jsx) */
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+}
+
+.link-button.voucher-code {
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  font-weight: 700;
+}
+
+/* Hộp xem chi tiết (components/DetailModal.jsx) */
+.detail-modal {
+  width: min(720px, 100%);
+}
+
+.detail-modal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 14px;
+}
+
+.detail-modal-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.detail-modal h3 {
+  margin: 18px 0 8px;
+  font-size: 1rem;
+}
+
+.detail-modal .checkout-section {
+  margin: 16px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.detail-modal .checkout-section h2 {
+  margin-bottom: 8px;
+  font-size: 1rem;
+}
+
+.detail-modal .table {
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.detail-text {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.detail-images {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  overflow-x: auto;
+}
+
+.detail-images img {
+  flex: none;
+  width: 96px;
+  height: 120px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+/* Nút luôn thấy khi nội dung dài phải cuộn */
+.detail-modal-actions {
+  position: sticky;
+  bottom: -20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 20px -20px -20px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.variant-manager {
+  margin-top: 24px;
+}
+
+.variant-manager-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.variant-manager-head h2 {
+  margin: 0;
 }
 
 /* Thông báo nổi góc phải trên (components/Toast.jsx): nằm dưới thanh trên cùng */
@@ -1739,12 +1871,12 @@ body:has(.auth-layout) .toast {
 }
 
 /* Tên sản phẩm trong danh sách: chữ thường như thẻ sản phẩm, không phải màu liên kết */
-.order-line a {
+.order-line .link-button {
   color: var(--text);
   font-weight: 500;
 }
 
-.order-line a:hover {
+.order-line .link-button:hover {
   color: var(--primary);
 }
 
@@ -1794,13 +1926,27 @@ body:has(.auth-layout) .toast {
   color: var(--warning-text);
 }
 
+/* Mỗi trạng thái đơn 1 màu riêng: chờ xử lý vàng (.status), đang xử lý tím, đang giao xanh dương,
+   đã giao xanh lá, đã hủy đỏ */
+.status-processing {
+  background: var(--tag-violet-bg);
+  color: var(--tag-violet-text);
+}
+
 .status-shipping,
-.status-delivered {
+.status-scheduled {
+  background: var(--info-bg);
+  color: var(--info-text);
+}
+
+.status-delivered,
+.status-active {
   background: var(--success-bg);
   color: var(--success-text);
 }
 
-.status-cancelled {
+.status-cancelled,
+.status-expired {
   background: var(--error-bg);
   color: var(--error-text);
 }
@@ -1870,8 +2016,8 @@ body:has(.auth-layout) .toast {
 }
 
 .segment-new {
-  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
-  color: var(--primary-hover);
+  background: var(--tag-violet-bg);
+  color: var(--tag-violet-text);
 }
 
 .segment-at-risk {
@@ -2816,7 +2962,7 @@ body:has(.auth-layout) .toast {
   }
 }
 
-.dash-top-table td a {
+.dash-top-table td .link-button {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;

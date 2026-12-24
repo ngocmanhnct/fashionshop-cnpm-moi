@@ -27,7 +27,7 @@ export const ADMIN_SECTIONS = [
       {
         to: '/products',
         label: 'Sản phẩm',
-        child: 'Chi tiết sản phẩm',
+        child: 'Sửa sản phẩm',
         children: { new: 'Thêm sản phẩm' },
       },
       { to: '/categories', label: 'Danh mục' },
@@ -47,6 +47,8 @@ export const ADMIN_SECTIONS = [
       {
         to: '/vouchers',
         label: 'Mã giảm giá',
+        child: 'Sửa mã giảm giá',
+        children: { new: 'Tạo mã giảm giá' },
       },
     ],
   },

@@ -4,10 +4,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import BrandAdminPage from '../../src/pages/BrandAdminPage';
 import CategoryAdminPage from '../../src/pages/CategoryAdminPage';
 import { brandAdminApi, categoryAdminApi } from '../../src/services/adminCatalogApi';
+import * as catalogApi from '../../src/services/catalogApi';
 import { answerConfirm } from '../confirmDialog';
 import { renderWithContext } from '../renderWithContext';
 
 vi.mock('../../src/services/adminCatalogApi');
+vi.mock('../../src/services/catalogApi');
 
 const pageOf = (content, page = 0, totalElements = content.length) => ({
   content,
@@ -38,17 +40,40 @@ describe('Trang quản lý danh mục, thương hiệu', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     await userEvent.click(within(row).getByRole('button', { name: 'Sửa' }));
-    const input = within(row).getByRole('textbox');
+    const dialog = screen.getByRole('dialog', { name: 'Sửa danh mục' });
+    expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
+    const input = within(dialog).getByRole('textbox');
     expect(input).toHaveFocus();
+    expect(input).toHaveValue('Balo');
     await userEvent.clear(input);
     await userEvent.type(input, 'Balo nữ');
-    await userEvent.click(within(row).getByRole('button', { name: 'Lưu' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Lưu' }));
     expect(categoryAdminApi.rename).toHaveBeenCalledWith(1, 'Balo nữ');
+    expect(await screen.findByText('Đã đổi tên thành "Balo nữ"')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     await userEvent.click(within(row).getByRole('button', { name: 'Xóa' }));
     expect(await answerConfirm('Xóa')).toContain('Xóa danh mục "Balo"?');
     expect(categoryAdminApi.remove).toHaveBeenCalledWith(1);
     await waitFor(() => expect(categoryAdminApi.list).toHaveBeenCalledTimes(4));
+  });
+
+  it('bấm tên mở hộp chi tiết kèm sản phẩm, từ đó mở được hộp sửa', async () => {
+    vi.mocked(catalogApi.getPopularProducts).mockResolvedValue(
+      pageOf([{ id: 9, name: 'Balo du lịch', minPrice: 200000, maxPrice: 200000 }], 0, 31)
+    );
+    renderPage(<CategoryAdminPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Balo' }));
+    const detail = screen.getByRole('dialog', { name: 'Balo' });
+    expect(await within(detail).findByText('Balo du lịch')).toBeInTheDocument();
+    expect(detail).toHaveTextContent('Sản phẩm đang bán31');
+    expect(catalogApi.getPopularProducts).toHaveBeenCalledWith({ categoryId: '1' });
+    expect(within(detail).queryByRole('textbox')).not.toBeInTheDocument();
+
+    await userEvent.click(within(detail).getByRole('button', { name: 'Sửa danh mục' }));
+    expect(screen.getByRole('dialog', { name: 'Sửa danh mục' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Hủy' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('lỗi xóa hiện trên trang; tên rỗng không gửi, trùng tên báo trong hộp thoại', async () => {

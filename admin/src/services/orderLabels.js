@@ -8,6 +8,11 @@ export const ORDER_STATUS_LABELS = {
   CANCELLED: 'Đã hủy',
 };
 
+/** Đơn còn việc cho Quản trị viên: chưa kết thúc, hoặc hoàn tiền tự động thất bại (BR-28). */
+export function needsHandling(status, refundStatus) {
+  return !['DELIVERED', 'CANCELLED'].includes(status) || refundStatus === 'FAILED';
+}
+
 export const PAYMENT_METHOD_LABELS = {
   COD: 'Thanh toán khi nhận hàng',
   ONLINE: 'Thanh toán online',

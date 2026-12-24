@@ -7,7 +7,9 @@ describe('AdminLayout', () => {
   it.each([
     ['/segments/VIP', 'Phân nhóm khách hàng', '/segments', 'Hồ sơ nhóm'],
     ['/products/new', 'Sản phẩm', '/products', 'Thêm sản phẩm'],
-    ['/products/5', 'Sản phẩm', '/products', 'Chi tiết sản phẩm'],
+    ['/products/5', 'Sản phẩm', '/products', 'Sửa sản phẩm'],
+    ['/vouchers/new', 'Mã giảm giá', '/vouchers', 'Tạo mã giảm giá'],
+    ['/vouchers/5', 'Mã giảm giá', '/vouchers', 'Sửa mã giảm giá'],
     ['/orders/5', 'Đơn hàng', '/orders', 'Chi tiết đơn hàng'],
     ['/customers/5', 'Danh sách khách hàng', '/customers', 'Chi tiết khách hàng'],
   ])('trang con %s có liên kết về mục cha', (path, parent, href, current) => {

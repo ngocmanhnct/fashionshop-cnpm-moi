@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import BagIllustration from '../components/BagIllustration';
+import DetailTrigger from '../components/DetailTrigger';
 import Icon from '../components/Icon';
+import ProductDetailModal from '../components/ProductDetailModal';
 import RevenueChart from '../components/RevenueChart';
 import StatTile from '../components/StatTile';
 import StatusDonut from '../components/StatusDonut';
@@ -292,9 +294,9 @@ function TopProducts({ products }) {
             <tr key={product.productId}>
               <td className="stt">{index + 1}</td>
               <td>
-                <Link to={`/products/${product.productId}`} title={product.name}>
+                <DetailTrigger detail={ProductDetailModal} id={product.productId}>
                   {product.name}
-                </Link>
+                </DetailTrigger>
               </td>
               <td>{formatNumber(product.quantity)}</td>
               <td>{formatPrice(product.revenue)}</td>

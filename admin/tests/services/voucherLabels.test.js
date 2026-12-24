@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { describeDiscount, describeUsage } from '../../src/services/voucherLabels';
+import {
+  describeDiscount,
+  describeUsage,
+  VOUCHER_STATUS_LABELS,
+  voucherStatusClass,
+} from '../../src/services/voucherLabels';
 
 // formatPrice dùng dấu cách không ngắt trước "₫".
 const plain = (text) => text.replace(/\s/g, ' ');
@@ -24,5 +29,10 @@ describe('voucherLabels', () => {
     expect(describeUsage({ usedCount: 0, usageLimitTotal: null, usageLimitPerAccount: null })).toBe(
       '0 lượt (không giới hạn)'
     );
+  });
+
+  it('mỗi tình trạng mã có lớp màu riêng', () => {
+    const classes = Object.keys(VOUCHER_STATUS_LABELS).map(voucherStatusClass);
+    expect(new Set(classes).size).toBe(classes.length);
   });
 });

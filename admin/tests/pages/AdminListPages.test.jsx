@@ -1,14 +1,17 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import CustomerListPage from '../../src/pages/CustomerListPage';
 import OrderListPage from '../../src/pages/OrderListPage';
 import ProductListPage from '../../src/pages/ProductListPage';
 import * as catalogApi from '../../src/services/catalogApi';
+import * as customerAdminApi from '../../src/services/customerAdminApi';
 import * as orderAdminApi from '../../src/services/orderAdminApi';
 import * as productAdminApi from '../../src/services/productAdminApi';
 import { answerConfirm } from '../confirmDialog';
 import { renderWithContext } from '../renderWithContext';
 
+vi.mock('../../src/services/customerAdminApi');
 vi.mock('../../src/services/orderAdminApi');
 vi.mock('../../src/services/productAdminApi');
 vi.mock('../../src/services/catalogApi');
@@ -85,6 +88,116 @@ describe('trang danh sách quản trị (issue #104)', () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(screen.queryByText('Kết quả cũ')).not.toBeInTheDocument();
     expect(screen.getByText('Giày mới')).toBeInTheDocument();
+  });
+
+  it('bấm tên sản phẩm mở hộp chi tiết chỉ xem, có liên kết sang trang sửa', async () => {
+    vi.mocked(productAdminApi.searchProducts).mockResolvedValue({
+      ...emptyPage,
+      content: [product(2, 'Giày mới')],
+    });
+    vi.mocked(productAdminApi.getProduct).mockResolvedValue({
+      id: 2,
+      name: 'Giày mới',
+      description: 'Đế êm',
+      category: { id: 1, name: 'Giày' },
+      brand: null,
+      imageUrls: [],
+      variationName1: 'Màu',
+      variationName2: null,
+      variants: [
+        { id: 1, option1Value: 'Đen', option2Value: null, price: 100000, stock: 2, skuCode: 'S1' },
+        { id: 2, option1Value: 'Đỏ', option2Value: null, price: 150000, stock: 1, skuCode: null },
+      ],
+      deletedAt: null,
+      updatedAt: '2026-12-01T08:00:00',
+    });
+    renderWithContext(<ProductListPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Giày mới' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Giày mới' });
+    expect(await within(dialog).findByText('Đế êm')).toBeInTheDocument();
+    expect(within(dialog).getByRole('cell', { name: 'Đen' })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('textbox')).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('link', { name: 'Sửa sản phẩm' })).toHaveAttribute(
+      'href',
+      '/products/2'
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Đóng' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('đơn hàng: bấm mã mở hộp chi tiết, nút xử lý chỉ có ở đơn còn việc', async () => {
+    const row = (id, status) => ({
+      id,
+      status,
+      paymentMethod: 'COD',
+      createdAt: '2026-12-01T08:00:00',
+      customerName: 'Lan',
+      totalQuantity: 1,
+      total: 130000,
+    });
+    vi.mocked(orderAdminApi.searchOrders).mockResolvedValue({
+      ...emptyPage,
+      content: [row(8, 'PENDING'), row(7, 'DELIVERED')],
+    });
+    vi.mocked(orderAdminApi.getAdminOrder).mockResolvedValue({
+      order: {
+        ...row(7, 'DELIVERED'),
+        updatedAt: '2026-12-02T08:00:00',
+        recipientName: 'Lan',
+        phone: '0901234567',
+        addressDetail: 'Thủ Đức',
+        items: [
+          { variantId: 1, productId: 3, productName: 'Balo', unitPrice: 100000, quantity: 1 },
+        ],
+        subtotal: 100000,
+        shippingFee: 30000,
+        discount: 0,
+      },
+      customerId: 4,
+      customerName: 'Lan',
+      customerEmail: 'lan@example.com',
+    });
+    renderWithContext(<OrderListPage />, { path: '/orders' });
+    await userEvent.click(await screen.findByRole('button', { name: '#7' }));
+    const dialog = screen.getByRole('dialog', { name: 'Đơn #7' });
+    expect(await within(dialog).findByText('Balo')).toBeInTheDocument();
+    expect(within(dialog).queryByRole('link', { name: 'Xử lý đơn' })).not.toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    const links = screen.getAllByRole('link', { name: 'Xử lý đơn' });
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/orders/8']);
+  });
+
+  it('khách hàng: bấm tên mở hộp chi tiết; tải lỗi thì thử lại được', async () => {
+    vi.mocked(customerAdminApi.getSegments).mockResolvedValue({ segments: [] });
+    vi.mocked(customerAdminApi.searchCustomers).mockResolvedValue({
+      ...emptyPage,
+      content: [{ id: 9, fullName: 'Nguyễn Lan', email: 'lan@example.com', orderCount: 2 }],
+    });
+    vi.mocked(customerAdminApi.getCustomer)
+      .mockRejectedValueOnce({ response: { status: 500 } })
+      .mockResolvedValue({
+        id: 9,
+        fullName: 'Nguyễn Lan',
+        email: 'lan@example.com',
+        createdAt: '2026-12-01T08:00:00',
+        gender: 'FEMALE',
+        birthdate: '2004-05-01',
+        orderCount: 2,
+        deliveredOrderCount: 1,
+        deliveredTotal: 130000,
+        segment: null,
+      });
+    renderWithContext(<CustomerListPage />, { path: '/customers' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Nguyễn Lan' }));
+    const dialog = screen.getByRole('dialog');
+    expect(await within(dialog).findByText('Không tải được chi tiết')).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Thử lại' }));
+    expect(await within(dialog).findByText('01/05/2004')).toBeInTheDocument();
+    expect(within(dialog).getByRole('link', { name: 'Xem lịch sử đơn hàng' })).toHaveAttribute(
+      'href',
+      '/customers/9'
+    );
   });
 
   it('ngừng bán sản phẩm xong thì báo và tải lại danh sách', async () => {

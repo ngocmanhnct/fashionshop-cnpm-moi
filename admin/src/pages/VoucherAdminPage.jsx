@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
+import DetailTrigger from '../components/DetailTrigger';
 import Pagination from '../components/Pagination';
 import RowAction from '../components/RowAction';
-import VoucherForm from '../components/VoucherForm';
+import VoucherDetailModal from '../components/VoucherDetailModal';
 import { useApiData } from '../hooks/useApiData';
 import { useConfirm } from '../hooks/useConfirm';
 import { useToast } from '../hooks/useToast';
@@ -10,26 +11,21 @@ import { getErrorMessage } from '../services/errorMessage';
 import { formatPrice } from '../services/format';
 import { formatDateTime } from '../services/orderLabels';
 import { rowNumber } from '../services/paging';
+import { searchVouchers, setVoucherActive } from '../services/voucherAdminApi';
 import {
-  createVoucher,
-  searchVouchers,
-  setVoucherActive,
-  updateVoucher,
-} from '../services/voucherAdminApi';
-import { emptyVoucherForm, voucherFormOf } from '../services/voucherForm';
-import { describeDiscount, describeUsage, VOUCHER_STATUS_LABELS } from '../services/voucherLabels';
-
-const STATUS_CLASS = {
-  ACTIVE: 'status status-delivered',
-  SCHEDULED: 'status',
-};
+  describeDiscount,
+  describeUsage,
+  VOUCHER_STATUS_LABELS,
+  voucherStatusClass,
+} from '../services/voucherLabels';
 
 /**
  * Trang quản trị /vouchers (US-22): danh sách mã kèm mức giảm, thời hạn, số lượt đã dùng và
- * tình trạng; tạo, sửa, ngừng hoặc bật lại mã. Khách nhập mã ở trang thanh toán (US-21).
+ * tình trạng; ngừng hoặc bật lại mã. Tạo, sửa mã ở trang riêng (/vouchers/new, /vouchers/:id). Khách nhập mã ở trang thanh toán (US-21).
  */
 function VoucherAdminPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { pathname, search } = useLocation();
   const keyword = searchParams.get('keyword') ?? '';
   const pageParam = Number.parseInt(searchParams.get('page') ?? '1', 10);
   const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam - 1 : 0;
@@ -38,8 +34,6 @@ function VoucherAdminPage() {
     (key) => searchVouchers(JSON.parse(key))
   );
   const result = data ?? lastData;
-  // null: không mở biểu mẫu; 'new': tạo mã; còn lại là mã đang sửa.
-  const [editing, setEditing] = useState(null);
   const confirm = useConfirm();
   const showToast = useToast();
   const [actionError, setActionError] = useState('');
@@ -55,13 +49,6 @@ function VoucherAdminPage() {
   const handleSearch = (event) => {
     event.preventDefault();
     update({ keyword: new FormData(event.currentTarget).get('keyword').trim(), page: 0 });
-  };
-
-  const handleSaved = (saved, verb) => {
-    setEditing(null);
-    setActionError('');
-    showToast(`${verb} mã ${saved.code}`);
-    reload();
   };
 
   const handleToggle = async (voucher) => {
@@ -85,11 +72,6 @@ function VoucherAdminPage() {
     }
   };
 
-  const openForm = (target) => {
-    setActionError('');
-    setEditing(target);
-  };
-
   return (
     <div>
       <h1 className="visually-hidden">Mã giảm giá</h1>
@@ -111,40 +93,11 @@ function VoucherAdminPage() {
             Tìm kiếm
           </button>
         </form>
-        {editing === null && (
-          <button type="button" className="btn btn-primary" onClick={() => openForm('new')}>
-            + Tạo mã mới
-          </button>
-        )}
+        <Link to="/vouchers/new" className="btn btn-primary">
+          + Tạo mã mới
+        </Link>
       </div>
 
-      {editing === 'new' && (
-        <VoucherForm
-          key="new"
-          title="Tạo mã mới"
-          submitLabel="Tạo mã"
-          initialForm={emptyVoucherForm()}
-          onSubmit={async (request) => handleSaved(await createVoucher(request), 'Đã tạo')}
-          onCancel={() => setEditing(null)}
-        />
-      )}
-      {editing !== null && editing !== 'new' && (
-        <VoucherForm
-          key={editing.id}
-          title={`Sửa mã ${editing.code}`}
-          submitLabel="Lưu thay đổi"
-          initialForm={voucherFormOf(editing)}
-          lockCode={editing.usedCount > 0}
-          onSubmit={async (request) =>
-            handleSaved(await updateVoucher(editing.id, request), 'Đã lưu')
-          }
-          onCancel={() => setEditing(null)}
-        >
-          {editing.recipientsOnly && (
-            <p className="muted small">Mã tặng riêng: chỉ khách được tặng dùng được.</p>
-          )}
-        </VoucherForm>
-      )}
       {actionError && (
         <p className="alert alert-error" role="alert">
           {actionError}
@@ -180,8 +133,14 @@ function VoucherAdminPage() {
                   <tr key={v.id}>
                     <td className="stt">{rowNumber(result.page, index)}</td>
                     <td>
-                      <strong className="voucher-code">{v.code}</strong>
-                      {v.recipientsOnly && <span className="badge">Tặng riêng</span>}
+                      <DetailTrigger
+                        detail={VoucherDetailModal}
+                        voucher={v}
+                        className="voucher-code"
+                      >
+                        {v.code}
+                      </DetailTrigger>
+                      {v.recipientsOnly && <span className="badge badge-private">Tặng riêng</span>}
                       <div className="small">{describeDiscount(v)}</div>
                       {v.minOrderAmount && (
                         <div className="muted small">Đơn từ {formatPrice(v.minOrderAmount)}</div>
@@ -193,12 +152,17 @@ function VoucherAdminPage() {
                     </td>
                     <td className="small">{describeUsage(v)}</td>
                     <td>
-                      <span className={STATUS_CLASS[v.status] ?? 'status status-muted'}>
+                      <span className={voucherStatusClass(v.status)}>
                         {VOUCHER_STATUS_LABELS[v.status] ?? v.status}
                       </span>
                     </td>
                     <td className="actions">
-                      <RowAction icon="pencil" label="Sửa" onClick={() => openForm(v)} />
+                      <RowAction
+                        icon="pencil"
+                        label="Sửa"
+                        to={`/vouchers/${v.id}`}
+                        state={{ from: pathname + search }}
+                      />
                       <button
                         type="button"
                         className={v.active ? 'btn btn-danger' : 'btn btn-ghost'}

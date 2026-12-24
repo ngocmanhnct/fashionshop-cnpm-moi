@@ -4,13 +4,13 @@ import FormField from './FormField';
 import Modal from './Modal';
 
 /**
- * Hộp thoại thêm mục chỉ có tên (danh mục, thương hiệu). onSubmit(name) lỗi thì hộp vẫn mở và hiện
- * lỗi ngay dưới ô nhập.
+ * Hộp thoại thêm (không có item) hoặc đổi tên mục chỉ có tên (danh mục, thương hiệu). onSubmit(name)
+ * lỗi thì hộp vẫn mở và hiện lỗi ngay dưới ô nhập.
  */
-function NameDialog({ noun, onSubmit, onClose }) {
+function NameDialog({ noun, item, onSubmit, onClose }) {
   const titleId = useId();
   const inputRef = useRef(null);
-  const [name, setName] = useState('');
+  const [name, setName] = useState(item?.name ?? '');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -38,7 +38,9 @@ function NameDialog({ noun, onSubmit, onClose }) {
       initialFocusRef={inputRef}
       onClose={onClose}
     >
-      <h2 id={titleId}>Thêm {noun}</h2>
+      <h2 id={titleId}>
+        {item ? 'Sửa' : 'Thêm'} {noun}
+      </h2>
       <form onSubmit={handleSubmit} noValidate>
         <FormField label={`Tên ${noun}`} error={error}>
           <input
@@ -53,7 +55,7 @@ function NameDialog({ noun, onSubmit, onClose }) {
             Hủy
           </button>
           <button type="submit" className="btn btn-primary" disabled={saving}>
-            Thêm
+            {item ? 'Lưu' : 'Thêm'}
           </button>
         </div>
       </form>

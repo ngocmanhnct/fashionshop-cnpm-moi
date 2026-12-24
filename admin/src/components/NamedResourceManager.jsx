@@ -1,18 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useApiData } from '../hooks/useApiData';
 import { useConfirm } from '../hooks/useConfirm';
 import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../services/errorMessage';
 import { rowNumber } from '../services/paging';
+import NamedDetailModal from './NamedDetailModal';
 import NameDialog from './NameDialog';
 import Pagination from './Pagination';
 import RowAction from './RowAction';
 
 /**
- * Bảng quản lý cho loại dữ liệu chỉ có tên (danh mục, thương hiệu): xem, tìm, thêm, đổi tên, xóa.
- * Hai trang dùng chung component này, chỉ khác tiêu đề và hàm gọi API.
+ * Bảng quản lý cho loại dữ liệu chỉ có tên (danh mục, thương hiệu): tìm, thêm, xem, đổi tên, xóa.
+ * Bấm tên mở hộp chi tiết, thêm và đổi tên cũng trong hộp thoại. Hai trang dùng chung component này,
+ * chỉ khác tiêu đề và hàm gọi API; loadProducts(id) tải vài sản phẩm của mục cho hộp chi tiết.
  */
-function NamedResourceManager({ title, noun, api }) {
+function NamedResourceManager({ title, noun, api, loadProducts }) {
   const [filters, setFilters] = useState({ keyword: '', page: 0 });
   const { keyword, page } = filters;
   const {
@@ -22,66 +24,51 @@ function NamedResourceManager({ title, noun, api }) {
     reload,
   } = useApiData(JSON.stringify(filters), (key) => api.list(JSON.parse(key)));
   const result = data ?? lastData;
-  const [adding, setAdding] = useState(false);
-  const [editingId, setEditingId] = useState(null);
-  const [editingName, setEditingName] = useState('');
+  // Hộp thoại đang mở: { mode: 'add' | 'view' | 'edit', item }, null là không mở.
+  const [dialog, setDialog] = useState(null);
+  const closeDialog = () => setDialog(null);
   const [error, setError] = useState('');
   const confirm = useConfirm();
   const showToast = useToast();
-  const editInputRef = useRef(null);
 
-  const changePage = (next) => {
-    setEditingId(null);
-    setFilters({ keyword, page: next });
-  };
+  const changePage = (next) => setFilters({ keyword, page: next });
 
   const handleSearch = (event) => {
     event.preventDefault();
-    setEditingId(null);
     setFilters({ keyword: new FormData(event.currentTarget).get('keyword').trim(), page: 0 });
   };
 
-  // Bấm "Sửa" thì đưa con trỏ vào ô nhập (thay cho thuộc tính autoFocus).
-  useEffect(() => {
-    if (editingId !== null) editInputRef.current?.focus();
-  }, [editingId]);
-
-  const run = async (action, successMessage) => {
-    setError('');
-    try {
-      await action();
-      showToast(successMessage);
-      reload();
-      return true;
-    } catch (err) {
-      setError(getErrorMessage(err));
-      return false;
-    }
-  };
-
   // Lỗi (vd trùng tên) để hộp thoại tự hiện.
-  const handleCreate = async (name) => {
-    await api.create(name);
-    setAdding(false);
+  const finish = (message) => {
+    closeDialog();
     setError('');
-    showToast(`Đã thêm ${noun} "${name}"`);
+    showToast(message);
     reload();
   };
 
-  const handleRename = async (id) => {
-    const name = editingName.trim();
-    if (!name) return;
-    if (await run(() => api.rename(id, name), `Đã đổi tên thành "${name}"`)) {
-      setEditingId(null);
-    }
+  const handleCreate = async (name) => {
+    await api.create(name);
+    finish(`Đã thêm ${noun} "${name}"`);
+  };
+
+  const handleRename = async (name) => {
+    await api.rename(dialog.item.id, name);
+    finish(`Đã đổi tên thành "${name}"`);
   };
 
   const handleDelete = async (item) => {
     const title = `Xóa ${noun} "${item.name}"?`;
     if (!(await confirm({ title, confirmLabel: 'Xóa', danger: true }))) return;
-    const removed = await run(() => api.remove(item.id), `Đã xóa ${noun} "${item.name}"`);
-    // Vừa xóa dòng cuối cùng của trang thì lùi về trang trước.
-    if (removed && page > 0 && result.content.length === 1) changePage(page - 1);
+    setError('');
+    try {
+      await api.remove(item.id);
+      showToast(`Đã xóa ${noun} "${item.name}"`);
+      // Vừa xóa dòng cuối cùng của trang thì lùi về trang trước.
+      if (page > 0 && result.content.length === 1) changePage(page - 1);
+      else reload();
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
   };
 
   return (
@@ -99,12 +86,30 @@ function NamedResourceManager({ title, noun, api }) {
             Tìm kiếm
           </button>
         </form>
-        <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => setDialog({ mode: 'add' })}
+        >
           + Thêm {noun}
         </button>
       </div>
-      {adding && (
-        <NameDialog noun={noun} onSubmit={handleCreate} onClose={() => setAdding(false)} />
+      {dialog?.mode === 'view' && (
+        <NamedDetailModal
+          item={dialog.item}
+          noun={noun}
+          loadProducts={loadProducts}
+          onEdit={() => setDialog({ mode: 'edit', item: dialog.item })}
+          onClose={closeDialog}
+        />
+      )}
+      {(dialog?.mode === 'add' || dialog?.mode === 'edit') && (
+        <NameDialog
+          noun={noun}
+          item={dialog.item}
+          onSubmit={dialog.mode === 'add' ? handleCreate : handleRename}
+          onClose={closeDialog}
+        />
       )}
       {error && <p className="alert alert-error">{error}</p>}
       {loadError && (
@@ -132,54 +137,22 @@ function NamedResourceManager({ title, noun, api }) {
                 <tr key={item.id}>
                   <td className="stt">{rowNumber(result.page, index)}</td>
                   <td>
-                    {editingId === item.id ? (
-                      <input
-                        ref={editInputRef}
-                        value={editingName}
-                        onChange={(e) => setEditingName(e.target.value)}
-                        aria-label={`Tên ${noun}`}
-                        maxLength={100}
-                      />
-                    ) : (
-                      item.name
-                    )}
+                    <button
+                      type="button"
+                      className="link-button"
+                      aria-haspopup="dialog"
+                      onClick={() => setDialog({ mode: 'view', item })}
+                    >
+                      {item.name}
+                    </button>
                   </td>
                   <td className="actions">
-                    {editingId === item.id ? (
-                      <>
-                        <button
-                          type="button"
-                          className="btn btn-primary"
-                          onClick={() => handleRename(item.id)}
-                        >
-                          Lưu
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-ghost"
-                          onClick={() => setEditingId(null)}
-                        >
-                          Hủy
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <RowAction
-                          icon="pencil"
-                          label="Sửa"
-                          onClick={() => {
-                            setEditingId(item.id);
-                            setEditingName(item.name);
-                          }}
-                        />
-                        <RowAction
-                          icon="trash"
-                          label="Xóa"
-                          danger
-                          onClick={() => handleDelete(item)}
-                        />
-                      </>
-                    )}
+                    <RowAction
+                      icon="pencil"
+                      label="Sửa"
+                      onClick={() => setDialog({ mode: 'edit', item })}
+                    />
+                    <RowAction icon="trash" label="Xóa" danger onClick={() => handleDelete(item)} />
                   </td>
                 </tr>
               ))}

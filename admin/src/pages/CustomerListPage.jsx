@@ -1,4 +1,6 @@
 import { Link, useSearchParams } from 'react-router';
+import CustomerDetailModal from '../components/CustomerDetailModal';
+import DetailTrigger from '../components/DetailTrigger';
 import Pagination from '../components/Pagination';
 import SegmentBadge from '../components/SegmentBadge';
 import { useApiData } from '../hooks/useApiData';
@@ -108,7 +110,9 @@ function CustomerListPage() {
                 <tr key={c.id}>
                   <td className="stt">{rowNumber(result.page, index)}</td>
                   <td>
-                    <Link to={`/customers/${c.id}`}>{c.fullName}</Link>
+                    <DetailTrigger detail={CustomerDetailModal} id={c.id}>
+                      {c.fullName}
+                    </DetailTrigger>
                     <div className="muted small">{c.email}</div>
                   </td>
                   <td>{formatDateTime(c.createdAt)}</td>

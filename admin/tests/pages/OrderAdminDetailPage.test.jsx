@@ -62,7 +62,8 @@ describe('OrderAdminDetailPage', () => {
     });
     renderPage();
     expect(await screen.findByRole('heading', { name: 'Đơn #55' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Khách Thử' })).toHaveAttribute('href', '/customers/7');
+    expect(screen.getByRole('button', { name: 'Khách Thử' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Balo du lịch' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /^Chuyển sang/ }));
     expect(await answerConfirm('Chuyển')).toContain('Chuyển đơn #55 sang "Đang xử lý"?');
     expect(orderAdminApi.changeOrderStatus).toHaveBeenCalledWith(55, 'PROCESSING');

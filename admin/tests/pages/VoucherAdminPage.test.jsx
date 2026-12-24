@@ -1,7 +1,9 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import VoucherAdminPage from '../../src/pages/VoucherAdminPage';
+import VoucherCreatePage from '../../src/pages/VoucherCreatePage';
+import VoucherEditPage from '../../src/pages/VoucherEditPage';
 import * as voucherAdminApi from '../../src/services/voucherAdminApi';
 import { answerConfirm } from '../confirmDialog';
 import { renderWithContext } from '../renderWithContext';
@@ -47,6 +49,8 @@ function renderPage(path = '/vouchers') {
   });
 }
 
+const renderCreate = () => renderWithContext(<VoucherCreatePage />, { path: '/vouchers/new' });
+
 describe('VoucherAdminPage', () => {
   beforeEach(() => {
     vi.mocked(voucherAdminApi.searchVouchers).mockResolvedValue(page([ACTIVE, DISABLED]));
@@ -65,10 +69,27 @@ describe('VoucherAdminPage', () => {
     expect(within(off).getByText('Đã ngừng')).toHaveClass('status-muted');
   });
 
+  it('bấm mã mở hộp chi tiết; nút sửa, tạo dẫn sang trang riêng', async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'CHAOBAN10' }));
+    const dialog = screen.getByRole('dialog', { name: 'Mã CHAOBAN10' });
+    expect(dialog).toHaveTextContent('Giảm 10%, tối đa 20.000 ₫');
+    expect(within(dialog).getByRole('link', { name: 'Sửa mã' })).toHaveAttribute(
+      'href',
+      '/vouchers/1'
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Đóng' }));
+    const row = screen.getByText('GIAM30K').closest('tr');
+    expect(within(row).getByRole('link', { name: 'Sửa' })).toHaveAttribute('href', '/vouchers/2');
+    expect(screen.getByRole('link', { name: '+ Tạo mã mới' })).toHaveAttribute(
+      'href',
+      '/vouchers/new'
+    );
+  });
+
   it('tạo mã mới: gửi mã viết hoa, ô trống là null, kiểu cố định thì bỏ trần', async () => {
     vi.mocked(voucherAdminApi.createVoucher).mockResolvedValue({ ...ACTIVE, code: 'MOI50' });
-    renderPage();
-    await userEvent.click(await screen.findByRole('button', { name: '+ Tạo mã mới' }));
+    renderCreate();
     await userEvent.type(screen.getByLabelText(/^Mã/), 'moi50');
     await userEvent.type(screen.getByLabelText('Giảm tối đa (đ)'), '9000');
     await userEvent.selectOptions(screen.getByLabelText('Kiểu giảm'), 'FIXED');
@@ -89,34 +110,35 @@ describe('VoucherAdminPage', () => {
       })
     );
     expect(await screen.findByRole('status')).toHaveTextContent('Đã tạo mã MOI50');
-    expect(screen.queryByRole('button', { name: 'Tạo mã' })).not.toBeInTheDocument();
-    await waitFor(() => expect(voucherAdminApi.searchVouchers).toHaveBeenCalledTimes(2));
+    expect(await screen.findByTestId('location')).toHaveTextContent('/vouchers');
   });
 
-  it('lỗi validate hiện ngay dưới ô; Hủy đóng biểu mẫu', async () => {
+  it('lỗi validate hiện ngay dưới ô; Hủy về danh sách', async () => {
     vi.mocked(voucherAdminApi.createVoucher).mockRejectedValue({
       response: {
         status: 400,
         data: { detail: 'Dữ liệu không hợp lệ', errors: { code: 'Mã chỉ gồm chữ không dấu' } },
       },
     });
-    renderPage();
-    await userEvent.click(await screen.findByRole('button', { name: '+ Tạo mã mới' }));
+    renderCreate();
     await userEvent.type(screen.getByLabelText(/^Mã/), 'ab');
     await userEvent.type(screen.getByLabelText('Phần trăm giảm'), '10');
     await userEvent.click(screen.getByRole('button', { name: 'Tạo mã' }));
     expect(await screen.findByText('Mã chỉ gồm chữ không dấu')).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Dữ liệu không hợp lệ');
     await userEvent.click(screen.getByRole('button', { name: 'Hủy' }));
-    expect(screen.queryByLabelText('Kiểu giảm')).not.toBeInTheDocument();
+    expect(await screen.findByTestId('location')).toHaveTextContent('/vouchers');
   });
 
   it('sửa mã đã có người dùng: không đổi được chuỗi mã, lưu điều kiện mới', async () => {
     vi.mocked(voucherAdminApi.updateVoucher).mockResolvedValue(ACTIVE);
-    renderPage();
-    const row = (await screen.findByText('CHAOBAN10')).closest('tr');
-    await userEvent.click(within(row).getByRole('button', { name: 'Sửa' }));
-    expect(screen.getByRole('heading', { name: 'Sửa mã CHAOBAN10' })).toBeInTheDocument();
+    vi.mocked(voucherAdminApi.getVoucher).mockResolvedValue(ACTIVE);
+    renderWithContext(<VoucherEditPage />, {
+      path: '/vouchers/1',
+      route: '/vouchers/:id',
+      state: { from: '/vouchers?keyword=chao&page=2' },
+    });
+    expect(await screen.findByRole('heading', { name: 'Sửa mã CHAOBAN10' })).toBeInTheDocument();
     expect(screen.getByLabelText(/^Mã/)).toBeDisabled();
     expect(screen.getByText(/không đổi được chuỗi mã/)).toBeInTheDocument();
     const total = screen.getByLabelText(/^Tổng số lượt/);
@@ -134,6 +156,9 @@ describe('VoucherAdminPage', () => {
       })
     );
     expect(await screen.findByRole('status')).toHaveTextContent('Đã lưu mã CHAOBAN10');
+    expect(await screen.findByTestId('location')).toHaveTextContent(
+      '/vouchers?keyword=chao&page=2'
+    );
   });
 
   it('ngừng mã sau khi xác nhận, bật lại mã đã ngừng; lỗi thì báo', async () => {

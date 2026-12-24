@@ -1,11 +1,12 @@
-import { Link } from 'react-router';
 import { formatPrice } from '../services/format';
+import DetailTrigger from './DetailTrigger';
+import ProductDetailModal from './ProductDetailModal';
 
 /**
  * Phần thân chi tiết đơn hàng: người nhận, sản phẩm và giá như lúc đặt (BR-15, BR-29), tổng tiền.
- * productHref(item) cho biết link của mỗi dòng.
+ * productDetail: bấm tên sản phẩm mở hộp chi tiết; không bật khi khối này đã nằm trong một hộp thoại.
  */
-function OrderContent({ order, productHref }) {
+function OrderContent({ order, productDetail = false }) {
   return (
     <>
       <section className="checkout-section">
@@ -22,7 +23,13 @@ function OrderContent({ order, productHref }) {
           {order.items.map((item) => (
             <li key={item.variantId} className="order-line">
               <div>
-                <Link to={productHref(item)}>{item.productName}</Link>
+                {productDetail ? (
+                  <DetailTrigger detail={ProductDetailModal} id={item.productId}>
+                    {item.productName}
+                  </DetailTrigger>
+                ) : (
+                  item.productName
+                )}
                 {item.variantLabel && <p className="muted small">Phân loại: {item.variantLabel}</p>}
               </div>
               <span className="muted small">

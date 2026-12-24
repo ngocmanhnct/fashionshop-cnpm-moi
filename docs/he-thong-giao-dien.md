@@ -132,14 +132,18 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
   liệu có biểu tượng tròn (`StatTile.jsx`, màu theo `tone`), ô doanh thu nền tím; cạnh số là mức tăng giảm so
   với khoảng liền trước cùng số ngày (`Trend.jsx`), "—" khi kỳ trước không có số liệu. Doanh thu theo ngày là đường
   (`RevenueChart.jsx`), ô chọn trên biểu đồ chỉ thu gọn biểu đồ. Đơn theo trạng thái là vòng tròn
-  (`StatusDonut.jsx`), màu ở biến `--chart-*`, luôn có chú giải kèm số vì không chỉ dựa vào màu.
+  (`StatusDonut.jsx`), màu ở biến `--chart-*` cùng tông với nhãn `.status`, luôn có chú giải kèm số vì không chỉ dựa vào màu.
 - **Bảng danh sách quản trị**: cột đầu là STT (lớp `.stt`), đếm nối tiếp qua các trang bằng `rowNumber`; mỗi
   trang 20 dòng (`PAGE_SIZE`, `services/paging.js`), chuyển trang bằng `Pagination.jsx`. Nút sửa, xóa là biểu
   tượng cây bút, thùng rác (`components/RowAction.jsx`), tên nút nằm ở `aria-label` và hiện khi rê chuột.
 - **Thanh công cụ trên bảng danh sách** (`.list-toolbar`): 1 hàng gồm các ô lọc rộng bằng nhau, nút "Tìm kiếm",
   rồi nút thêm nằm cuối hàng, tách khỏi phần lọc. Mọi điều kiện lọc (trạng thái đơn, nhóm khách,
-  còn bán hay không) đều là ô chọn, không dùng hàng nút hay ô đánh dấu. Danh mục, thương hiệu thêm bằng hộp thoại
-  (`components/NameDialog.jsx`).
+  còn bán hay không) đều là ô chọn, không dùng hàng nút hay ô đánh dấu.
+- **Xem và sửa ở trang quản trị**: bảng danh sách chỉ để xem, không có ô nhập trong dòng. Bấm tên hoặc mã
+  (sản phẩm, danh mục, thương hiệu, đơn, khách, mã giảm giá) mở hộp chi tiết chỉ xem
+  (`DetailTrigger.jsx` mở `*DetailModal.jsx`, khung chung `DetailModal.jsx`). Nút cây bút để sửa: biểu mẫu dài
+  mở trang riêng (`/products/:id`, `/vouchers/:id`, xử lý đơn `/orders/:id`), biểu mẫu ít ô mở hộp thoại (danh mục,
+  thương hiệu `NameDialog.jsx`, biến thể `VariantDialog.jsx`). Không mở hộp thoại chồng lên hộp chi tiết.
 - **Tiêu đề trang quản trị**: không hiện khi trùng dòng vị trí (`h1` có lớp `.visually-hidden` cho trình đọc màn
   hình); trang chi tiết đơn, khách, nhóm vẫn hiện vì tiêu đề cho biết đang xem mục nào. Nút lưu, tạo của biểu mẫu nằm bên phải (`.form-actions`), thẳng với cột Thao tác của bảng biến thể.
 
@@ -177,6 +181,11 @@ chung ảnh `frontend/public/favicon.png`.
 - Hỏi lại trước khi xóa, hủy, đăng xuất: `useConfirm()` (`components/ConfirmDialog.jsx`), không dùng
   `window.confirm`, `alert`. Thao tác xóa, hủy, dừng thì đặt `danger: true`. Hộp thoại có nội dung khác
   thì bọc trong `components/Modal.jsx` (khóa trang phía sau, Esc, bấm nền tối để đóng).
+- Thanh cuộn của khối bên trong trang ẩn sẵn bằng quy tắc `body *` đầu `index.css`; chỉ bảng rộng ở trang
+  quản trị, ô chọn, ô nhập nhiều dòng còn hiện. Không tự đặt `scrollbar-width` ở từng khối.
+- Nhãn trạng thái (`.status`): 2 trạng thái khác nhau không dùng chung màu. Đơn hàng: chờ xử lý vàng, đang xử lý
+  tím, đang giao xanh dương, đã giao xanh lá, đã hủy đỏ. Mã giảm giá: đang áp dụng xanh lá, chưa tới ngày
+  xanh dương, hết hạn đỏ, hết lượt vàng, đã ngừng xám. Thêm trạng thái mới thì thêm màu riêng.
 - Khối có tiêu đề: `.product-section` + `.section-header` (tiêu đề bên trái, liên kết "Xem tất cả"
   bên phải).
 - Hiệu ứng mới đặt trong mục "Hiệu ứng" cuối `index.css` và phải tắt được bằng

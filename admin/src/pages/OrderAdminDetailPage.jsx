@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
+import CustomerDetailModal from '../components/CustomerDetailModal';
+import DetailTrigger from '../components/DetailTrigger';
 import OrderContent from '../components/OrderContent';
 import PaymentInfo from '../components/PaymentInfo';
 import { useApiData } from '../hooks/useApiData';
@@ -120,14 +122,14 @@ function AdminOrderDetail({ id }) {
       <section className="checkout-section">
         <h2>Khách hàng</h2>
         <p>
-          <Link to={`/customers/${detail.customerId}`}>
+          <DetailTrigger detail={CustomerDetailModal} id={detail.customerId}>
             <strong>{detail.customerName}</strong>
-          </Link>{' '}
+          </DetailTrigger>{' '}
           · {detail.customerEmail}
         </p>
       </section>
 
-      <OrderContent order={order} productHref={(item) => `/products/${item.productId}`} />
+      <OrderContent order={order} productDetail />
 
       <PaymentInfo order={order}>
         {order.refund?.status === 'FAILED' && (

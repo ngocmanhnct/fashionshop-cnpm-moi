@@ -30,7 +30,11 @@ test.describe('Quản trị đơn hàng', () => {
     const search = page.getByLabel('Tìm đơn theo mã, email hoặc số điện thoại');
     await search.fill(customer.email);
     await search.press('Enter');
-    await page.getByRole('link', { name: `#${order.id}`, exact: true }).click();
+    // Bấm mã đơn mở hộp chi tiết, đổi trạng thái thì sang trang xử lý.
+    await page.getByRole('button', { name: `#${order.id}`, exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: `Đơn #${order.id}` });
+    await expect(dialog.getByText(product.name)).toBeVisible();
+    await dialog.getByRole('link', { name: 'Xử lý đơn' }).click();
 
     await expect(page.getByRole('heading', { name: `Đơn #${order.id}` })).toBeVisible();
     await expect(page.locator('.order-card-head .status')).toHaveText('Chờ xử lý');

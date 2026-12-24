@@ -438,9 +438,9 @@ describe('SegmentDetailPage', () => {
   it('liệt kê khách cần chăm sóc kèm số lần quá nhịp', async () => {
     renderProfile();
     expect(await screen.findByText('Khách cần chăm sóc (25)')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Nguyễn Lan' })).toHaveAttribute(
-      'href',
-      '/customers/9'
+    expect(screen.getByRole('button', { name: 'Nguyễn Lan' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog'
     );
     expect(screen.getByText('gấp 3 lần nhịp')).toBeInTheDocument();
   });
