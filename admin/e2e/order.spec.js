@@ -5,17 +5,14 @@ import {
   fillLoginForm,
   findSimpleProduct,
   getOrder,
-  hideSurveyNotice,
+  hasAdmin,
+  NEED_ADMIN,
   placeCodOrder,
 } from './helpers';
 
 test.describe('Quản trị đơn hàng', () => {
   // Trên máy thiếu biến thì bỏ qua; trên CI không bỏ qua để thiếu cấu hình là đỏ.
-  test.skip(
-    !process.env.CI && (!ADMIN.email || !ADMIN.password),
-    'Cần E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD (hoặc ADMIN_EMAIL, ADMIN_PASSWORD) như .env'
-  );
-  test.beforeEach(({ page }) => hideSurveyNotice(page));
+  test.skip(!process.env.CI && !hasAdmin(), NEED_ADMIN);
 
   test('admin tìm đơn của khách và chuyển sang trạng thái kế tiếp', async ({ page, request }) => {
     const product = await findSimpleProduct(request);
@@ -25,7 +22,7 @@ test.describe('Quản trị đơn hàng', () => {
     await page.goto('/login');
     await fillLoginForm(page, ADMIN.email, ADMIN.password);
     await expect(page.getByText('Xin chào, Quản trị viên')).toBeVisible();
-    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page).toHaveURL('/');
     await expect(page.getByRole('heading', { name: 'Bảng điều khiển' })).toBeVisible();
 
     // Chỉ khớp đầu tên: dòng mô tả của Bảng điều khiển cũng có chữ "đơn hàng".

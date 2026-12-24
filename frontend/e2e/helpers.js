@@ -12,6 +12,13 @@ export const ADMIN = {
   password: process.env.E2E_ADMIN_PASSWORD ?? process.env.ADMIN_PASSWORD,
 };
 
+/** Trên máy có thể chưa đặt biến tài khoản quản trị: ca cần tới nó thì bỏ qua kèm lời nhắn. */
+export const NEED_ADMIN =
+  'Cần E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD (hoặc ADMIN_EMAIL, ADMIN_PASSWORD) như .env';
+export function hasAdmin() {
+  return Boolean(ADMIN.email && ADMIN.password);
+}
+
 /**
  * Ẩn thông báo mời làm khảo sát (khung giữa màn hình ở trang chủ, trang sản phẩm) cho cả lần chạy:
  * khách mới tạo luôn chưa làm khảo sát, khung có nền che sẽ chặn thao tác ở luồng đang kiểm tra.
@@ -70,34 +77,6 @@ export async function findSimpleProduct(request) {
     if (pageNo + 1 >= page.totalPages) break;
   }
   throw new Error('Không có sản phẩm không phân loại nào còn hàng trong 240 sản phẩm đầu');
-}
-
-/** Đặt 1 đơn COD qua API cho khách: thêm sản phẩm vào giỏ, thêm địa chỉ rồi đặt cả giỏ. */
-export async function placeCodOrder(request, customer, product) {
-  const { token } = customer;
-  await callApi(request, 'POST', '/api/cart/items', {
-    token,
-    data: { variantId: product.variantId, quantity: 1 },
-  });
-  const address = await callApi(request, 'POST', '/api/addresses', {
-    token,
-    data: {
-      recipientName: customer.fullName,
-      phone: '0901234567',
-      addressDetail: '1 Võ Văn Ngân, Thủ Đức, TP.HCM',
-      isDefault: true,
-    },
-  });
-  const preview = await callApi(request, 'GET', '/api/orders/preview', { token });
-  return callApi(request, 'POST', '/api/orders', {
-    token,
-    data: {
-      idempotencyKey: crypto.randomUUID(),
-      paymentMethod: 'COD',
-      addressId: address.id,
-      expectedTotal: preview.total,
-    },
-  });
 }
 
 /** Lấy đơn hàng của khách qua API (kiểm tra kết quả sau thao tác trên giao diện). */
