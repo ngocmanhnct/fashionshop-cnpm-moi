@@ -11,7 +11,8 @@ Website thương mại điện tử (danh mục sản phẩm H&M, trước 04/12
 | Thành phần | Công nghệ | Thư mục |
 |---|---|---|
 | Backend API | Express 5 (TypeScript), Mongoose | `api/` |
-| Giao diện | React + Vite, hệ thống giao diện "Bento" (`docs/he-thong-giao-dien.md`) | `frontend/` |
+| Cửa hàng (web cho khách) | React + Vite, hệ thống giao diện ở `docs/he-thong-giao-dien.md` | `frontend/` |
+| Trang quản trị (web riêng) | React + Vite | `admin/` |
 | Dịch vụ học máy | FastAPI (Python, uv) | `ml-service/` |
 | Cơ sở dữ liệu | MongoDB 8.0 (replica set) | Lược đồ: `api/src/modules/*/*.model.ts` |
 | Triển khai | Docker Compose, GitHub Actions, Caddy | `deploy/staging/`, `.github/workflows/` |
@@ -19,7 +20,7 @@ Website thương mại điện tử (danh mục sản phẩm H&M, trước 04/12
 
 ## 1. Môi trường triển khai thực tế
 
-- **Staging:** https://fashionshop-staging.eastasia.cloudapp.azure.com. Mỗi lần merge vào `main`, CI tự build và deploy lên đây. Từ 14/12/2026 máy ảo chỉ bật khi demo để giữ credit Azure, nên lúc máy tắt trang không mở được và job "Deploy staging" báo lỗi kết nối SSH (xem bảng nợ kỹ thuật).
+- **Staging:** https://fashionshop-staging.eastasia.cloudapp.azure.com. Trang quản trị ở cùng tên miền, cổng 8443. Mỗi lần merge vào `main`, CI tự build và deploy lên đây. Từ 14/12/2026 máy ảo chỉ bật khi demo để giữ credit Azure, nên lúc máy tắt trang không mở được và job "Deploy staging" báo lỗi kết nối SSH (xem bảng nợ kỹ thuật).
 - **Giám sát:** UptimeRobot (gói miễn phí) kiểm tra `/actuator/health` (phải có `"status":"UP"`) và trang chủ staging mỗi 5 phút, gửi email khi lỗi. Trang trạng thái công khai: https://stats.uptimerobot.com/hOhfzy7MHT.
 - **Sao lưu và rollback:** staging tự sao lưu CSDL mỗi đêm (giữ 7 bản); quay về bản cũ bằng workflow "Rollback staging" trong tab Actions. Hướng dẫn khôi phục: [deploy/staging/README.md](deploy/staging/README.md).
 - **Tài khoản test:** tài khoản quản trị viên và tài khoản khách hàng mẫu được gửi riêng cho giảng viên. Mật khẩu không ghi trong repository để đảm bảo 0 secret bị lộ.
@@ -48,21 +49,27 @@ npm run dev
 cd ml-service
 uv run fastapi dev app/main.py
 
-# 5. Giao diện (terminal khác), mở địa chỉ Vite in ra (mặc định http://localhost:5173)
+# 5. Cửa hàng (terminal khác): http://localhost:5173
 cd frontend
+npm install
+npm run dev
+
+# 6. Trang quản trị (terminal khác): http://localhost:5174, đăng nhập bằng ADMIN_EMAIL, ADMIN_PASSWORD.
+#    Ảnh sản phẩm lấy từ cửa hàng nên bước 5 cũng phải đang chạy
+cd admin
 npm install
 npm run dev
 ```
 
-**Chạy cả cụm bằng Docker (không cần cài Node, uv):** sau bước 1, chạy `docker compose up -d --build --wait` ở gốc repo, mở http://localhost:3000 (backend ở cổng 8080). Tắt backend, ml-service đang chạy trên máy trước để không trùng cổng.
+**Chạy cả cụm bằng Docker (không cần cài Node, uv):** sau bước 1, chạy `docker compose up -d --build --wait` ở gốc repo, mở cửa hàng ở http://localhost:3000, trang quản trị ở http://localhost:3001 (backend ở cổng 8080). Tắt backend, ml-service đang chạy trên máy trước để không trùng cổng.
 
 **Dữ liệu khách mô phỏng (để thấy gợi ý và phân nhóm):** trong `ml-service/`, đặt `SIM_DEMO_PASSWORD` rồi chạy `uv run python -m app.simulation`: sinh khoảng 300 khách `@mophong.test` và 6 tài khoản demo (`demo.vip`, `demo.tietkiem`, `demo.ngungmua`, `demo.chixem`, `demo.khaosat`, `demo.moi`). Chi tiết ở [ml-service/README.md](ml-service/README.md).
 
 **Kiểm thử:**
 - Backend: `npx vitest run` trong `api/` (tự bật MongoDB tạm; `npm run test:coverage` kèm độ phủ).
 - ML service: `uv run pytest` trong `ml-service/`.
-- Frontend: `npm test` trong `frontend/` (Vitest, không cần backend; `npm run test:coverage` kèm độ phủ).
-- Đầu cuối (E2E): sau `docker compose up -d --build --wait`, chạy `npm run test:e2e` trong `frontend/` (Playwright: đăng nhập, giỏ hàng, đặt hàng, admin đổi trạng thái đơn; cách đặt biến admin xem `docs/coding-convention.md` Mục 2.6).
+- Hai web: `npm test` trong `frontend/` và trong `admin/` (Vitest, không cần backend; `npm run test:coverage` kèm độ phủ).
+- Đầu cuối (E2E): sau `docker compose up -d --build --wait`, chạy `npm run test:e2e` trong `frontend/` (Playwright: đăng nhập, giỏ hàng, đặt hàng) và trong `admin/` (chặn sai vai trò, đổi trạng thái đơn; cách đặt biến admin xem `docs/coding-convention.md` Mục 2.6).
 - API: import `docs/postman/fashion-shop.postman_collection.json` vào Postman.
 
 **Lỗi hay gặp:**

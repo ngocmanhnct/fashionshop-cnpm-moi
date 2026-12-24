@@ -6,6 +6,7 @@
 | `coding-convention.md` | Quy ước code TypeScript, React, Python và cấu hình công cụ kiểm tra |
 | `he-thong-giao-dien.md` | Hệ thống giao diện "Bento": màu, chữ, khoảng cách, hiệu ứng |
 | `postman/fashion-shop.postman_collection.json` | Bộ gọi thử toàn bộ API backend (import vào Postman) |
+| `superpowers/specs/2026-12-24-tach-web-quan-tri-design.md` | Thiết kế tách trang quản trị thành web riêng (`admin/`) |
 | `tien-do-express-mongo.md` | Quá trình chuyển từ Spring Boot + MySQL sang Express + MongoDB |
 
 Từ 23/12/2026 backend là Express + MongoDB (`tien-do-express-mongo.md`). Đặc tả đã cập nhật theo bản mới.

@@ -1,13 +1,14 @@
-# frontend: giao diện React
+# frontend: cửa hàng (web cho khách)
 
 React 19 + Vite (JavaScript), định tuyến bằng `react-router` v8, gọi backend qua axios (`src/services/apiClient.js`, địa chỉ lấy từ `VITE_API_BASE_URL`, mặc định `http://localhost:8080`). Giao diện theo hệ thống "Bento" (`docs/he-thong-giao-dien.md`): mọi màu, chữ, bo góc là biến ở đầu `src/index.css`.
+
+Trang quản trị là web riêng ở `admin/`; tài khoản quản trị không đăng nhập được ở đây (`src/services/accountRole.js`). Hai web không import của nhau: sửa phần giống nhau (`apiClient`, `Icon`, `format`...) thì xem bản ở `admin/` có cần sửa không.
 
 ## Cấu trúc `src/`
 
 | Thư mục              | Nội dung                                                                                                                              |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `pages/`             | Mỗi tệp 1 trang: trang chủ (gợi ý, "Vì bạn vừa xem"), sản phẩm, giỏ hàng, thanh toán, đơn hàng, khảo sát, yêu thích, ưu đãi, hồ sơ... |
-| `pages/admin/`       | Trang quản trị: bảng điều khiển, sản phẩm, danh mục, thương hiệu, đơn hàng, khách hàng, phân nhóm, mã giảm giá, hiệu quả gợi ý        |
 | `components/`        | Thành phần dùng chung (`Layout`, `RecommendationGrid`, `SurveyNotice`, `BoughtTogether`...)                                           |
 | `context/`, `hooks/` | Đăng nhập (`useAuth`), giỏ hàng (`useCart`), trạng thái khảo sát                                                                      |
 | `services/`          | Gọi API, lưu trữ trình duyệt (token, giỏ của khách chưa đăng nhập)                                                                    |

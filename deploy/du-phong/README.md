@@ -58,16 +58,17 @@ sản phẩm H&M) và cần sinh lại dữ liệu mô phỏng (mục A.4).
 ## A. Chạy trên máy Windows + Cloudflare Quick Tunnel
 
 Cả website chạy bằng Docker Desktop trên máy mình. Container `cloudflared` mở 1 đường hầm (tunnel)
-tới Cloudflare và nhận 1 link https công khai; ai mở link đó là vào web đang chạy trên máy mình.
+tới Cloudflare và nhận 1 link https công khai; ai mở link đó là vào web đang chạy trên máy mình. Cửa hàng
+và trang quản trị là 2 web nên có 2 tunnel, 2 link.
 Không cần tài khoản Cloudflare, không cần mở cổng modem.
 
 File trong `may-ca-nhan/`:
 
 | File | Việc |
 |---|---|
-| `docker-compose.yml` | 6 container: mongo, ml-service, backend, frontend, caddy (cổng 8088), cloudflared. Tên dự án `fashionshop-demo`, CSDL riêng, **không đụng CSDL máy dev** |
-| `Caddyfile` | Ghép frontend và backend vào 1 địa chỉ, giống staging |
-| `chay-demo.bat` | Mở tunnel, lấy link, build và chạy cả web, in link, mở trình duyệt |
+| `docker-compose.yml` | 8 container: mongo, ml-service, backend, frontend, admin, caddy (cổng 8088 cửa hàng, 8089 trang quản trị), cloudflared, cloudflared-admin. Tên dự án `fashionshop-demo`, CSDL riêng, **không đụng CSDL máy dev** |
+| `Caddyfile` | Ghép từng web với backend vào 1 địa chỉ, giống staging |
+| `chay-demo.bat` | Mở 2 tunnel, lấy link, build và chạy tất cả, in 2 link, mở cửa hàng trên trình duyệt |
 | `dung-demo.bat` | Dừng tất cả, giữ dữ liệu |
 | `nap-sao-luu.bat` | Nạp bản sao lưu `.archive.gz` (mục 0) vào CSDL của bản demo |
 
@@ -87,21 +88,24 @@ nap-sao-luu.bat D:\fashionshop-sao-luu\fashionshop-20261224-023000.archive.gz
 
    (Đường dẫn file theo chỗ mình đã chép ở mục 0.) Lần đầu script tải image MongoDB, mất 1–2 phút.
 
-4. Bấm đúp `chay-demo.bat`. Lần đầu build 3 image mất 10–15 phút; các lần sau khoảng 1–2 phút.
+4. Bấm đúp `chay-demo.bat`. Lần đầu build 4 image mất 10–15 phút; các lần sau khoảng 1–2 phút.
    Xong thì cửa sổ in:
 
 ```
- Website đang chạy:
+ Cửa hàng:
    Công khai : https://abc-def-ghi.trycloudflare.com
    Trên máy  : http://localhost:8088
+ Trang quản trị:
+   Công khai : https://xyz-uvw-rst.trycloudflare.com
+   Trên máy  : http://localhost:8089
 ```
 
-   Link cũng lưu ở `may-ca-nhan\link-demo.txt` (file này không commit).
+   2 link cũng lưu ở `may-ca-nhan\link-demo.txt` (file này không commit).
 
 ### A.2 Mỗi lần demo
 
 - Trước buổi demo khoảng 15 phút: chạy `chay-demo.bat`, mở link trên điện thoại (4G) để chắc người
-  ngoài vào được, rồi gửi link cho giảng viên.
+  ngoài vào được, rồi gửi link (cửa hàng, và trang quản trị nếu cần) cho giảng viên.
 - Trong lúc demo: cắm sạc, tắt chế độ ngủ của máy (Settings → System → Power → Sleep: Never).
   Máy ngủ là tunnel đứt.
 - Xong: `dung-demo.bat`.
@@ -191,7 +195,8 @@ trên máy AWS cho khớp.
    - Instance type `c7i-flex.large` (hoặc `m7i-flex.large`).
    - Key pair: Create new, kiểu ED25519, định dạng `.pem`, tên `fashionshop-aws`. File tải về chép vào
      `%USERPROFILE%\.ssh\fashionshop-aws.pem`.
-   - Network: Allow SSH (22), HTTP (80), HTTPS (443) from Anywhere.
+   - Network: Allow SSH (22), HTTP (80), HTTPS (443) from Anywhere; bấm Edit, thêm Custom TCP `8443` from
+     Anywhere (trang quản trị).
    - Storage: 30 GB gp3.
 3. EC2 → Elastic IPs → Allocate → Associate với máy vừa tạo. Ghi lại IP, vd `13.212.10.5`.
 4. Tên miền: dùng dịch vụ miễn phí sslip.io, thay dấu chấm của IP bằng gạch ngang:
@@ -239,7 +244,7 @@ Không có `staging.env` thì tạo tay theo mẫu `deploy/staging/.env.example`
 | `STAGING_SSH_KNOWN_HOSTS` | Secret | Kết quả của `ssh-keyscan -t ed25519 13.212.10.5` (1 dòng) |
 
 Rồi tab Actions → workflow **CI** → Run workflow (nhánh `main`). Job "Deploy staging" build image
-với tên miền mới (frontend đóng cứng tên miền lúc build), chép cấu hình sang máy AWS, khởi động,
+với tên miền mới (2 web đóng cứng tên miền lúc build), chép cấu hình sang máy AWS, khởi động,
 chờ `/actuator/health` trả UP. Lần đầu nạp danh mục mẫu mất vài phút.
 
 ### B.4 Nạp bản sao lưu, việc còn lại
