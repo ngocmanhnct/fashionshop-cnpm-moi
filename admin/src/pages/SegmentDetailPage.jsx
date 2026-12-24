@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
+import Pagination from '../components/Pagination';
 import ShareBars from '../components/ShareBars';
 import StatTile from '../components/StatTile';
 import VoucherForm from '../components/VoucherForm';
@@ -9,12 +10,14 @@ import { useToast } from '../hooks/useToast';
 import {
   createCampaign,
   getCampaigns,
+  getSegmentCare,
   getSegmentProfile,
   stopCampaign,
 } from '../services/customerAdminApi';
 import { getErrorMessage } from '../services/errorMessage';
 import { formatNumber, formatPrice } from '../services/format';
 import { formatDateTime } from '../services/orderLabels';
+import { rowNumber } from '../services/paging';
 import { autoVoucherForm, suggestedVoucherForm } from '../services/voucherForm';
 import { describeDiscount, VOUCHER_STATUS_LABELS } from '../services/voucherLabels';
 
@@ -53,7 +56,8 @@ function SegmentDetailPage() {
 
 function SegmentProfile({ code }) {
   const { data: profile, error, loading, reload } = useApiData(code, getSegmentProfile);
-  const campaigns = useApiData(code, getCampaigns);
+  const [campaignPage, setCampaignPage] = useState(0);
+  const campaigns = useApiData(`${code}:${campaignPage}`, () => getCampaigns(code, campaignPage));
 
   if (loading) return <p className="muted">Đang tải hồ sơ nhóm...</p>;
   if (error) {
@@ -70,9 +74,6 @@ function SegmentProfile({ code }) {
 
   return (
     <div className="segment-profile">
-      <p className="small">
-        <Link to="/segments">‹ Các nhóm khách hàng</Link>
-      </p>
       <div className="page-header">
         <div>
           <p className="eyebrow">Hồ sơ nhóm</p>
@@ -169,8 +170,8 @@ function SegmentProfile({ code }) {
         </section>
       </div>
 
-      <CareList profile={profile} />
-      <CampaignResults campaigns={campaigns} />
+      <CareList code={code} />
+      <CampaignResults campaigns={campaigns} onPageChange={setCampaignPage} />
     </div>
   );
 }
@@ -188,8 +189,8 @@ function NextAction({ profile, campaigns }) {
   const [measure, setMeasure] = useState(DEFAULT_MEASURE);
   const [stopError, setStopError] = useState('');
   const recipients = target === 'CARE' ? careCount : customerCount;
-  const latest = campaigns.data?.find((c) => c.target !== 'AUTO');
-  const running = campaigns.data?.find((c) => c.target === 'AUTO' && c.autoEnabled);
+  const latest = campaigns.lastData?.latestManual;
+  const running = campaigns.lastData?.runningAuto;
 
   const open = (next) => {
     setStopError('');
@@ -453,8 +454,9 @@ function ProfitCell({ campaign: c }) {
  * Kết quả các lần tặng mã cho nhóm: bao nhiêu khách quay lại mua, so với nhóm đối chứng, lãi tăng
  * thêm.
  */
-function CampaignResults({ campaigns }) {
-  const { data, error, loading, reload } = campaigns;
+function CampaignResults({ campaigns, onPageChange }) {
+  const { data, lastData, error, loading, reload } = campaigns;
+  const result = data ?? lastData;
   return (
     <section id="campaign-results" className="checkout-section">
       <h2>Kết quả các lần tặng mã</h2>
@@ -464,7 +466,7 @@ function CampaignResults({ campaigns }) {
         cùng thời gian dùng mã. Doanh thu trên mỗi đồng giảm tính cả những khách vốn sẽ mua dù không
         có mã, nên chỉ để tham khảo; lãi tăng thêm mới là phần mã thực sự mang lại.
       </p>
-      {loading && <p className="muted">Đang tải...</p>}
+      {!result && loading && <p className="muted">Đang tải...</p>}
       {error && (
         <div className="alert alert-error">
           <p>{getErrorMessage(error, 'Không tải được kết quả tặng mã')}</p>
@@ -473,123 +475,144 @@ function CampaignResults({ campaigns }) {
           </button>
         </div>
       )}
-      {data?.length === 0 && <p className="muted">Chưa tặng mã nào cho nhóm này.</p>}
-      {data?.length > 0 && (
-        <div className="table-scroll">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Ngày tặng</th>
-                <th>Mã</th>
-                <th>Đã tặng</th>
-                <th>Quay lại mua</th>
-                <th>So với đối chứng</th>
-                <th>Doanh thu</th>
-                <th>Đã giảm</th>
-                <th>Doanh thu / 1đ giảm (gộp)</th>
-                <th>Lãi tăng thêm</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.map((c) => (
-                <tr key={c.id}>
-                  <td className="small">{formatDateTime(c.createdAt)}</td>
-                  <td>
-                    <strong className="voucher-code">{c.voucher.code}</strong>
-                    <div className="small">{describeDiscount(c.voucher)}</div>
-                    <div className="muted small">
-                      {VOUCHER_STATUS_LABELS[c.voucher.status] ?? c.voucher.status}
-                    </div>
-                  </td>
-                  <td>
-                    {formatNumber(c.recipientCount)} khách
-                    <div className="muted small">{TARGET_LABELS[c.target] ?? c.target}</div>
-                    {c.target === 'AUTO' && (
-                      <div className="muted small">
-                        {c.autoEnabled ? 'Đang chạy' : 'Đã dừng'}, mỗi khách {c.validDays} ngày
-                        {c.maxRecipients != null &&
-                          `, tối đa ${formatNumber(c.maxRecipients)} khách`}
-                      </div>
-                    )}
-                  </td>
-                  <td>
-                    <strong>{formatNumber(c.buyers)} khách</strong>
-                    <div className="muted small">{DECIMAL.format(c.conversionRate)}%</div>
-                  </td>
-                  <td>
-                    <HoldoutCell campaign={c} />
-                  </td>
-                  <td>
-                    {formatPrice(c.revenue)}
-                    <div className="muted small">{formatNumber(c.orders)} đơn</div>
-                  </td>
-                  <td>{formatPrice(c.discount)}</td>
-                  <td>
-                    {c.revenuePerDiscount == null ? (
-                      <span className="muted">Chưa có</span>
-                    ) : (
-                      `${DECIMAL.format(c.revenuePerDiscount)}đ`
-                    )}
-                  </td>
-                  <td>
-                    <ProfitCell campaign={c} />
-                  </td>
+      {result?.totalElements === 0 && <p className="muted">Chưa tặng mã nào cho nhóm này.</p>}
+      {result?.totalElements > 0 && (
+        <>
+          <div className="table-scroll">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th className="stt">STT</th>
+                  <th>Ngày tặng</th>
+                  <th>Mã</th>
+                  <th>Đã tặng</th>
+                  <th>Quay lại mua</th>
+                  <th>So với đối chứng</th>
+                  <th>Doanh thu</th>
+                  <th>Đã giảm</th>
+                  <th>Doanh thu / 1đ giảm (gộp)</th>
+                  <th>Lãi tăng thêm</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {result.content.map((c, index) => (
+                  <tr key={c.id}>
+                    <td className="stt">{rowNumber(result.page, index)}</td>
+                    <td className="small">{formatDateTime(c.createdAt)}</td>
+                    <td>
+                      <strong className="voucher-code">{c.voucher.code}</strong>
+                      <div className="small">{describeDiscount(c.voucher)}</div>
+                      <div className="muted small">
+                        {VOUCHER_STATUS_LABELS[c.voucher.status] ?? c.voucher.status}
+                      </div>
+                    </td>
+                    <td>
+                      {formatNumber(c.recipientCount)} khách
+                      <div className="muted small">{TARGET_LABELS[c.target] ?? c.target}</div>
+                      {c.target === 'AUTO' && (
+                        <div className="muted small">
+                          {c.autoEnabled ? 'Đang chạy' : 'Đã dừng'}, mỗi khách {c.validDays} ngày
+                          {c.maxRecipients != null &&
+                            `, tối đa ${formatNumber(c.maxRecipients)} khách`}
+                        </div>
+                      )}
+                    </td>
+                    <td>
+                      <strong>{formatNumber(c.buyers)} khách</strong>
+                      <div className="muted small">{DECIMAL.format(c.conversionRate)}%</div>
+                    </td>
+                    <td>
+                      <HoldoutCell campaign={c} />
+                    </td>
+                    <td>
+                      {formatPrice(c.revenue)}
+                      <div className="muted small">{formatNumber(c.orders)} đơn</div>
+                    </td>
+                    <td>{formatPrice(c.discount)}</td>
+                    <td>
+                      {c.revenuePerDiscount == null ? (
+                        <span className="muted">Chưa có</span>
+                      ) : (
+                        `${DECIMAL.format(c.revenuePerDiscount)}đ`
+                      )}
+                    </td>
+                    <td>
+                      <ProfitCell campaign={c} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pagination page={result.page} totalPages={result.totalPages} onChange={onPageChange} />
+        </>
       )}
     </section>
   );
 }
 
 /** Khách cần chăm sóc (BR-44): mua từ 2 đơn, đã quá 1,5 lần nhịp mua riêng và quá 30 ngày. */
-function CareList({ profile }) {
-  const { careCount, careList } = profile;
+function CareList({ code }) {
+  const [page, setPage] = useState(0);
+  const { data, lastData, error, loading, reload } = useApiData(`${code}:${page}`, () =>
+    getSegmentCare(code, page)
+  );
+  const result = data ?? lastData;
   return (
     <section className="checkout-section care-list">
-      <h2>Khách cần chăm sóc ({formatNumber(careCount)})</h2>
+      <h2>Khách cần chăm sóc{result && ` (${formatNumber(result.totalElements)})`}</h2>
       <p className="muted small">
         Khách mua từ 2 đơn trở lên nhưng đã lâu chưa mua lại: số ngày chưa mua vượt 1,5 lần nhịp mua
         của chính khách đó và quá 30 ngày. Quá nhịp càng lâu càng đứng trước.
-        {careCount > careList.length &&
-          ` Đang hiện ${formatNumber(careList.length)} khách đầu tiên.`}
       </p>
-      {careList.length === 0 ? (
-        <p className="muted">Không có khách nào quá nhịp mua.</p>
-      ) : (
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Khách hàng</th>
-              <th>Số đơn</th>
-              <th>Đơn gần nhất</th>
-              <th>Nhịp mua</th>
-              <th>Chưa mua</th>
-            </tr>
-          </thead>
-          <tbody>
-            {careList.map((c) => (
-              <tr key={c.accountId}>
-                <td>
-                  <Link to={`/customers/${c.accountId}`}>{c.fullName}</Link>
-                  <div className="muted small">{c.email}</div>
-                </td>
-                <td>{formatNumber(c.orders)}</td>
-                <td>{formatDateTime(c.lastOrderAt)}</td>
-                <td>{DECIMAL.format(c.purchaseIntervalDays)} ngày</td>
-                <td>
-                  <strong>{formatNumber(c.daysSinceLastOrder)} ngày</strong>
-                  <div className="muted small">
-                    gấp {DECIMAL.format(c.daysSinceLastOrder / Math.max(c.purchaseIntervalDays, 1))}{' '}
-                    lần nhịp
-                  </div>
-                </td>
+      {!result && loading && <p className="muted">Đang tải...</p>}
+      {error && (
+        <div className="alert alert-error">
+          <p>{getErrorMessage(error, 'Không tải được khách cần chăm sóc')}</p>
+          <button type="button" className="btn btn-ghost" onClick={reload}>
+            Thử lại
+          </button>
+        </div>
+      )}
+      {result?.totalElements === 0 && <p className="muted">Không có khách nào quá nhịp mua.</p>}
+      {result?.totalElements > 0 && (
+        <>
+          <table className="table">
+            <thead>
+              <tr>
+                <th className="stt">STT</th>
+                <th>Khách hàng</th>
+                <th>Số đơn</th>
+                <th>Đơn gần nhất</th>
+                <th>Nhịp mua</th>
+                <th>Chưa mua</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {result.content.map((c, index) => (
+                <tr key={c.accountId}>
+                  <td className="stt">{rowNumber(result.page, index)}</td>
+                  <td>
+                    <Link to={`/customers/${c.accountId}`}>{c.fullName}</Link>
+                    <div className="muted small">{c.email}</div>
+                  </td>
+                  <td>{formatNumber(c.orders)}</td>
+                  <td>{formatDateTime(c.lastOrderAt)}</td>
+                  <td>{DECIMAL.format(c.purchaseIntervalDays)} ngày</td>
+                  <td>
+                    <strong>{formatNumber(c.daysSinceLastOrder)} ngày</strong>
+                    <div className="muted small">
+                      gấp{' '}
+                      {DECIMAL.format(c.daysSinceLastOrder / Math.max(c.purchaseIntervalDays, 1))}{' '}
+                      lần nhịp
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <Pagination page={result.page} totalPages={result.totalPages} onChange={setPage} />
+        </>
       )}
     </section>
   );

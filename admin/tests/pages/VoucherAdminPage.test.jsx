@@ -63,13 +63,12 @@ describe('VoucherAdminPage', () => {
     expect(off).toHaveTextContent('Giảm 30.000 ₫');
     expect(off).toHaveTextContent('0 lượt (không giới hạn)');
     expect(within(off).getByText('Đã ngừng')).toHaveClass('status-muted');
-    expect(screen.getByText('2 mã')).toBeInTheDocument();
   });
 
   it('tạo mã mới: gửi mã viết hoa, ô trống là null, kiểu cố định thì bỏ trần', async () => {
     vi.mocked(voucherAdminApi.createVoucher).mockResolvedValue({ ...ACTIVE, code: 'MOI50' });
     renderPage();
-    await userEvent.click(await screen.findByRole('button', { name: 'Tạo mã mới' }));
+    await userEvent.click(await screen.findByRole('button', { name: '+ Tạo mã mới' }));
     await userEvent.type(screen.getByLabelText(/^Mã/), 'moi50');
     await userEvent.type(screen.getByLabelText('Giảm tối đa (đ)'), '9000');
     await userEvent.selectOptions(screen.getByLabelText('Kiểu giảm'), 'FIXED');
@@ -102,7 +101,7 @@ describe('VoucherAdminPage', () => {
       },
     });
     renderPage();
-    await userEvent.click(await screen.findByRole('button', { name: 'Tạo mã mới' }));
+    await userEvent.click(await screen.findByRole('button', { name: '+ Tạo mã mới' }));
     await userEvent.type(screen.getByLabelText(/^Mã/), 'ab');
     await userEvent.type(screen.getByLabelText('Phần trăm giảm'), '10');
     await userEvent.click(screen.getByRole('button', { name: 'Tạo mã' }));
@@ -173,7 +172,7 @@ describe('VoucherAdminPage', () => {
 
     const box = screen.getByPlaceholderText('Tìm theo mã');
     await userEvent.clear(box);
-    await userEvent.click(screen.getByRole('button', { name: 'Tìm' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }));
     expect(await screen.findByText('Chưa có mã giảm giá nào.')).toBeInTheDocument();
     expect(voucherAdminApi.searchVouchers).toHaveBeenLastCalledWith({ keyword: '', page: 0 });
   });

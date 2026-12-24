@@ -1,8 +1,9 @@
 import apiClient from './apiClient';
+import { PAGE_SIZE } from './paging';
 
 const BASE = '/api/admin/products';
 
-export function searchProducts({ keyword, categoryId, includeDeleted, page, size = 20 }) {
+export function searchProducts({ keyword, categoryId, includeDeleted, page, size = PAGE_SIZE }) {
   const params = { page, size, includeDeleted };
   if (keyword) params.keyword = keyword;
   if (categoryId) params.categoryId = categoryId;

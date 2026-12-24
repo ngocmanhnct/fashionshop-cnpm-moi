@@ -22,7 +22,7 @@ function AuthField({ icon, label, note, error, type = 'text', children, ...input
   return (
     <div className="auth-field">
       <div className={filled ? 'auth-field-box is-filled' : 'auth-field-box'}>
-        <Icon name={icon} size={22} />
+        <Icon name={icon} size={26} />
         <input type={isPassword && visible ? 'text' : type} {...shared} />
         <label htmlFor={id}>
           {label}

@@ -1,10 +1,11 @@
 import apiClient from './apiClient';
+import { PAGE_SIZE } from './paging';
 
 // API quản lý đơn hàng của Quản trị viên (US-17).
 const BASE = '/api/admin/orders';
 
 /** Một trang đơn hàng, mới nhất trước; status rỗng là mọi trạng thái. */
-export function searchOrders({ status, keyword, refundStatus, page = 0, size = 20 }) {
+export function searchOrders({ status, keyword, refundStatus, page = 0, size = PAGE_SIZE }) {
   return apiClient
     .get(BASE, {
       params: {

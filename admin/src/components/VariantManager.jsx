@@ -3,12 +3,15 @@ import { useConfirm } from '../hooks/useConfirm';
 import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../services/errorMessage';
 import { addVariant, deleteVariant, updateVariant } from '../services/productAdminApi';
+import { PAGE_SIZE, rowNumber } from '../services/paging';
 import {
   EMPTY_VARIANT,
   toVariantForm,
   toVariantPayload,
   variantLabel,
 } from '../services/variantForm';
+import Pagination from './Pagination';
+import RowAction from './RowAction';
 import VariantInputs from './VariantInputs';
 
 /**
@@ -23,9 +26,15 @@ function VariantManager({ productId, variationNames, variants, readOnly, onChang
     Object.fromEntries(variants.map((v) => [v.id, toVariantForm(v)]))
   );
   const [newVariant, setNewVariant] = useState(EMPTY_VARIANT);
+  const [selectedPage, setPage] = useState(0);
   const [error, setError] = useState('');
   const confirm = useConfirm();
   const showToast = useToast();
+
+  // API trả đủ biến thể kèm sản phẩm nên chia trang tại đây; xóa bớt thì không đứng ở trang trống.
+  const totalPages = Math.ceil(variants.length / PAGE_SIZE);
+  const page = Math.min(selectedPage, Math.max(0, totalPages - 1));
+  const pageVariants = variants.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 
   const run = async (action, successMessage) => {
     setError('');
@@ -68,6 +77,7 @@ function VariantManager({ productId, variationNames, variants, readOnly, onChang
       <table className="table table-inputs">
         <thead>
           <tr>
+            <th className="stt">STT</th>
             {variationNames.map((name) => (
               <th key={name}>{name}</th>
             ))}
@@ -78,8 +88,9 @@ function VariantManager({ productId, variationNames, variants, readOnly, onChang
           </tr>
         </thead>
         <tbody>
-          {variants.map((v) => (
+          {pageVariants.map((v, index) => (
             <tr key={v.id}>
+              <td className="stt">{rowNumber(page, index)}</td>
               <VariantInputs
                 variant={drafts[v.id] ?? toVariantForm(v)}
                 variationCount={variationCount}
@@ -96,13 +107,7 @@ function VariantManager({ productId, variationNames, variants, readOnly, onChang
                     Lưu
                   </button>
                   {variationCount > 0 && (
-                    <button
-                      type="button"
-                      className="btn btn-danger"
-                      onClick={() => handleDelete(v)}
-                    >
-                      Xóa
-                    </button>
+                    <RowAction icon="trash" label="Xóa" danger onClick={() => handleDelete(v)} />
                   )}
                 </td>
               )}
@@ -110,6 +115,7 @@ function VariantManager({ productId, variationNames, variants, readOnly, onChang
           ))}
           {!readOnly && variationCount > 0 && (
             <tr className="row-new">
+              <td className="stt" />
               <VariantInputs
                 variant={newVariant}
                 variationCount={variationCount}
@@ -124,6 +130,7 @@ function VariantManager({ productId, variationNames, variants, readOnly, onChang
           )}
         </tbody>
       </table>
+      <Pagination page={page} totalPages={totalPages} onChange={setPage} />
     </div>
   );
 }

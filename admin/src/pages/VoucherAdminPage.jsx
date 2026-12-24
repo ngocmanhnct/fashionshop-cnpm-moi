@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import Pagination from '../components/Pagination';
+import RowAction from '../components/RowAction';
 import VoucherForm from '../components/VoucherForm';
 import { useApiData } from '../hooks/useApiData';
 import { useConfirm } from '../hooks/useConfirm';
@@ -8,6 +9,7 @@ import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../services/errorMessage';
 import { formatPrice } from '../services/format';
 import { formatDateTime } from '../services/orderLabels';
+import { rowNumber } from '../services/paging';
 import {
   createVoucher,
   searchVouchers,
@@ -90,18 +92,31 @@ function VoucherAdminPage() {
 
   return (
     <div>
-      <div className="page-header">
-        <h1>Mã giảm giá</h1>
-        {editing === null && (
-          <button type="button" className="btn btn-primary" onClick={() => openForm('new')}>
-            Tạo mã mới
-          </button>
-        )}
-      </div>
+      <h1 className="visually-hidden">Mã giảm giá</h1>
       <p className="muted small">
         Thời hạn tính theo giờ Việt Nam. Khách nhập mã ở bước thanh toán; đơn bị hủy thì mã được trả
         lại lượt dùng.
       </p>
+
+      <div className="list-toolbar">
+        <form className="inline-form" onSubmit={handleSearch}>
+          <input
+            key={keyword}
+            name="keyword"
+            aria-label="Tìm mã giảm giá"
+            placeholder="Tìm theo mã"
+            defaultValue={keyword}
+          />
+          <button type="submit" className="btn btn-ghost">
+            Tìm kiếm
+          </button>
+        </form>
+        {editing === null && (
+          <button type="button" className="btn btn-primary" onClick={() => openForm('new')}>
+            + Tạo mã mới
+          </button>
+        )}
+      </div>
 
       {editing === 'new' && (
         <VoucherForm
@@ -136,19 +151,6 @@ function VoucherAdminPage() {
         </p>
       )}
 
-      <form className="inline-form" onSubmit={handleSearch}>
-        <input
-          key={keyword}
-          name="keyword"
-          aria-label="Tìm mã giảm giá"
-          placeholder="Tìm theo mã"
-          defaultValue={keyword}
-        />
-        <button type="submit" className="btn btn-ghost">
-          Tìm
-        </button>
-      </form>
-
       {error && (
         <div className="alert alert-error">
           <p>{getErrorMessage(error, 'Không tải được danh sách mã')}</p>
@@ -161,11 +163,11 @@ function VoucherAdminPage() {
 
       {result && (
         <>
-          <p className="muted small">{result.totalElements} mã</p>
           <div className="table-scroll">
             <table className="table">
               <thead>
                 <tr>
+                  <th className="stt">STT</th>
                   <th>Mã</th>
                   <th>Thời hạn</th>
                   <th>Lượt dùng</th>
@@ -174,8 +176,9 @@ function VoucherAdminPage() {
                 </tr>
               </thead>
               <tbody>
-                {result.content.map((v) => (
+                {result.content.map((v, index) => (
                   <tr key={v.id}>
+                    <td className="stt">{rowNumber(result.page, index)}</td>
                     <td>
                       <strong className="voucher-code">{v.code}</strong>
                       {v.recipientsOnly && <span className="badge">Tặng riêng</span>}
@@ -195,9 +198,7 @@ function VoucherAdminPage() {
                       </span>
                     </td>
                     <td className="actions">
-                      <button type="button" className="btn btn-ghost" onClick={() => openForm(v)}>
-                        Sửa
-                      </button>
+                      <RowAction icon="pencil" label="Sửa" onClick={() => openForm(v)} />
                       <button
                         type="button"
                         className={v.active ? 'btn btn-danger' : 'btn btn-ghost'}
@@ -210,7 +211,7 @@ function VoucherAdminPage() {
                 ))}
                 {result.content.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="muted">
+                    <td colSpan={6} className="muted">
                       {keyword ? 'Không có mã nào khớp.' : 'Chưa có mã giảm giá nào.'}
                     </td>
                   </tr>

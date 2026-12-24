@@ -1,10 +1,11 @@
 import apiClient from './apiClient';
+import { PAGE_SIZE } from './paging';
 
 // API quản lý mã giảm giá của Quản trị viên (US-22).
 const BASE = '/api/admin/vouchers';
 
 /** Một trang mã, mới tạo trước; keyword là một phần mã. */
-export function searchVouchers({ keyword, page = 0, size = 20 }) {
+export function searchVouchers({ keyword, page = 0, size = PAGE_SIZE }) {
   return apiClient
     .get(BASE, { params: { keyword: keyword || undefined, page, size } })
     .then((res) => res.data);

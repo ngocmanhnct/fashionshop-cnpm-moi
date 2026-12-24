@@ -106,9 +106,6 @@ function AdminOrderDetail({ id }) {
 
   return (
     <div className="narrow-page">
-      <p className="small">
-        <Link to="/orders">‹ Danh sách đơn hàng</Link>
-      </p>
       <div className="order-card-head">
         <h1>Đơn #{order.id}</h1>
         <span className={`status status-${order.status.toLowerCase()}`}>

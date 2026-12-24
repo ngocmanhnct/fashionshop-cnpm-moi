@@ -1,15 +1,28 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useApiData } from '../hooks/useApiData';
 import { useConfirm } from '../hooks/useConfirm';
 import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../services/errorMessage';
+import { rowNumber } from '../services/paging';
+import NameDialog from './NameDialog';
+import Pagination from './Pagination';
+import RowAction from './RowAction';
 
 /**
- * Bảng quản lý cho loại dữ liệu chỉ có tên (danh mục, thương hiệu): xem, thêm, đổi tên, xóa.
+ * Bảng quản lý cho loại dữ liệu chỉ có tên (danh mục, thương hiệu): xem, tìm, thêm, đổi tên, xóa.
  * Hai trang dùng chung component này, chỉ khác tiêu đề và hàm gọi API.
  */
-function NamedResourceManager({ title, noun, loadAll, api }) {
-  const [items, setItems] = useState([]);
-  const [newName, setNewName] = useState('');
+function NamedResourceManager({ title, noun, api }) {
+  const [filters, setFilters] = useState({ keyword: '', page: 0 });
+  const { keyword, page } = filters;
+  const {
+    data,
+    lastData,
+    error: loadError,
+    reload,
+  } = useApiData(JSON.stringify(filters), (key) => api.list(JSON.parse(key)));
+  const result = data ?? lastData;
+  const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [editingName, setEditingName] = useState('');
   const [error, setError] = useState('');
@@ -17,15 +30,18 @@ function NamedResourceManager({ title, noun, loadAll, api }) {
   const showToast = useToast();
   const editInputRef = useRef(null);
 
-  const reload = useCallback(() => {
-    loadAll()
-      .then(setItems)
-      .catch((err) => setError(getErrorMessage(err)));
-  }, [loadAll]);
+  const changePage = (next) => {
+    setEditingId(null);
+    setFilters({ keyword, page: next });
+  };
 
-  useEffect(reload, [reload]);
+  const handleSearch = (event) => {
+    event.preventDefault();
+    setEditingId(null);
+    setFilters({ keyword: new FormData(event.currentTarget).get('keyword').trim(), page: 0 });
+  };
 
-  // Bấm "Đổi tên" thì đưa con trỏ vào ô nhập (thay cho thuộc tính autoFocus).
+  // Bấm "Sửa" thì đưa con trỏ vào ô nhập (thay cho thuộc tính autoFocus).
   useEffect(() => {
     if (editingId !== null) editInputRef.current?.focus();
   }, [editingId]);
@@ -43,13 +59,13 @@ function NamedResourceManager({ title, noun, loadAll, api }) {
     }
   };
 
-  const handleCreate = async (event) => {
-    event.preventDefault();
-    const name = newName.trim();
-    if (!name) return;
-    if (await run(() => api.create(name), `Đã thêm ${noun} "${name}"`)) {
-      setNewName('');
-    }
+  // Lỗi (vd trùng tên) để hộp thoại tự hiện.
+  const handleCreate = async (name) => {
+    await api.create(name);
+    setAdding(false);
+    setError('');
+    showToast(`Đã thêm ${noun} "${name}"`);
+    reload();
   };
 
   const handleRename = async (id) => {
@@ -63,102 +79,122 @@ function NamedResourceManager({ title, noun, loadAll, api }) {
   const handleDelete = async (item) => {
     const title = `Xóa ${noun} "${item.name}"?`;
     if (!(await confirm({ title, confirmLabel: 'Xóa', danger: true }))) return;
-    await run(() => api.remove(item.id), `Đã xóa ${noun} "${item.name}"`);
+    const removed = await run(() => api.remove(item.id), `Đã xóa ${noun} "${item.name}"`);
+    // Vừa xóa dòng cuối cùng của trang thì lùi về trang trước.
+    if (removed && page > 0 && result.content.length === 1) changePage(page - 1);
   };
 
   return (
     <div>
-      <h1>{title}</h1>
-      <form className="inline-form" onSubmit={handleCreate}>
-        <input
-          value={newName}
-          onChange={(e) => setNewName(e.target.value)}
-          aria-label={`Tên ${noun} mới`}
-          placeholder={`Tên ${noun} mới`}
-          maxLength={100}
-        />
-        <button type="submit" className="btn btn-primary">
-          Thêm
+      <h1 className="visually-hidden">{title}</h1>
+      <div className="list-toolbar">
+        <form className="inline-form" onSubmit={handleSearch}>
+          <input
+            name="keyword"
+            aria-label={`Tìm ${noun} theo tên`}
+            placeholder="Tìm theo tên"
+            defaultValue={keyword}
+          />
+          <button type="submit" className="btn btn-ghost">
+            Tìm kiếm
+          </button>
+        </form>
+        <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>
+          + Thêm {noun}
         </button>
-      </form>
+      </div>
+      {adding && (
+        <NameDialog noun={noun} onSubmit={handleCreate} onClose={() => setAdding(false)} />
+      )}
       {error && <p className="alert alert-error">{error}</p>}
+      {loadError && (
+        <div className="alert alert-error">
+          <p>{getErrorMessage(loadError, `Không tải được danh sách ${noun}`)}</p>
+          <button type="button" className="btn btn-ghost" onClick={reload}>
+            Thử lại
+          </button>
+        </div>
+      )}
+      {!result && !loadError && <p className="muted">Đang tải...</p>}
 
-      <table className="table">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Tên</th>
-            <th className="actions">Thao tác</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item) => (
-            <tr key={item.id}>
-              <td>{item.id}</td>
-              <td>
-                {editingId === item.id ? (
-                  <input
-                    ref={editInputRef}
-                    value={editingName}
-                    onChange={(e) => setEditingName(e.target.value)}
-                    aria-label={`Tên ${noun}`}
-                    maxLength={100}
-                  />
-                ) : (
-                  item.name
-                )}
-              </td>
-              <td className="actions">
-                {editingId === item.id ? (
-                  <>
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={() => handleRename(item.id)}
-                    >
-                      Lưu
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-ghost"
-                      onClick={() => setEditingId(null)}
-                    >
-                      Hủy
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      className="btn btn-ghost"
-                      onClick={() => {
-                        setEditingId(item.id);
-                        setEditingName(item.name);
-                      }}
-                    >
-                      Đổi tên
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-danger"
-                      onClick={() => handleDelete(item)}
-                    >
-                      Xóa
-                    </button>
-                  </>
-                )}
-              </td>
-            </tr>
-          ))}
-          {items.length === 0 && (
-            <tr>
-              <td colSpan={3} className="muted">
-                Chưa có {noun} nào.
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+      {result && (
+        <>
+          <table className="table">
+            <thead>
+              <tr>
+                <th className="stt">STT</th>
+                <th>Tên</th>
+                <th className="actions">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {result.content.map((item, index) => (
+                <tr key={item.id}>
+                  <td className="stt">{rowNumber(result.page, index)}</td>
+                  <td>
+                    {editingId === item.id ? (
+                      <input
+                        ref={editInputRef}
+                        value={editingName}
+                        onChange={(e) => setEditingName(e.target.value)}
+                        aria-label={`Tên ${noun}`}
+                        maxLength={100}
+                      />
+                    ) : (
+                      item.name
+                    )}
+                  </td>
+                  <td className="actions">
+                    {editingId === item.id ? (
+                      <>
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() => handleRename(item.id)}
+                        >
+                          Lưu
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-ghost"
+                          onClick={() => setEditingId(null)}
+                        >
+                          Hủy
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <RowAction
+                          icon="pencil"
+                          label="Sửa"
+                          onClick={() => {
+                            setEditingId(item.id);
+                            setEditingName(item.name);
+                          }}
+                        />
+                        <RowAction
+                          icon="trash"
+                          label="Xóa"
+                          danger
+                          onClick={() => handleDelete(item)}
+                        />
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {result.totalElements === 0 && (
+                <tr>
+                  <td colSpan={3} className="muted">
+                    {keyword ? `Không có ${noun} nào khớp.` : `Chưa có ${noun} nào.`}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+          <Pagination page={result.page} totalPages={result.totalPages} onChange={changePage} />
+        </>
+      )}
     </div>
   );
 }

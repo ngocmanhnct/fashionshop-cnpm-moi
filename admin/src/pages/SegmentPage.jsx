@@ -37,7 +37,7 @@ function SegmentPage() {
   return (
     <div>
       <div className="page-header">
-        <h1>Các nhóm khách hàng</h1>
+        <h1 className="visually-hidden">Các nhóm khách hàng</h1>
         <Link to="/customers" className="btn btn-ghost">
           Danh sách khách hàng
         </Link>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import ProductInfoFields from '../components/ProductInfoFields';
+import RowAction from '../components/RowAction';
 import VariantInputs from '../components/VariantInputs';
 import { useToast } from '../hooks/useToast';
 import { getBrands, getCategories } from '../services/catalogApi';
@@ -69,10 +70,7 @@ function ProductCreatePage() {
 
   return (
     <div>
-      <p>
-        <Link to="/products">‹ Danh sách sản phẩm</Link>
-      </p>
-      <h1>Thêm sản phẩm</h1>
+      <h1 className="visually-hidden">Thêm sản phẩm</h1>
       <form onSubmit={handleSubmit} noValidate className="form-wide">
         <ProductInfoFields
           info={info}
@@ -91,32 +89,33 @@ function ProductCreatePage() {
         <table className="table table-inputs">
           <thead>
             <tr>
+              <th className="stt">STT</th>
               {variationNames.map((name, index) => (
                 <th key={TIER_KEYS[index]}>{name}</th>
               ))}
               <th>Giá (VNĐ)</th>
               <th>Tồn kho</th>
               <th>Mã SKU (không bắt buộc)</th>
-              <th className="actions" />
+              <th className="actions">Thao tác</th>
             </tr>
           </thead>
           <tbody>
             {variants.map((variant, index) => (
               <tr key={index}>
+                <td className="stt">{index + 1}</td>
                 <VariantInputs
                   variant={variant}
                   variationCount={variationCount}
                   onChange={(value) => updateVariantAt(index, value)}
                 />
                 <td className="actions">
-                  <button
-                    type="button"
-                    className="btn btn-ghost"
+                  <RowAction
+                    icon="trash"
+                    label="Bỏ dòng"
+                    danger
                     disabled={variants.length === 1}
                     onClick={() => setVariants(variants.filter((_, i) => i !== index))}
-                  >
-                    Bỏ
-                  </button>
+                  />
                 </td>
               </tr>
             ))}

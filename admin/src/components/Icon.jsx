@@ -1,5 +1,5 @@
-// Biểu tượng nét mảnh vẽ bằng SVG, không dùng thư viện icon. Luôn đi kèm chữ (hiện hoặc ẩn cho
-// trình đọc màn hình), nên biểu tượng tự nó aria-hidden.
+// Biểu tượng nét mảnh vẽ bằng SVG, không dùng thư viện icon. Luôn đi kèm chữ (hiện, ẩn hoặc
+// aria-label cho trình đọc màn hình), nên biểu tượng tự nó aria-hidden.
 const PATHS = {
   eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
   receipt: 'M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21V3Zm3 5h4m-4 4h4m-4 4h2',
@@ -21,6 +21,12 @@ const PATHS = {
   eyeOff:
     'M4 4l16 16M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-3 3.9M6.2 6.9A17.5 17.5 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4.6-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2',
   login: 'M10 4h9v16h-9M3 12h11m-4-4 4 4-4 4',
+  store: 'M4 10v10h16V10M3 9l2-5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Zm7 11v-5h4v5',
+  bag: 'M5 8h14l1 13H4L5 8Zm4 3V7a3 3 0 0 1 6 0v4',
+  menu: 'M4 6h16M4 12h16M4 18h16',
+  sidebar: 'M4 4h16v16H4V4Zm5 0v16m7-11-3 3 3 3',
+  pencil: 'M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5',
   gauge: 'M4 17a8 8 0 1 1 16 0M12 17l4-5M7 13.5h.01M12 9h.01M17 13.5h.01',
 };
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 import ProductInfoFields from '../components/ProductInfoFields';
 import VariantManager from '../components/VariantManager';
 import { useToast } from '../hooks/useToast';
@@ -70,12 +70,7 @@ function ProductEditPage() {
 
   return (
     <div>
-      <p>
-        <Link to="/products">‹ Danh sách sản phẩm</Link>
-      </p>
-      <h1>
-        {product.name} <span className="muted small">#{product.id}</span>
-      </h1>
+      <h1 className="visually-hidden">{product.name}</h1>
       {deleted && (
         <p className="alert alert-warning">Sản phẩm đã ngừng bán, chỉ xem được, không sửa được.</p>
       )}

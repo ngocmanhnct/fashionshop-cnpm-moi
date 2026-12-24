@@ -5,6 +5,7 @@ import { useApiData } from '../hooks/useApiData';
 import { getSegments, searchCustomers, UNSEGMENTED } from '../services/customerAdminApi';
 import { getErrorMessage } from '../services/errorMessage';
 import { formatDateTime } from '../services/orderLabels';
+import { rowNumber } from '../services/paging';
 
 /** Đọc bộ lọc từ URL (?keyword=&segment=&page=, page đếm từ 1) để F5 vẫn giữ bộ lọc. */
 function readFilters(searchParams) {
@@ -37,52 +38,48 @@ function CustomerListPage() {
 
   const handleSearch = (event) => {
     event.preventDefault();
-    const keyword = new FormData(event.currentTarget).get('keyword').trim();
-    update({ keyword, page: 0 });
+    const form = new FormData(event.currentTarget);
+    update({ keyword: form.get('keyword').trim(), segment: form.get('segment'), page: 0 });
   };
 
-  const tabs = [
-    { value: '', label: 'Tất cả' },
-    ...(overview?.segments ?? []).map((s) => ({ value: s.code, label: s.name })),
-    { value: UNSEGMENTED, label: 'Chưa phân nhóm' },
-  ];
+  const segments = overview?.segments ?? [];
 
   return (
     <div>
-      <div className="page-header">
-        <h1>Khách hàng</h1>
+      <h1 className="visually-hidden">Khách hàng</h1>
+
+      <div className="list-toolbar">
+        <form className="inline-form" onSubmit={handleSearch}>
+          <input
+            key={filters.keyword}
+            name="keyword"
+            aria-label="Tìm khách theo tên hoặc email"
+            placeholder="Tên hoặc email"
+            defaultValue={filters.keyword}
+          />
+          {/* Đổi key khi tải xong danh sách nhóm để ô chọn nhận đúng nhóm đang ở trên URL. */}
+          <select
+            key={`segment-${filters.segment}-${segments.length}`}
+            name="segment"
+            aria-label="Lọc theo nhóm khách"
+            defaultValue={filters.segment}
+          >
+            <option value="">Tất cả nhóm</option>
+            {segments.map((s) => (
+              <option key={s.code} value={s.code}>
+                {s.name}
+              </option>
+            ))}
+            <option value={UNSEGMENTED}>Chưa phân nhóm</option>
+          </select>
+          <button type="submit" className="btn btn-ghost">
+            Tìm kiếm
+          </button>
+        </form>
         <Link to="/segments" className="btn btn-ghost">
           Xem phân nhóm
         </Link>
       </div>
-
-      <div className="status-tabs" role="tablist">
-        {tabs.map((tab) => (
-          <button
-            key={tab.value || 'ALL'}
-            type="button"
-            role="tab"
-            aria-selected={filters.segment === tab.value}
-            className={filters.segment === tab.value ? 'btn btn-primary' : 'btn btn-ghost'}
-            onClick={() => update({ segment: tab.value, page: 0 })}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      <form className="inline-form" onSubmit={handleSearch}>
-        <input
-          key={filters.keyword}
-          name="keyword"
-          aria-label="Tìm khách theo tên hoặc email"
-          placeholder="Tên hoặc email khách hàng"
-          defaultValue={filters.keyword}
-        />
-        <button type="submit" className="btn btn-ghost">
-          Tìm
-        </button>
-      </form>
 
       {error && (
         <div className="alert alert-error">
@@ -96,10 +93,10 @@ function CustomerListPage() {
 
       {result && (
         <>
-          <p className="muted small">{result.totalElements} khách hàng</p>
           <table className="table">
             <thead>
               <tr>
+                <th className="stt">STT</th>
                 <th>Khách hàng</th>
                 <th>Ngày đăng ký</th>
                 <th>Số đơn đã đặt</th>
@@ -107,8 +104,9 @@ function CustomerListPage() {
               </tr>
             </thead>
             <tbody>
-              {result.content.map((c) => (
+              {result.content.map((c, index) => (
                 <tr key={c.id}>
+                  <td className="stt">{rowNumber(result.page, index)}</td>
                   <td>
                     <Link to={`/customers/${c.id}`}>{c.fullName}</Link>
                     <div className="muted small">{c.email}</div>
@@ -122,7 +120,7 @@ function CustomerListPage() {
               ))}
               {result.content.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="muted">
+                  <td colSpan={5} className="muted">
                     Không có khách hàng nào.
                   </td>
                 </tr>

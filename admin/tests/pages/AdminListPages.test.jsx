@@ -31,7 +31,7 @@ describe('trang danh sách quản trị (issue #104)', () => {
     vi.mocked(catalogApi.getCategories).mockResolvedValue([]);
   });
 
-  it('tab Hoàn tiền thất bại giữ số trang trên URL và không chọn kèm tab Tất cả', async () => {
+  it('lọc đơn bằng ô chọn: giữ bộ lọc trên URL, đổi trạng thái thì về trang 1', async () => {
     renderWithContext(<OrderListPage />, {
       path: '/orders?status=REFUND_FAILED&page=2',
     });
@@ -43,11 +43,18 @@ describe('trang danh sách quản trị (issue #104)', () => {
         page: 1,
       })
     );
-    expect(screen.getByRole('tab', { name: 'Hoàn tiền thất bại' })).toHaveAttribute(
-      'aria-selected',
-      'true'
+    const select = screen.getByLabelText('Lọc theo trạng thái');
+    expect(select).toHaveValue('REFUND_FAILED');
+    await userEvent.selectOptions(select, 'PENDING');
+    await userEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }));
+    await waitFor(() =>
+      expect(orderAdminApi.searchOrders).toHaveBeenLastCalledWith({
+        status: 'PENDING',
+        refundStatus: '',
+        keyword: '',
+        page: 0,
+      })
     );
-    expect(screen.getByRole('tab', { name: 'Tất cả' })).toHaveAttribute('aria-selected', 'false');
   });
 
   it('danh sách sản phẩm chỉ nhận kết quả lần lọc mới nhất và xóa lỗi cũ', async () => {
@@ -60,11 +67,18 @@ describe('trang danh sách quản trị (issue #104)', () => {
     expect(await screen.findByText('Lỗi tải lần đầu')).toBeInTheDocument();
 
     await userEvent.type(screen.getByLabelText('Tìm sản phẩm theo tên'), 'a');
-    await userEvent.click(screen.getByRole('button', { name: 'Lọc' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }));
     await userEvent.clear(screen.getByLabelText('Tìm sản phẩm theo tên'));
     await userEvent.type(screen.getByLabelText('Tìm sản phẩm theo tên'), 'giày');
-    await userEvent.click(screen.getByRole('button', { name: 'Lọc' }));
+    await userEvent.selectOptions(
+      screen.getByLabelText('Lọc theo tình trạng bán'),
+      'Gồm cả ngừng bán'
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }));
     expect(await screen.findByText('Giày mới')).toBeInTheDocument();
+    expect(productAdminApi.searchProducts).toHaveBeenLastCalledWith(
+      expect.objectContaining({ keyword: 'giày', includeDeleted: true })
+    );
     expect(screen.queryByText('Lỗi tải lần đầu')).not.toBeInTheDocument();
 
     resolveSlow({ ...emptyPage, content: [product(1, 'Kết quả cũ')], totalElements: 1 });
@@ -86,5 +100,32 @@ describe('trang danh sách quản trị (issue #104)', () => {
     expect(productAdminApi.deleteProduct).toHaveBeenCalledWith(2);
     expect(await screen.findByRole('status')).toHaveTextContent('Đã ngừng bán "Giày mới"');
     expect(productAdminApi.searchProducts).toHaveBeenCalledTimes(2);
+  });
+
+  it('nút sửa, xóa là biểu tượng có tên; STT nối tiếp; trang trống thì lùi lại', async () => {
+    let deleted = false;
+    vi.mocked(productAdminApi.deleteProduct).mockImplementation(async () => {
+      deleted = true;
+    });
+    vi.mocked(productAdminApi.searchProducts).mockImplementation(async ({ page }) => {
+      if (page === 0) {
+        const totalPages = deleted ? 1 : 2;
+        return { content: [product(1, 'Áo đầu')], page, totalPages, totalElements: 21 };
+      }
+      const content = deleted ? [] : [product(2, 'Áo cuối')];
+      return { content, page, totalPages: deleted ? 1 : 2, totalElements: 21 };
+    });
+    renderWithContext(<ProductListPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Sau ›' }));
+    const row = (await screen.findByText('Áo cuối')).closest('tr');
+    expect(row.cells[0]).toHaveTextContent(/^21$/);
+    const edit = screen.getByRole('link', { name: 'Sửa' });
+    expect(edit).toHaveAttribute('href', '/products/2');
+    expect(edit.querySelector('svg')).not.toBeNull();
+    expect(edit).toHaveTextContent('');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Xóa' }));
+    await answerConfirm('Ngừng bán');
+    expect(await screen.findByText('Áo đầu')).toBeInTheDocument();
   });
 });

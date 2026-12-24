@@ -1,4 +1,5 @@
 import apiClient from './apiClient';
+import { PAGE_SIZE } from './paging';
 
 // API xem khách hàng (US-18) và kết quả phân nhóm (US-19) của Quản trị viên.
 const BASE = '/api/admin';
@@ -7,7 +8,7 @@ const BASE = '/api/admin';
 export const UNSEGMENTED = 'NONE';
 
 /** Một trang khách hàng, mới đăng ký trước; segment là mã nhóm hoặc UNSEGMENTED. */
-export function searchCustomers({ keyword, segment, page = 0, size = 20 }) {
+export function searchCustomers({ keyword, segment, page = 0, size = PAGE_SIZE }) {
   return apiClient
     .get(`${BASE}/customers`, {
       params: { keyword: keyword || undefined, segment: segment || undefined, page, size },
@@ -21,7 +22,7 @@ export function getCustomer(id) {
 }
 
 /** Một trang đơn hàng của khách, mới nhất trước. */
-export function getCustomerOrders(id, page = 0, size = 10) {
+export function getCustomerOrders(id, page = 0, size = PAGE_SIZE) {
   return apiClient
     .get(`${BASE}/customers/${id}/orders`, { params: { page, size } })
     .then((res) => res.data);
@@ -33,11 +34,18 @@ export function getSegments() {
 }
 
 /**
- * Hồ sơ 1 nhóm (US-25): doanh thu, nhịp mua, danh mục mua nhiều, giới tính, độ tuổi và khách cần
- * chăm sóc (BR-44).
+ * Hồ sơ 1 nhóm (US-25): doanh thu, nhịp mua, danh mục mua nhiều, giới tính, độ tuổi và số khách
+ * cần chăm sóc (BR-44).
  */
 export function getSegmentProfile(code) {
   return apiClient.get(`${BASE}/segments/${encodeURIComponent(code)}`).then((res) => res.data);
+}
+
+/** Một trang khách cần chăm sóc của nhóm (BR-44), quá nhịp mua nhiều nhất trước. */
+export function getSegmentCare(code, page = 0, size = PAGE_SIZE) {
+  return apiClient
+    .get(`${BASE}/segments/${encodeURIComponent(code)}/care`, { params: { page, size } })
+    .then((res) => res.data);
 }
 
 /**
@@ -56,9 +64,12 @@ export function stopCampaign(id) {
   return apiClient.post(`${BASE}/campaigns/${id}/stop`).then((res) => res.data);
 }
 
-/** Các chiến dịch đã tặng, mới nhất trước, kèm kết quả; segment bỏ trống là mọi nhóm. */
-export function getCampaigns(segment) {
+/**
+ * Một trang chiến dịch đã tặng, mới nhất trước, kèm kết quả; segment bỏ trống là mọi nhóm. Trang có
+ * thêm latestManual (lần tặng tay gần nhất) và runningAuto (chương trình tự tặng đang chạy).
+ */
+export function getCampaigns(segment, page = 0, size = PAGE_SIZE) {
   return apiClient
-    .get(`${BASE}/campaigns`, { params: { segment: segment || undefined } })
+    .get(`${BASE}/campaigns`, { params: { segment: segment || undefined, page, size } })
     .then((res) => res.data);
 }

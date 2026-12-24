@@ -25,9 +25,10 @@ test.describe('Quản trị đơn hàng', () => {
     await expect(page).toHaveURL('/');
     await expect(page.getByRole('heading', { name: 'Bảng điều khiển' })).toBeVisible();
 
-    // Chỉ khớp đầu tên: dòng mô tả của Bảng điều khiển cũng có chữ "đơn hàng".
-    await page.getByRole('link', { name: /^Đơn hàng/ }).click();
-    const search = page.getByPlaceholder('Mã đơn, email khách hoặc số điện thoại');
+    const menu = page.getByRole('complementary', { name: 'Menu quản trị' });
+    await menu.getByRole('button', { name: 'Bán hàng' }).click();
+    await menu.getByRole('link', { name: 'Đơn hàng' }).click();
+    const search = page.getByLabel('Tìm đơn theo mã, email hoặc số điện thoại');
     await search.fill(customer.email);
     await search.press('Enter');
     await page.getByRole('link', { name: `#${order.id}`, exact: true }).click();

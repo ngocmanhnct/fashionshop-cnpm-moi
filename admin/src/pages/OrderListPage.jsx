@@ -11,19 +11,20 @@ import {
   PAYMENT_STATUS_LABELS,
   REFUND_STATUS_LABELS,
 } from '../services/orderLabels';
+import { rowNumber } from '../services/paging';
 
-const STATUS_TABS = ['', 'PENDING', 'PROCESSING', 'SHIPPING', 'DELIVERED', 'CANCELLED'];
+const STATUSES = ['PENDING', 'PROCESSING', 'SHIPPING', 'DELIVERED', 'CANCELLED'];
 
-// Tab riêng cho đơn hoàn tiền tự động thất bại (BR-28), cần Quản trị viên xử lý thủ công.
-const REFUND_FAILED_TAB = 'REFUND_FAILED';
+// Lựa chọn riêng cho đơn hoàn tiền tự động thất bại (BR-28), cần Quản trị viên xử lý thủ công.
+const REFUND_FAILED = 'REFUND_FAILED';
 
 /** Đọc bộ lọc từ URL (?status=&keyword=&page=, page đếm từ 1) để F5 vẫn giữ bộ lọc. */
 function readFilters(searchParams) {
   const status = searchParams.get('status') ?? '';
   const pageParam = Number.parseInt(searchParams.get('page') ?? '1', 10);
-  const refundFailed = status === REFUND_FAILED_TAB;
+  const refundFailed = status === REFUND_FAILED;
   return {
-    status: !refundFailed && STATUS_TABS.includes(status) ? status : '',
+    status: !refundFailed && STATUSES.includes(status) ? status : '',
     refundStatus: refundFailed ? 'FAILED' : '',
     keyword: searchParams.get('keyword') ?? '',
     page: Number.isInteger(pageParam) && pageParam > 0 ? pageParam - 1 : 0,
@@ -42,7 +43,7 @@ function OrderListPage() {
   const update = (next) => {
     const merged = { ...filters, ...next };
     const params = {};
-    if (merged.refundStatus === 'FAILED') params.status = REFUND_FAILED_TAB;
+    if (merged.refundStatus === 'FAILED') params.status = REFUND_FAILED;
     else if (merged.status) params.status = merged.status;
     if (merged.keyword) params.keyword = merged.keyword;
     if (merged.page > 0) params.page = String(merged.page + 1);
@@ -51,56 +52,50 @@ function OrderListPage() {
 
   const handleSearch = (event) => {
     event.preventDefault();
-    const keyword = new FormData(event.currentTarget).get('keyword').trim();
-    update({ keyword, page: 0 });
+    const form = new FormData(event.currentTarget);
+    const status = form.get('status');
+    const refundFailed = status === REFUND_FAILED;
+    update({
+      keyword: form.get('keyword').trim(),
+      status: refundFailed ? '' : status,
+      refundStatus: refundFailed ? 'FAILED' : '',
+      page: 0,
+    });
   };
+  const selectedStatus = filters.refundStatus ? REFUND_FAILED : filters.status;
 
   return (
     <div>
-      <div className="page-header">
-        <h1>Đơn hàng</h1>
-      </div>
+      <h1 className="visually-hidden">Đơn hàng</h1>
 
-      <div className="status-tabs" role="tablist">
-        {STATUS_TABS.map((status) => (
-          <button
-            key={status || 'ALL'}
-            type="button"
-            role="tab"
-            aria-selected={!filters.refundStatus && filters.status === status}
-            className={
-              !filters.refundStatus && filters.status === status
-                ? 'btn btn-primary'
-                : 'btn btn-ghost'
-            }
-            onClick={() => update({ status, refundStatus: '', page: 0 })}
+      <div className="list-toolbar">
+        <form className="inline-form" onSubmit={handleSearch}>
+          <input
+            key={filters.keyword}
+            name="keyword"
+            aria-label="Tìm đơn theo mã, email hoặc số điện thoại"
+            placeholder="Mã đơn, email, SĐT"
+            defaultValue={filters.keyword}
+          />
+          <select
+            key={`status-${selectedStatus}`}
+            name="status"
+            aria-label="Lọc theo trạng thái"
+            defaultValue={selectedStatus}
           >
-            {status ? ORDER_STATUS_LABELS[status] : 'Tất cả'}
+            <option value="">Tất cả trạng thái</option>
+            {STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {ORDER_STATUS_LABELS[status]}
+              </option>
+            ))}
+            <option value={REFUND_FAILED}>Hoàn tiền thất bại</option>
+          </select>
+          <button type="submit" className="btn btn-ghost">
+            Tìm kiếm
           </button>
-        ))}
-        <button
-          type="button"
-          role="tab"
-          aria-selected={filters.refundStatus === 'FAILED'}
-          className={filters.refundStatus === 'FAILED' ? 'btn btn-danger' : 'btn btn-ghost'}
-          onClick={() => update({ status: '', refundStatus: 'FAILED', page: 0 })}
-        >
-          Hoàn tiền thất bại
-        </button>
+        </form>
       </div>
-
-      <form className="inline-form" onSubmit={handleSearch}>
-        <input
-          key={filters.keyword}
-          name="keyword"
-          aria-label="Tìm đơn theo mã, email hoặc số điện thoại"
-          placeholder="Mã đơn, email khách hoặc số điện thoại"
-          defaultValue={filters.keyword}
-        />
-        <button type="submit" className="btn btn-ghost">
-          Tìm
-        </button>
-      </form>
 
       {error && (
         <div className="alert alert-error">
@@ -114,10 +109,10 @@ function OrderListPage() {
 
       {result && (
         <>
-          <p className="muted small">{result.totalElements} đơn hàng</p>
           <table className="table">
             <thead>
               <tr>
+                <th className="stt">STT</th>
                 <th>Mã đơn</th>
                 <th>Ngày đặt</th>
                 <th>Khách hàng</th>
@@ -129,8 +124,9 @@ function OrderListPage() {
               </tr>
             </thead>
             <tbody>
-              {result.content.map((o) => (
+              {result.content.map((o, index) => (
                 <tr key={o.id}>
+                  <td className="stt">{rowNumber(result.page, index)}</td>
                   <td>
                     <Link to={`/orders/${o.id}`}>#{o.id}</Link>
                   </td>
@@ -163,7 +159,7 @@ function OrderListPage() {
               ))}
               {result.content.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="muted">
+                  <td colSpan={9} className="muted">
                     Không có đơn hàng nào.
                   </td>
                 </tr>

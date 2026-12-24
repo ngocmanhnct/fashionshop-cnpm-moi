@@ -101,15 +101,30 @@ const QUERIES = [
   [
     () => customerAdminApi.getCustomerOrders(7),
     '/api/admin/customers/7/orders',
-    { page: 0, size: 10 },
+    { page: 0, size: 20 },
   ],
   [
     () => orderAdminApi.searchOrders({ status: 'PENDING', keyword: '', refundStatus: '' }),
     '/api/admin/orders',
     { status: 'PENDING', page: 0, size: 20 },
   ],
-  [() => customerAdminApi.getCampaigns(''), '/api/admin/campaigns', {}],
-  [() => customerAdminApi.getCampaigns('VIP'), '/api/admin/campaigns', { segment: 'VIP' }],
+  [() => customerAdminApi.getCampaigns(''), '/api/admin/campaigns', { page: 0, size: 20 }],
+  [
+    () => customerAdminApi.getCampaigns('VIP', 1),
+    '/api/admin/campaigns',
+    { segment: 'VIP', page: 1, size: 20 },
+  ],
+  [
+    () => customerAdminApi.getSegmentCare('VIP', 2),
+    '/api/admin/segments/VIP/care',
+    { page: 2, size: 20 },
+  ],
+  [() => categoryAdminApi.list(), '/api/admin/categories', { page: 0, size: 20 }],
+  [
+    () => brandAdminApi.list({ keyword: 'nike', page: 1 }),
+    '/api/admin/brands',
+    { keyword: 'nike', page: 1, size: 20 },
+  ],
   [
     () => recommendationAdminApi.getRecommendationCtr({ from: '2026-10-01', to: '2026-10-30' }),
     '/api/admin/recommendations/ctr',

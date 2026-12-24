@@ -21,7 +21,7 @@ function RecommendationStatsPage() {
   return (
     <div>
       <div className="page-header">
-        <h1>Hiệu quả gợi ý</h1>
+        <h1 className="visually-hidden">Hiệu quả gợi ý</h1>
       </div>
       <CtrSection />
     </div>
@@ -70,6 +70,7 @@ function CtrSection() {
           <table className="table ctr-table">
             <thead>
               <tr>
+                <th className="stt">STT</th>
                 <th>Vị trí</th>
                 <th>Nguồn</th>
                 <th>Lượt hiện</th>
@@ -78,8 +79,9 @@ function CtrSection() {
               </tr>
             </thead>
             <tbody>
-              {result.rows.map((row) => (
+              {result.rows.map((row, index) => (
                 <tr key={`${row.placement}-${row.source}`}>
+                  <td className="stt">{index + 1}</td>
                   <td>{PLACEMENT_LABELS[row.placement] ?? row.placement}</td>
                   <td>{SOURCE_LABELS[row.source] ?? row.source}</td>
                   <td>{formatNumber(row.shown)}</td>
@@ -89,7 +91,7 @@ function CtrSection() {
               ))}
               {result.rows.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="muted">
+                  <td colSpan={6} className="muted">
                     Chưa có lượt hiện gợi ý nào trong khoảng này.
                   </td>
                 </tr>
@@ -98,7 +100,7 @@ function CtrSection() {
             {result.rows.length > 0 && (
               <tfoot>
                 <tr>
-                  <th colSpan={2}>Tổng</th>
+                  <th colSpan={3}>Tổng</th>
                   <th>{formatNumber(result.total.shown)}</th>
                   <th>{formatNumber(result.total.clicked)}</th>
                   <th>{percent(result.total.ctr)}</th>

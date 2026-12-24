@@ -93,7 +93,7 @@ function DashboardPage() {
   return (
     <div className="dashboard">
       <div className="page-header">
-        <h1>Bảng điều khiển</h1>
+        <h1 className="visually-hidden">Bảng điều khiển</h1>
       </div>
       <form className="dash-range" onSubmit={handleSubmit} aria-label="Khoảng thời gian">
         <div className="dash-presets" role="group" aria-label="Chọn nhanh">
@@ -317,7 +317,7 @@ function TopProducts({ products }) {
       <table className="table dash-top-table">
         <thead>
           <tr>
-            <th>#</th>
+            <th className="stt">STT</th>
             <th>Sản phẩm</th>
             <th>Đã bán</th>
             <th>Doanh thu</th>
@@ -326,7 +326,7 @@ function TopProducts({ products }) {
         <tbody>
           {products.map((product, index) => (
             <tr key={product.productId}>
-              <td>{index + 1}</td>
+              <td className="stt">{index + 1}</td>
               <td>
                 <Link to={`/products/${product.productId}`} title={product.name}>
                   {product.name}

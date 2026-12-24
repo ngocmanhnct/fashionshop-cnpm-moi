@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Navigate, useLocation } from 'react-router';
+import AuthBackdrop from '../components/AuthBackdrop';
 import AuthCard from '../components/AuthCard';
 import AuthField from '../components/AuthField';
 import Icon from '../components/Icon';
@@ -46,12 +47,13 @@ function LoginPage() {
 
   return (
     <main className="auth-layout">
+      <AuthBackdrop />
       <p className="auth-brand">
-        <img src="/favicon.png" alt="" width={56} height={56} />
+        <img src="/favicon.png" alt="" width={68} height={68} />
         Fashion Shop
       </p>
       <ThemeSwitch className="auth-theme-switch" />
-      <AuthCard title="Đăng nhập quản trị" lead="Dành cho quản trị viên của Fashion Shop.">
+      <AuthCard title="Đăng nhập quản trị">
         <form onSubmit={handleSubmit} noValidate>
           <AuthField
             icon="mail"

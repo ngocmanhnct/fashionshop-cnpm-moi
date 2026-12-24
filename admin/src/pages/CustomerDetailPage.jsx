@@ -11,6 +11,7 @@ import {
   ORDER_STATUS_LABELS,
   PAYMENT_METHOD_LABELS,
 } from '../services/orderLabels';
+import { rowNumber } from '../services/paging';
 
 const ACCOUNT_ID_PATTERN = /^\d{1,18}$/;
 const GENDER_LABELS = { MALE: 'Nam', FEMALE: 'Nữ', OTHER: 'Khác' };
@@ -50,9 +51,6 @@ function CustomerDetail({ id }) {
 
   return (
     <div className="narrow-page">
-      <p className="small">
-        <Link to="/customers">‹ Danh sách khách hàng</Link>
-      </p>
       <div className="order-card-head">
         <h1>{customer.fullName}</h1>
         <SegmentBadge segment={customer.segment} />
@@ -123,7 +121,7 @@ function SegmentSection({ segment }) {
   );
 }
 
-/** Đơn hàng của khách, mới nhất trước, mỗi trang 10 đơn. */
+/** Đơn hàng của khách, mới nhất trước. */
 function CustomerOrders({ id }) {
   const [page, setPage] = useState(0);
   const { data, lastData, error, loading, reload } = useApiData(`${id}:${page}`, () =>
@@ -149,6 +147,7 @@ function CustomerOrders({ id }) {
       <table className="table">
         <thead>
           <tr>
+            <th className="stt">STT</th>
             <th>Mã đơn</th>
             <th>Ngày đặt</th>
             <th>Sản phẩm</th>
@@ -157,8 +156,9 @@ function CustomerOrders({ id }) {
           </tr>
         </thead>
         <tbody>
-          {result.content.map((o) => (
+          {result.content.map((o, index) => (
             <tr key={o.id}>
+              <td className="stt">{rowNumber(result.page, index)}</td>
               <td>
                 <Link to={`/orders/${o.id}`}>#{o.id}</Link>
               </td>

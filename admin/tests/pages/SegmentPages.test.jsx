@@ -11,6 +11,7 @@ vi.mock('../../src/services/customerAdminApi', async (importOriginal) => ({
   ...(await importOriginal()),
   getSegments: vi.fn(),
   getSegmentProfile: vi.fn(),
+  getSegmentCare: vi.fn(),
   getCampaigns: vi.fn(),
   createCampaign: vi.fn(),
   stopCampaign: vi.fn(),
@@ -84,18 +85,33 @@ const PROFILE = {
     validDays: 14,
   },
   careCount: 25,
-  careList: [
-    {
-      accountId: 9,
-      fullName: 'Nguyễn Lan',
-      email: 'lan@example.com',
-      orders: 3,
-      lastOrderAt: '2026-09-01T10:00:00',
-      purchaseIntervalDays: 20,
-      daysSinceLastOrder: 60,
-    },
-  ],
 };
+
+const CARE = [
+  {
+    accountId: 9,
+    fullName: 'Nguyễn Lan',
+    email: 'lan@example.com',
+    orders: 3,
+    lastOrderAt: '2026-09-01T10:00:00',
+    purchaseIntervalDays: 20,
+    daysSinceLastOrder: 60,
+  },
+];
+
+const pageOf = (content, totalElements = content.length, page = 0) => ({
+  content,
+  page,
+  size: 20,
+  totalElements,
+  totalPages: Math.ceil(totalElements / 20),
+});
+/** Trang chiến dịch như backend trả: kèm lần tặng tay gần nhất và chương trình đang chạy. */
+const campaignPage = (rows, total, page) => ({
+  ...pageOf(rows, total, page),
+  latestManual: rows.find((c) => c.target !== 'AUTO') ?? null,
+  runningAuto: rows.find((c) => c.target === 'AUTO' && c.autoEnabled) ?? null,
+});
 
 const CAMPAIGN = {
   id: 4,
@@ -148,7 +164,8 @@ describe('SegmentPage', () => {
 describe('SegmentDetailPage', () => {
   beforeEach(() => {
     customerAdminApi.getSegmentProfile.mockResolvedValue(PROFILE);
-    customerAdminApi.getCampaigns.mockResolvedValue([]);
+    customerAdminApi.getSegmentCare.mockResolvedValue(pageOf(CARE, 25));
+    customerAdminApi.getCampaigns.mockResolvedValue(campaignPage([]));
   });
 
   it('gợi ý việc nên làm và tặng mã cho khách cần chăm sóc', async () => {
@@ -212,21 +229,23 @@ describe('SegmentDetailPage', () => {
   });
 
   it('kết quả các lần tặng: khách quay lại mua, doanh thu trên mỗi đồng giảm', async () => {
-    customerAdminApi.getCampaigns.mockResolvedValue([
-      CAMPAIGN,
-      {
-        ...CAMPAIGN,
-        id: 3,
-        target: 'ALL',
-        voucher: { ...CAMPAIGN.voucher, code: 'LOYAL-0110', status: 'EXPIRED' },
-        buyers: 0,
-        conversionRate: 0,
-        orders: 0,
-        revenue: 0,
-        discount: 0,
-        revenuePerDiscount: null,
-      },
-    ]);
+    customerAdminApi.getCampaigns.mockResolvedValue(
+      campaignPage([
+        CAMPAIGN,
+        {
+          ...CAMPAIGN,
+          id: 3,
+          target: 'ALL',
+          voucher: { ...CAMPAIGN.voucher, code: 'LOYAL-0110', status: 'EXPIRED' },
+          buyers: 0,
+          conversionRate: 0,
+          orders: 0,
+          revenue: 0,
+          discount: 0,
+          revenuePerDiscount: null,
+        },
+      ])
+    );
     renderProfile();
     await screen.findByText('LOYAL-0110');
     const section = screen
@@ -245,37 +264,39 @@ describe('SegmentDetailPage', () => {
   });
 
   it('so với nhóm đối chứng và lãi tăng thêm (âm là lỗ)', async () => {
-    customerAdminApi.getCampaigns.mockResolvedValue([
-      {
-        ...CAMPAIGN,
-        holdoutPercent: 10,
-        holdoutCount: 5,
-        grossMarginPercent: 40,
-        purchaseRate: 42,
-        holdoutPurchaseRate: 38.5,
-        liftPoints: 3.5,
-        incrementalProfit: -14000000,
-      },
-      {
-        ...CAMPAIGN,
-        id: 5,
-        voucher: { ...CAMPAIGN.voucher, code: 'LOYAL-KHONGLAI' },
-        holdoutCount: 5,
-        purchaseRate: 30,
-        holdoutPurchaseRate: 40,
-        liftPoints: -10,
-        incrementalProfit: null,
-      },
-      {
-        ...CAMPAIGN,
-        id: 6,
-        target: 'AUTO',
-        autoEnabled: false,
-        validDays: 7,
-        maxRecipients: 100,
-        voucher: { ...CAMPAIGN.voucher, code: 'LOYAL-AUTO' },
-      },
-    ]);
+    customerAdminApi.getCampaigns.mockResolvedValue(
+      campaignPage([
+        {
+          ...CAMPAIGN,
+          holdoutPercent: 10,
+          holdoutCount: 5,
+          grossMarginPercent: 40,
+          purchaseRate: 42,
+          holdoutPurchaseRate: 38.5,
+          liftPoints: 3.5,
+          incrementalProfit: -14000000,
+        },
+        {
+          ...CAMPAIGN,
+          id: 5,
+          voucher: { ...CAMPAIGN.voucher, code: 'LOYAL-KHONGLAI' },
+          holdoutCount: 5,
+          purchaseRate: 30,
+          holdoutPurchaseRate: 40,
+          liftPoints: -10,
+          incrementalProfit: null,
+        },
+        {
+          ...CAMPAIGN,
+          id: 6,
+          target: 'AUTO',
+          autoEnabled: false,
+          validDays: 7,
+          maxRecipients: 100,
+          voucher: { ...CAMPAIGN.voucher, code: 'LOYAL-AUTO' },
+        },
+      ])
+    );
     renderProfile();
     await screen.findByText('LOYAL-AUTO');
     const section = screen
@@ -340,7 +361,7 @@ describe('SegmentDetailPage', () => {
       recipientCount: 4,
       voucher: { ...CAMPAIGN.voucher, code: 'LOYAL-TUDONG', validUntil: '2027-01-29T09:00:00' },
     };
-    customerAdminApi.getCampaigns.mockResolvedValue([running]);
+    customerAdminApi.getCampaigns.mockResolvedValue(campaignPage([running]));
     customerAdminApi.stopCampaign.mockRejectedValueOnce({ response: { status: 500 } });
     customerAdminApi.stopCampaign.mockResolvedValueOnce({ ...running, autoEnabled: false });
     renderProfile();
@@ -368,9 +389,9 @@ describe('SegmentDetailPage', () => {
 
   it('chọn Không khi được hỏi thì không dừng chương trình', async () => {
     const user = userEvent.setup();
-    customerAdminApi.getCampaigns.mockResolvedValue([
-      { ...CAMPAIGN, target: 'AUTO', autoEnabled: true, validDays: 7 },
-    ]);
+    customerAdminApi.getCampaigns.mockResolvedValue(
+      campaignPage([{ ...CAMPAIGN, target: 'AUTO', autoEnabled: true, validDays: 7 }])
+    );
     renderProfile();
     await user.click(await screen.findByRole('button', { name: 'Dừng tự tặng' }));
     await answerConfirm('Không');
@@ -417,7 +438,6 @@ describe('SegmentDetailPage', () => {
   it('liệt kê khách cần chăm sóc kèm số lần quá nhịp', async () => {
     renderProfile();
     expect(await screen.findByText('Khách cần chăm sóc (25)')).toBeInTheDocument();
-    expect(screen.getByText(/Đang hiện 1 khách đầu tiên/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Nguyễn Lan' })).toHaveAttribute(
       'href',
       '/customers/9'
@@ -425,20 +445,47 @@ describe('SegmentDetailPage', () => {
     expect(screen.getByText('gấp 3 lần nhịp')).toBeInTheDocument();
   });
 
+  it('chuyển trang khách cần chăm sóc và trang chiến dịch, STT đếm nối tiếp', async () => {
+    const user = userEvent.setup();
+    const running = { ...CAMPAIGN, target: 'AUTO', autoEnabled: true, validDays: 7 };
+    customerAdminApi.getCampaigns.mockImplementation(async (code, page) => ({
+      ...pageOf([{ ...CAMPAIGN, id: 50 + page }], 21, page),
+      latestManual: CAMPAIGN,
+      runningAuto: running,
+    }));
+    customerAdminApi.getSegmentCare.mockImplementation(async (code, page) =>
+      pageOf(CARE, 25, page)
+    );
+    renderProfile();
+    const care = (await screen.findByText('Khách cần chăm sóc (25)')).closest('section');
+    await user.click(within(care).getByRole('button', { name: 'Sau ›' }));
+    expect(await within(care).findByRole('cell', { name: '21' })).toBeInTheDocument();
+    expect(customerAdminApi.getSegmentCare).toHaveBeenLastCalledWith('LOYAL', 1);
+
+    const results = screen
+      .getByRole('heading', { name: 'Kết quả các lần tặng mã' })
+      .closest('section');
+    await user.click(within(results).getByRole('button', { name: 'Sau ›' }));
+    expect(await within(results).findByRole('cell', { name: '21' })).toBeInTheDocument();
+    expect(customerAdminApi.getCampaigns).toHaveBeenLastCalledWith('LOYAL', 1);
+    // Chương trình đang chạy vẫn dừng được dù không nằm trong trang đang xem.
+    expect(screen.getByRole('button', { name: 'Dừng tự tặng' })).toBeInTheDocument();
+  });
+
   it('nhóm chưa có khách mua lại, chưa mua gì, không ai cần chăm sóc', async () => {
+    customerAdminApi.getSegmentCare.mockResolvedValue(pageOf([]));
     customerAdminApi.getSegmentProfile.mockResolvedValue({
       ...PROFILE,
       avgPurchaseIntervalDays: null,
       repeatCustomers: 0,
       topCategories: [],
       careCount: 0,
-      careList: [],
     });
     renderProfile();
     expect(await screen.findByText('Chưa có')).toBeInTheDocument();
     expect(screen.getByText('Chưa khách nào mua từ 2 đơn')).toBeInTheDocument();
     expect(screen.getByText('Khách trong nhóm chưa mua sản phẩm nào.')).toBeInTheDocument();
-    expect(screen.getByText('Không có khách nào quá nhịp mua.')).toBeInTheDocument();
+    expect(await screen.findByText('Không có khách nào quá nhịp mua.')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Tặng mã cho khách cần chăm sóc (0)' })
     ).toBeDisabled();
