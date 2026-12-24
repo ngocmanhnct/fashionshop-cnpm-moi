@@ -67,6 +67,14 @@ export const catalogController = {
 
 /** API quản trị: danh mục, thương hiệu, sản phẩm, biến thể (US-16). */
 export const catalogAdminController = {
+  async listCategories(req: Request, res: Response) {
+    const { page, size } = pageParams(req, 20, 100);
+    res.json(await taxonomyService.categoryPage(optionalString(req, 'keyword'), page, size));
+  },
+  async listBrands(req: Request, res: Response) {
+    const { page, size } = pageParams(req, 20, 100);
+    res.json(await taxonomyService.brandPage(optionalString(req, 'keyword'), page, size));
+  },
   async createCategory(req: Request, res: Response) {
     res.status(201).json(await taxonomyService.createCategory(parseBody(nameSchema, req).name));
   },

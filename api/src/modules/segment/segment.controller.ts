@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { optionalString } from '../../core/http/page.js';
+import { optionalString, pageParams } from '../../core/http/page.js';
 import { idParam, parseBody } from '../../core/http/validate.js';
 import { campaignSchema } from './campaign.schemas.js';
 import { campaignService } from './campaign.service.js';
@@ -13,13 +13,18 @@ export const segmentController = {
   async profile(req: Request, res: Response) {
     res.json(await segmentService.profile(String(req.params.code)));
   },
+  async care(req: Request, res: Response) {
+    const { page, size } = pageParams(req, 20, 100);
+    res.json(await segmentService.carePage(String(req.params.code), page, size));
+  },
   async createCampaign(req: Request, res: Response) {
     res
       .status(201)
       .json(await campaignService.create(String(req.params.code), parseBody(campaignSchema, req)));
   },
   async listCampaigns(req: Request, res: Response) {
-    res.json(await campaignService.list(optionalString(req, 'segment')));
+    const { page, size } = pageParams(req, 20, 100);
+    res.json(await campaignService.list(optionalString(req, 'segment'), page, size));
   },
   async stopCampaign(req: Request, res: Response) {
     res.json(await campaignService.stopAuto(idParam(req)));

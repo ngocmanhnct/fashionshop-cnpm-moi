@@ -109,8 +109,18 @@ function campaign(
 }
 const auto = (segment: string, code: string, extra: Record<string, unknown> = {}) =>
   campaign(segment, 'AUTO', code, { validDays: 7, ...extra });
-const results = async (segment = '') =>
-  (await api().get('/api/admin/campaigns').query({ segment }).set(bearer(admin)).expect(200)).body;
+const campaignPage = async (segment = '', query = {}) =>
+  (
+    await api()
+      .get('/api/admin/campaigns')
+      .query({ segment, ...query })
+      .set(bearer(admin))
+      .expect(200)
+  ).body;
+const results = async (segment = '') => (await campaignPage(segment)).content;
+const care = async (code: string, query = {}) =>
+  (await api().get(`/api/admin/segments/${code}/care`).query(query).set(bearer(admin)).expect(200))
+    .body;
 const myVouchers = async (c: Customer) =>
   (await api().get('/api/vouchers/me').set(bearer(c.token)).expect(200)).body;
 const check = (c: Customer, code: string) => voucherService.check(c.id, code, 300_000);
@@ -148,7 +158,11 @@ describe('hồ sơ nhóm (US-25)', () => {
   it('khách cần chăm sóc là khách mua lại đã quá nhịp riêng (BR-44)', async () => {
     const body = await profile('LOYAL');
     expect(body.careCount).toBe(1);
-    expect(body.careList).toEqual([
+    const list = await care('LOYAL');
+    expect(list).toMatchObject({ page: 0, size: 20, totalElements: 1, totalPages: 1 });
+    expect((await care('LOYAL', { page: 1 })).content).toEqual([]);
+    await api().get('/api/admin/segments/KHONG_CO/care').set(bearer(admin)).expect(404);
+    expect(list.content).toEqual([
       {
         accountId: loyal.id,
         fullName: 'Nguyễn Lan',
@@ -235,6 +249,28 @@ describe('tặng mã ngay (US-24)', () => {
     ]);
     expect(await results('NEW')).toEqual([]);
     expect(await results()).toHaveLength(1);
+  });
+
+  it('phân trang; chương trình đang chạy và lần tặng gần nhất luôn đi kèm', async () => {
+    await auto('LOYAL', 'TRANG0').expect(201);
+    minutesLater(1);
+    await campaign('LOYAL', 'ALL', 'TRANG1').expect(201);
+    minutesLater(2);
+    await campaign('LOYAL', 'ALL', 'TRANG2').expect(201);
+    const first = await campaignPage('LOYAL', { size: 1 });
+    expect(first).toMatchObject({ page: 0, size: 1, totalElements: 3, totalPages: 3 });
+    expect(first.content).toHaveLength(1);
+    expect(first.content[0].voucher.code).toBe('TRANG2');
+    expect(first.latestManual.voucher.code).toBe('TRANG2');
+    expect(first.runningAuto.voucher.code).toBe('TRANG0');
+    const last = await campaignPage('LOYAL', { size: 1, page: 2 });
+    expect(last.content[0].voucher.code).toBe('TRANG0');
+    expect(last.latestManual.voucher.code).toBe('TRANG2');
+    expect(await campaignPage('NEW')).toMatchObject({
+      content: [],
+      latestManual: null,
+      runningAuto: null,
+    });
   });
 
   it('không có khách, trùng mã, dữ liệu sai, không phải admin', async () => {

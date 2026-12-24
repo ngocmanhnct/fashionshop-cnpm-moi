@@ -1,4 +1,5 @@
 import { NotFoundError } from '../../core/http/errors.js';
+import { pageOf } from '../../core/http/page.js';
 import { now } from '../../core/time/clock.js';
 import { toLocalDateTime, vnToday } from '../../core/time/vn.js';
 import type { Account } from '../auth/account.model.js';
@@ -10,7 +11,6 @@ import { goalOf, suggest } from './segment-playbook.js';
 /** Thứ tự hiện các nhóm: giá trị cao trước. Mã lạ (nếu ml-service thêm) đứng cuối. */
 const SEGMENT_ORDER = ['VIP', 'LOYAL', 'SAVER', 'NEW', 'AT_RISK', 'LOST'];
 const TOP_CATEGORIES = 5;
-const CARE_LIST_SIZE = 20;
 /** BR-44: quá nhịp mua khi số ngày chưa mua vượt 1,5 lần nhịp mua riêng... */
 const CARE_FACTOR = 1.5;
 /** ...và vượt 30 ngày, để khách mua dồn nhiều đơn trong vài ngày không bị báo nhầm. */
@@ -134,7 +134,7 @@ export const segmentService = {
     };
   },
 
-  /** Hồ sơ một nhóm: doanh thu, giá trị đơn, nhịp mua, danh mục, giới tính, tuổi, khách cần chăm. */
+  /** Hồ sơ một nhóm: doanh thu, giá trị đơn, nhịp mua, danh mục, giới tính, tuổi, số khách cần chăm. */
   async profile(code: string) {
     const segment = await this.require(code);
     const at = now();
@@ -146,13 +146,11 @@ export const segmentService = {
       segmentRepository.revenueBySegment(),
       segmentRepository.countAssigned(),
     ]);
-    const accounts = new Map(members.map((a) => [a._id, a]));
     const revenue = revenues.get(segment._id) ?? 0;
     const orders = sum(purchases.map((p) => p.orders));
     const repeat = purchases.filter((p) => p.orders > 1);
     const avgOrderValue = orders === 0 ? 0 : Math.round(revenue / orders);
     const totalQuantity = sum(categories.map((c) => c.quantity));
-    const care = needingCare(repeat, at);
     const today = vnToday(at);
     return {
       code: segment.code,
@@ -179,12 +177,28 @@ export const segmentService = {
         AGE_GROUPS,
         members.map((a) => ageGroup(a.birthdate, today))
       ),
-      careCount: care.length,
-      careList: care
-        .slice(0, CARE_LIST_SIZE)
-        .map((p) => careCustomer(p, accounts.get(p.accountId), at)),
+      careCount: needingCare(repeat, at).length,
       suggestion: suggest(segment.code, avgOrderValue),
     };
+  },
+
+  /** Một trang khách cần chăm sóc của nhóm (BR-44), quá nhịp mua nhiều nhất trước. */
+  async carePage(code: string, page: number, size: number) {
+    const segment = await this.require(code);
+    const at = now();
+    const care = needingCare(
+      await segmentRepository.purchases(await segmentRepository.memberIds(segment._id)),
+      at
+    );
+    const rows = care.slice(page * size, (page + 1) * size);
+    const found = await accountRepository.findByIds(rows.map((p) => p.accountId));
+    const accounts = new Map(found.map((a) => [a._id, a]));
+    return pageOf(
+      rows.map((p) => careCustomer(p, accounts.get(p.accountId), at)),
+      page,
+      size,
+      care.length
+    );
   },
 
   /** Mã tài khoản mọi khách cần chăm sóc của nhóm (BR-44), để tặng mã (US-24). */

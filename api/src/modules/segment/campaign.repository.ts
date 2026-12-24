@@ -56,12 +56,39 @@ export const campaignRepository = {
       .lean<SegmentCampaign>()
       .exec();
   },
-  /** Mới nhất trước; segmentCode rỗng là mọi nhóm. */
-  latest(segmentCode: string, limit: number): Promise<SegmentCampaign[]> {
-    return SegmentCampaignModel.find(segmentCode ? { segmentCode } : {})
+  /** Một trang chiến dịch, mới nhất trước, kèm tổng số; segmentCode rỗng là mọi nhóm. */
+  async page(
+    segmentCode: string,
+    skip: number,
+    limit: number
+  ): Promise<{ rows: SegmentCampaign[]; total: number }> {
+    const filter = segmentCode ? { segmentCode } : {};
+    const [rows, total] = await Promise.all([
+      SegmentCampaignModel.find(filter)
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean<SegmentCampaign[]>()
+        .exec(),
+      SegmentCampaignModel.countDocuments(filter).exec(),
+    ]);
+    return { rows, total };
+  },
+  /** Lần tặng tay (không phải tự tặng) gần nhất; segmentCode rỗng là mọi nhóm. */
+  latestManual(segmentCode: string): Promise<SegmentCampaign | null> {
+    return SegmentCampaignModel.findOne({
+      ...(segmentCode && { segmentCode }),
+      target: { $ne: 'AUTO' },
+    })
       .sort({ createdAt: -1, _id: -1 })
-      .limit(limit)
-      .lean<SegmentCampaign[]>()
+      .lean<SegmentCampaign>()
+      .exec();
+  },
+  /** Chương trình tự tặng đang chạy (mỗi nhóm tối đa 1); segmentCode rỗng là mọi nhóm. */
+  runningAuto(segmentCode: string): Promise<SegmentCampaign | null> {
+    return SegmentCampaignModel.findOne({ ...(segmentCode && { segmentCode }), autoEnabled: true })
+      .sort({ createdAt: -1, _id: -1 })
+      .lean<SegmentCampaign>()
       .exec();
   },
   /** Chương trình tự tặng đang bật, cũ nhất trước. */

@@ -1,6 +1,6 @@
-import type { QueryFilter, SortOrder } from 'mongoose';
+import type { Query, QueryFilter, SortOrder } from 'mongoose';
 import { nextId } from '../../core/db/counters.js';
-import { fold, nameKey } from '../../core/text/normalize.js';
+import { escapeRegex, fold, nameKey } from '../../core/text/normalize.js';
 import {
   type Brand,
   BrandModel,
@@ -16,7 +16,34 @@ import {
 export const VI_COLLATION = { locale: 'vi', strength: 1 } as const;
 
 export type ProductFilter = QueryFilter<Product>;
+type NameFilter = { nameKey?: { $regex: string } };
 export type ProductSortSpec = Record<string, SortOrder>;
+
+/** Một trang danh mục hoặc thương hiệu theo tên, kèm tổng số. keyword: tìm trong tên, bỏ dấu. */
+async function pageByName<T>(
+  model: {
+    find(filter: NameFilter): Query<unknown, unknown>;
+    countDocuments(filter: NameFilter): Query<number, unknown>;
+  },
+  keyword: string,
+  skip: number,
+  limit: number
+): Promise<{ rows: T[]; total: number }> {
+  const term = nameKey(keyword);
+  const filter: NameFilter = term ? { nameKey: { $regex: escapeRegex(term) } } : {};
+  const [rows, total] = await Promise.all([
+    model
+      .find(filter)
+      .collation(VI_COLLATION)
+      .sort({ name: 1, _id: 1 })
+      .skip(skip)
+      .limit(limit)
+      .lean<T[]>()
+      .exec(),
+    model.countDocuments(filter).exec(),
+  ]);
+  return { rows: rows as T[], total };
+}
 
 /** Truy cập category, brand. */
 export const taxonomyRepository = {
@@ -33,6 +60,12 @@ export const taxonomyRepository = {
       .sort({ name: 1, _id: 1 })
       .lean<Brand[]>()
       .exec();
+  },
+  categoryPage(keyword: string, skip: number, limit: number) {
+    return pageByName<Category>(CategoryModel, keyword, skip, limit);
+  },
+  brandPage(keyword: string, skip: number, limit: number) {
+    return pageByName<Brand>(BrandModel, keyword, skip, limit);
   },
   findCategory(id: number): Promise<Category | null> {
     return CategoryModel.findById(id).lean<Category>().exec();
