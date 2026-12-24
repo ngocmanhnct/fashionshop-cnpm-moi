@@ -2,9 +2,9 @@ import { Link } from 'react-router';
 import Icon from './Icon';
 
 /**
- * Nút biểu tượng ở cột Thao tác của bảng (cây bút: sửa, thùng rác: xóa) và ở thanh công cụ (cây chổi:
- * đặt lại bộ lọc). label là tên nút cho trình đọc màn hình và chú thích khi rê chuột. Có to thì là
- * liên kết (state: dữ liệu kèm theo cho trang đích), không thì là nút bấm.
+ * Nút biểu tượng ở cột Thao tác của bảng (cây bút: sửa, thùng rác: xóa) và ở thanh công cụ (kính lúp:
+ * tìm, cây chổi: đặt lại bộ lọc). label là tên nút cho trình đọc màn hình và chú thích khi rê chuột.
+ * Có to thì là liên kết (state: dữ liệu kèm theo cho trang đích), không thì là nút bấm.
  */
 function RowAction({ icon, label, to, state, danger = false, ...rest }) {
   const className = `btn btn-icon ${danger ? 'btn-danger' : 'btn-ghost'}`;

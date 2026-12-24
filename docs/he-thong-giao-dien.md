@@ -136,7 +136,7 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
 - **Bảng danh sách quản trị**: cột đầu là STT (lớp `.stt`), đếm nối tiếp qua các trang bằng `rowNumber`; mỗi
   trang 20 dòng (`PAGE_SIZE`, `services/paging.js`), chuyển trang bằng `Pagination.jsx`. Nút sửa, xóa là biểu
   tượng cây bút, thùng rác (`components/RowAction.jsx`), tên nút nằm ở `aria-label` và hiện khi rê chuột.
-- **Thanh công cụ trên bảng danh sách** (`.list-toolbar`): 1 hàng gồm các ô lọc rộng bằng nhau, nút "Tìm kiếm",
+- **Thanh công cụ trên bảng danh sách** (`.list-toolbar`): 1 hàng gồm các ô lọc rộng bằng nhau, nút kính lúp để tìm,
   nút cây chổi đặt lại bộ lọc về mặc định (3 phần này ở `components/SearchForm.jsx`), rồi nút thêm nằm cuối
   hàng, tách khỏi phần lọc. Mọi điều kiện lọc (trạng thái đơn, nhóm khách,
   còn bán hay không) đều là ô chọn, không dùng hàng nút hay ô đánh dấu.
