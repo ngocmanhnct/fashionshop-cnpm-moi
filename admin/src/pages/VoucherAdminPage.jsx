@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router';
 import DetailTrigger from '../components/DetailTrigger';
 import Pagination from '../components/Pagination';
 import RowAction from '../components/RowAction';
+import SearchForm from '../components/SearchForm';
 import VoucherDetailModal from '../components/VoucherDetailModal';
 import { useApiData } from '../hooks/useApiData';
 import { useConfirm } from '../hooks/useConfirm';
@@ -81,7 +82,7 @@ function VoucherAdminPage() {
       </p>
 
       <div className="list-toolbar">
-        <form className="inline-form" onSubmit={handleSearch}>
+        <SearchForm onSubmit={handleSearch} onReset={() => setSearchParams({})}>
           <input
             key={keyword}
             name="keyword"
@@ -89,10 +90,7 @@ function VoucherAdminPage() {
             placeholder="Tìm theo mã"
             defaultValue={keyword}
           />
-          <button type="submit" className="btn btn-ghost">
-            Tìm kiếm
-          </button>
-        </form>
+        </SearchForm>
         <Link to="/vouchers/new" className="btn btn-primary">
           + Tạo mã mới
         </Link>

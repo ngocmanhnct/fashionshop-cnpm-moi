@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import VoucherAdminPage from '../../src/pages/VoucherAdminPage';
@@ -67,6 +67,16 @@ describe('VoucherAdminPage', () => {
     expect(off).toHaveTextContent('Giảm 30.000 ₫');
     expect(off).toHaveTextContent('0 lượt (không giới hạn)');
     expect(within(off).getByText('Đã ngừng')).toHaveClass('status-muted');
+  });
+
+  it('nút chổi bỏ từ khóa trên URL, về trang 1', async () => {
+    renderPage('/vouchers?keyword=chao&page=2');
+    expect(screen.getByLabelText('Tìm mã giảm giá')).toHaveValue('chao');
+    await userEvent.click(screen.getByRole('button', { name: 'Đặt lại bộ lọc' }));
+    await waitFor(() =>
+      expect(voucherAdminApi.searchVouchers).toHaveBeenLastCalledWith({ keyword: '', page: 0 })
+    );
+    expect(screen.getByLabelText('Tìm mã giảm giá')).toHaveValue('');
   });
 
   it('bấm mã mở hộp chi tiết; nút sửa, tạo dẫn sang trang riêng', async () => {

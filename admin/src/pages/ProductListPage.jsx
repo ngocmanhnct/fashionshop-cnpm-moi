@@ -4,6 +4,7 @@ import DetailTrigger from '../components/DetailTrigger';
 import Pagination from '../components/Pagination';
 import ProductDetailModal from '../components/ProductDetailModal';
 import RowAction from '../components/RowAction';
+import SearchForm from '../components/SearchForm';
 import { useConfirm } from '../hooks/useConfirm';
 import { useToast } from '../hooks/useToast';
 import { getCategories } from '../services/catalogApi';
@@ -13,11 +14,13 @@ import { rowNumber } from '../services/paging';
 import { deleteProduct, searchProducts } from '../services/productAdminApi';
 import { imageUrl } from '../services/shopUrl';
 
+const DEFAULT_FILTERS = { keyword: '', categoryId: '', includeDeleted: false };
+
 function ProductListPage() {
   const confirm = useConfirm();
   const showToast = useToast();
   const [categories, setCategories] = useState([]);
-  const [filters, setFilters] = useState({ keyword: '', categoryId: '', includeDeleted: false });
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [page, setPage] = useState(0);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
@@ -58,6 +61,11 @@ function ProductListPage() {
     });
   };
 
+  const handleReset = () => {
+    setPage(0);
+    setFilters(DEFAULT_FILTERS);
+  };
+
   const handleDelete = async (product) => {
     const accepted = await confirm({
       title: `Ngừng bán sản phẩm "${product.name}"?`,
@@ -81,7 +89,7 @@ function ProductListPage() {
       <h1 className="visually-hidden">Sản phẩm</h1>
 
       <div className="list-toolbar">
-        <form className="inline-form" onSubmit={handleSearch}>
+        <SearchForm onSubmit={handleSearch} onReset={handleReset}>
           <input
             name="keyword"
             aria-label="Tìm sản phẩm theo tên"
@@ -108,10 +116,7 @@ function ProductListPage() {
             <option value="false">Đang bán</option>
             <option value="true">Gồm cả ngừng bán</option>
           </select>
-          <button type="submit" className="btn btn-ghost">
-            Tìm kiếm
-          </button>
-        </form>
+        </SearchForm>
         <Link to="/products/new" className="btn btn-primary">
           + Thêm sản phẩm
         </Link>

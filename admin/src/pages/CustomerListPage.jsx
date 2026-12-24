@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router';
 import CustomerDetailModal from '../components/CustomerDetailModal';
 import DetailTrigger from '../components/DetailTrigger';
 import Pagination from '../components/Pagination';
+import SearchForm from '../components/SearchForm';
 import SegmentBadge from '../components/SegmentBadge';
 import { useApiData } from '../hooks/useApiData';
 import { getSegments, searchCustomers, UNSEGMENTED } from '../services/customerAdminApi';
@@ -51,7 +52,7 @@ function CustomerListPage() {
       <h1 className="visually-hidden">Khách hàng</h1>
 
       <div className="list-toolbar">
-        <form className="inline-form" onSubmit={handleSearch}>
+        <SearchForm onSubmit={handleSearch} onReset={() => setSearchParams({})}>
           <input
             key={filters.keyword}
             name="keyword"
@@ -74,10 +75,7 @@ function CustomerListPage() {
             ))}
             <option value={UNSEGMENTED}>Chưa phân nhóm</option>
           </select>
-          <button type="submit" className="btn btn-ghost">
-            Tìm kiếm
-          </button>
-        </form>
+        </SearchForm>
         <Link to="/segments" className="btn btn-ghost">
           Xem phân nhóm
         </Link>

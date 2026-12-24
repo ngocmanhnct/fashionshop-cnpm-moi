@@ -3,6 +3,7 @@ import DetailTrigger from '../components/DetailTrigger';
 import OrderDetailModal from '../components/OrderDetailModal';
 import Pagination from '../components/Pagination';
 import RowAction from '../components/RowAction';
+import SearchForm from '../components/SearchForm';
 import { useApiData } from '../hooks/useApiData';
 import { getErrorMessage } from '../services/errorMessage';
 import { formatPrice } from '../services/format';
@@ -73,7 +74,7 @@ function OrderListPage() {
       <h1 className="visually-hidden">Đơn hàng</h1>
 
       <div className="list-toolbar">
-        <form className="inline-form" onSubmit={handleSearch}>
+        <SearchForm onSubmit={handleSearch} onReset={() => setSearchParams({})}>
           <input
             key={filters.keyword}
             name="keyword"
@@ -95,10 +96,7 @@ function OrderListPage() {
             ))}
             <option value={REFUND_FAILED}>Hoàn tiền thất bại</option>
           </select>
-          <button type="submit" className="btn btn-ghost">
-            Tìm kiếm
-          </button>
-        </form>
+        </SearchForm>
       </div>
 
       {error && (

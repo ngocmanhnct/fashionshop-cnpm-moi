@@ -137,7 +137,8 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
   trang 20 dòng (`PAGE_SIZE`, `services/paging.js`), chuyển trang bằng `Pagination.jsx`. Nút sửa, xóa là biểu
   tượng cây bút, thùng rác (`components/RowAction.jsx`), tên nút nằm ở `aria-label` và hiện khi rê chuột.
 - **Thanh công cụ trên bảng danh sách** (`.list-toolbar`): 1 hàng gồm các ô lọc rộng bằng nhau, nút "Tìm kiếm",
-  rồi nút thêm nằm cuối hàng, tách khỏi phần lọc. Mọi điều kiện lọc (trạng thái đơn, nhóm khách,
+  nút cây chổi đặt lại bộ lọc về mặc định (3 phần này ở `components/SearchForm.jsx`), rồi nút thêm nằm cuối
+  hàng, tách khỏi phần lọc. Mọi điều kiện lọc (trạng thái đơn, nhóm khách,
   còn bán hay không) đều là ô chọn, không dùng hàng nút hay ô đánh dấu.
 - **Xem và sửa ở trang quản trị**: bảng danh sách chỉ để xem, không có ô nhập trong dòng. Bấm tên hoặc mã
   (sản phẩm, danh mục, thương hiệu, đơn, khách, mã giảm giá) mở hộp chi tiết chỉ xem

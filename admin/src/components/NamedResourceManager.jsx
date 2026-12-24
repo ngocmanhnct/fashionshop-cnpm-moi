@@ -8,6 +8,9 @@ import NamedDetailModal from './NamedDetailModal';
 import NameDialog from './NameDialog';
 import Pagination from './Pagination';
 import RowAction from './RowAction';
+import SearchForm from './SearchForm';
+
+const DEFAULT_FILTERS = { keyword: '', page: 0 };
 
 /**
  * Bảng quản lý cho loại dữ liệu chỉ có tên (danh mục, thương hiệu): tìm, thêm, xem, đổi tên, xóa.
@@ -15,7 +18,7 @@ import RowAction from './RowAction';
  * chỉ khác tiêu đề và hàm gọi API; loadProducts(id) tải vài sản phẩm của mục cho hộp chi tiết.
  */
 function NamedResourceManager({ title, noun, api, loadProducts }) {
-  const [filters, setFilters] = useState({ keyword: '', page: 0 });
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const { keyword, page } = filters;
   const {
     data,
@@ -75,17 +78,14 @@ function NamedResourceManager({ title, noun, api, loadProducts }) {
     <div>
       <h1 className="visually-hidden">{title}</h1>
       <div className="list-toolbar">
-        <form className="inline-form" onSubmit={handleSearch}>
+        <SearchForm onSubmit={handleSearch} onReset={() => setFilters(DEFAULT_FILTERS)}>
           <input
             name="keyword"
             aria-label={`Tìm ${noun} theo tên`}
             placeholder="Tìm theo tên"
             defaultValue={keyword}
           />
-          <button type="submit" className="btn btn-ghost">
-            Tìm kiếm
-          </button>
-        </form>
+        </SearchForm>
         <button
           type="button"
           className="btn btn-primary"

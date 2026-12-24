@@ -60,6 +60,88 @@ describe('trang danh sách quản trị (issue #104)', () => {
     );
   });
 
+  it('đơn hàng: nút chổi bỏ mọi bộ lọc trên URL, về trang 1', async () => {
+    renderWithContext(<OrderListPage />, { path: '/orders?status=PENDING&keyword=lan&page=2' });
+    expect(screen.getByLabelText(/^Tìm đơn/)).toHaveValue('lan');
+    await userEvent.click(screen.getByRole('button', { name: 'Đặt lại bộ lọc' }));
+    await waitFor(() =>
+      expect(orderAdminApi.searchOrders).toHaveBeenLastCalledWith({
+        status: '',
+        refundStatus: '',
+        keyword: '',
+        page: 0,
+      })
+    );
+    expect(screen.getByLabelText(/^Tìm đơn/)).toHaveValue('');
+    expect(screen.getByLabelText('Lọc theo trạng thái')).toHaveValue('');
+  });
+
+  it('khách hàng: nút chổi bỏ từ khóa và nhóm đang lọc', async () => {
+    vi.mocked(customerAdminApi.getSegments).mockResolvedValue({
+      segments: [{ code: 'VIP', name: 'Khách VIP' }],
+    });
+    vi.mocked(customerAdminApi.searchCustomers).mockResolvedValue(emptyPage);
+    renderWithContext(<CustomerListPage />, { path: '/customers?keyword=lan&segment=VIP&page=2' });
+    await waitFor(() => expect(screen.getByLabelText('Lọc theo nhóm khách')).toHaveValue('VIP'));
+    await userEvent.click(screen.getByRole('button', { name: 'Đặt lại bộ lọc' }));
+    await waitFor(() =>
+      expect(customerAdminApi.searchCustomers).toHaveBeenLastCalledWith({
+        keyword: '',
+        segment: '',
+        page: 0,
+      })
+    );
+    expect(screen.getByLabelText(/^Tìm khách/)).toHaveValue('');
+    expect(screen.getByLabelText('Lọc theo nhóm khách')).toHaveValue('');
+  });
+
+  it('sản phẩm: nút chổi đưa mọi ô lọc về mặc định, xóa cả chữ chưa bấm tìm', async () => {
+    vi.mocked(catalogApi.getCategories).mockResolvedValue([{ id: 5, name: 'Giày' }]);
+    vi.mocked(productAdminApi.searchProducts).mockImplementation(async ({ page }) => ({
+      content: [product(1, 'Giày mới')],
+      page,
+      totalPages: 2,
+      totalElements: 21,
+    }));
+    renderWithContext(<ProductListPage />);
+    await screen.findByRole('option', { name: 'Giày' });
+    const keyword = () => screen.getByLabelText('Tìm sản phẩm theo tên');
+    const category = () => screen.getByLabelText('Lọc theo danh mục');
+    const selling = () => screen.getByLabelText('Lọc theo tình trạng bán');
+    await userEvent.type(keyword(), 'giày');
+    await userEvent.selectOptions(category(), 'Giày');
+    await userEvent.selectOptions(selling(), 'Gồm cả ngừng bán');
+    await userEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Sau ›' }));
+    await waitFor(() =>
+      expect(productAdminApi.searchProducts).toHaveBeenLastCalledWith({
+        keyword: 'giày',
+        categoryId: '5',
+        includeDeleted: true,
+        page: 1,
+      })
+    );
+
+    const reset = screen.getByRole('button', { name: 'Đặt lại bộ lọc' });
+    await userEvent.click(reset);
+    await waitFor(() =>
+      expect(productAdminApi.searchProducts).toHaveBeenLastCalledWith({
+        keyword: '',
+        categoryId: '',
+        includeDeleted: false,
+        page: 0,
+      })
+    );
+    expect(keyword()).toHaveValue('');
+    expect(category()).toHaveValue('');
+    expect(selling()).toHaveValue('false');
+    expect(reset).toHaveFocus();
+
+    await userEvent.type(keyword(), 'gõ dở');
+    await userEvent.click(reset);
+    expect(keyword()).toHaveValue('');
+  });
+
   it('danh sách sản phẩm chỉ nhận kết quả lần lọc mới nhất và xóa lỗi cũ', async () => {
     let resolveSlow;
     vi.mocked(productAdminApi.searchProducts)

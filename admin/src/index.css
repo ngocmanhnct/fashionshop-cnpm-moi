@@ -1078,6 +1078,10 @@ textarea:disabled {
   font-size: 0.9rem;
 }
 
+.list-toolbar .btn-icon {
+  padding: 9px;
+}
+
 .inline-form {
   display: flex;
   flex-wrap: wrap;
@@ -1141,7 +1145,6 @@ textarea:disabled {
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  border-radius: 0 0 var(--radius-lg) 0;
   background: var(--deep);
   color: var(--on-deep);
   transition: width var(--duration) var(--ease-out);
