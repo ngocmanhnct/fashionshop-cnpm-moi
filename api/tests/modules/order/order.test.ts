@@ -213,6 +213,12 @@ describe('mã giảm giá', () => {
       .send(voucher())
       .expect(201);
     expect(created.body).toMatchObject({ code: 'GIAM10', status: 'ACTIVE', remaining: 1 });
+    const one = await api()
+      .get(`/api/admin/vouchers/${created.body.id}`)
+      .set(bearer(admin.token))
+      .expect(200);
+    expect(one.body).toEqual(created.body);
+    await api().get('/api/admin/vouchers/999999').set(bearer(admin.token)).expect(404);
     await api().post('/api/admin/vouchers').set(bearer(admin.token)).send(voucher()).expect(409);
     const bad = await api()
       .post('/api/admin/vouchers')

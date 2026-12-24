@@ -16,6 +16,9 @@ export const voucherController = {
       )
     );
   },
+  async get(req: Request, res: Response) {
+    res.json(await voucherService.get(idParam(req)));
+  },
   async create(req: Request, res: Response) {
     res.status(201).json(await voucherService.create(parseBody(voucherSchema, req)));
   },

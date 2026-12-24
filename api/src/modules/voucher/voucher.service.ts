@@ -161,6 +161,10 @@ export const voucherService = {
     );
   },
 
+  async get(id: number): Promise<VoucherResponse> {
+    return toVoucherResponse(await get(id));
+  },
+
   async create(request: VoucherRequest): Promise<VoucherResponse> {
     return toVoucherResponse(await this.createVoucher(request, false));
   },

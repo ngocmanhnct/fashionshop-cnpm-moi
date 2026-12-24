@@ -3032,6 +3032,26 @@
               ]
             },
             {
+              "name": "Chi tiết mã giảm giá",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/vouchers/{{voucherId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "vouchers",
+                    "{{voucherId}}"
+                  ]
+                },
+                "description": "Một mã theo id, cùng dạng với dòng trong danh sách (US-22). Không có thì 404."
+              }
+            },
+            {
               "name": "Sửa mã giảm giá",
               "request": {
                 "method": "PUT",

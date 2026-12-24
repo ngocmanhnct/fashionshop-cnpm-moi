@@ -5,6 +5,7 @@ import { voucherController as c } from './voucher.controller.js';
 /** /api/admin/vouchers. */
 export const voucherAdminRouter = Router();
 voucherAdminRouter.get('/', c.list);
+voucherAdminRouter.get('/:id', c.get);
 voucherAdminRouter.post('/', c.create);
 voucherAdminRouter.put('/:id', c.update);
 voucherAdminRouter.put('/:id/active', c.setActive);
