@@ -57,7 +57,7 @@ Cùng công nghệ và cấu trúc với `frontend/`: React + Vite (JavaScript),
 | Biến | Dùng để | Mặc định |
 |---|---|---|
 | `VITE_API_BASE_URL` | Gọi backend (như shop) | `http://localhost:8080` |
-| `VITE_SHOP_URL` | Lấy ảnh sản phẩm, liên kết "Quên mật khẩu" | `http://localhost:3000` |
+| `VITE_SHOP_URL` | Lấy ảnh sản phẩm, liên kết "Quên mật khẩu" | `http://localhost:5173` khi `npm run dev`, `http://localhost:3000` ở bản build |
 
 Ảnh sản phẩm lưu dạng `/anh-hm/<mã>.webp`, nằm trong `frontend/public/` (34 MB). Web quản trị ghép `VITE_SHOP_URL` vào trước khi địa chỉ ảnh bắt đầu bằng `/`; địa chỉ đầy đủ `https://...` thì giữ nguyên.
 
