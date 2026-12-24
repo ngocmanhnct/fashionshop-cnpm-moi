@@ -458,14 +458,14 @@ describe('SegmentDetailPage', () => {
     );
     renderProfile();
     const care = (await screen.findByText('Khách cần chăm sóc (25)')).closest('section');
-    await user.click(within(care).getByRole('button', { name: 'Sau ›' }));
+    await user.click(within(care).getByRole('button', { name: 'Trang sau' }));
     expect(await within(care).findByRole('cell', { name: '21' })).toBeInTheDocument();
     expect(customerAdminApi.getSegmentCare).toHaveBeenLastCalledWith('LOYAL', 1);
 
     const results = screen
       .getByRole('heading', { name: 'Kết quả các lần tặng mã' })
       .closest('section');
-    await user.click(within(results).getByRole('button', { name: 'Sau ›' }));
+    await user.click(within(results).getByRole('button', { name: 'Trang sau' }));
     expect(await within(results).findByRole('cell', { name: '21' })).toBeInTheDocument();
     expect(customerAdminApi.getCampaigns).toHaveBeenLastCalledWith('LOYAL', 1);
     // Chương trình đang chạy vẫn dừng được dù không nằm trong trang đang xem.

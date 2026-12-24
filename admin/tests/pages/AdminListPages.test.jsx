@@ -112,7 +112,7 @@ describe('trang danh sách quản trị (issue #104)', () => {
     await userEvent.selectOptions(category(), 'Giày');
     await userEvent.selectOptions(selling(), 'Gồm cả ngừng bán');
     await userEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Sau ›' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Trang sau' }));
     await waitFor(() =>
       expect(productAdminApi.searchProducts).toHaveBeenLastCalledWith({
         keyword: 'giày',
@@ -311,7 +311,7 @@ describe('trang danh sách quản trị (issue #104)', () => {
       return { content, page, totalPages: deleted ? 1 : 2, totalElements: 21 };
     });
     renderWithContext(<ProductListPage />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Sau ›' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Trang sau' }));
     const row = (await screen.findByText('Áo cuối')).closest('tr');
     expect(row.cells[0]).toHaveTextContent(/^21$/);
     const edit = screen.getByRole('link', { name: 'Sửa' });

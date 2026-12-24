@@ -130,7 +130,7 @@ describe('Trang quản lý danh mục, thương hiệu', () => {
     const firstRow = (await screen.findByRole('cell', { name: 'Mục 1' })).closest('tr');
     expect(within(firstRow).getAllByRole('cell')[0]).toHaveTextContent(/^1$/);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Sau ›' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Trang sau' }));
     const row = (await screen.findByRole('cell', { name: 'Ví' })).closest('tr');
     expect(within(row).getAllByRole('cell')[0]).toHaveTextContent(/^21$/);
 

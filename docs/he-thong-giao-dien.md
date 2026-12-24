@@ -134,7 +134,8 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
   (`RevenueChart.jsx`), ô chọn trên biểu đồ chỉ thu gọn biểu đồ. Đơn theo trạng thái là vòng tròn
   (`StatusDonut.jsx`), màu ở biến `--chart-*` cùng tông với nhãn `.status`, luôn có chú giải kèm số vì không chỉ dựa vào màu.
 - **Bảng danh sách quản trị**: cột đầu là STT (lớp `.stt`), đếm nối tiếp qua các trang bằng `rowNumber`; mỗi
-  trang 20 dòng (`PAGE_SIZE`, `services/paging.js`), chuyển trang bằng `Pagination.jsx`. Nút sửa, xóa là biểu
+  trang 20 dòng (`PAGE_SIZE`, `services/paging.js`), chuyển trang bằng `Pagination.jsx` (nút mũi tên,
+  ô số trang gõ được rồi nhấn Enter). Nút sửa, xóa là biểu
   tượng cây bút, thùng rác (`components/RowAction.jsx`), tên nút nằm ở `aria-label` và hiện khi rê chuột.
 - **Thanh công cụ trên bảng danh sách** (`.list-toolbar`): 1 hàng gồm các ô lọc rộng bằng nhau, nút kính lúp để tìm,
   nút cây chổi đặt lại bộ lọc về mặc định (3 phần này ở `components/SearchForm.jsx`), rồi nút thêm nằm cuối
