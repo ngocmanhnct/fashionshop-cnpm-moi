@@ -1,4 +1,5 @@
 import { ConflictError, NotFoundError } from '../../core/http/errors.js';
+import { pageOf } from '../../core/http/page.js';
 import { fold, nfc } from '../../core/text/normalize.js';
 import { isDuplicateKey } from '../auth/auth.service.js';
 import type { Brand, Category } from './catalog.model.js';
@@ -24,6 +25,22 @@ export const taxonomyService = {
   },
   async brands() {
     return (await repo.brands()).map((b) => toBrandResponse(b)!);
+  },
+
+  /** Một trang danh mục cho trang quản trị, sắp theo tên. */
+  async categoryPage(keyword: string | null, page: number, size: number) {
+    const { rows, total } = await repo.categoryPage(keyword ?? '', page * size, size);
+    return pageOf(rows.map(toCategoryResponse), page, size, total);
+  },
+  /** Một trang thương hiệu cho trang quản trị, sắp theo tên. */
+  async brandPage(keyword: string | null, page: number, size: number) {
+    const { rows, total } = await repo.brandPage(keyword ?? '', page * size, size);
+    return pageOf(
+      rows.map((b) => toBrandResponse(b)!),
+      page,
+      size,
+      total
+    );
   },
 
   async getCategory(id: number): Promise<Category> {

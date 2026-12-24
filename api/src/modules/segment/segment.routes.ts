@@ -5,6 +5,7 @@ import { segmentController as c } from './segment.controller.js';
 export const segmentAdminRouter = Router();
 segmentAdminRouter.get('/', c.overview);
 segmentAdminRouter.get('/:code', c.profile);
+segmentAdminRouter.get('/:code/care', c.care);
 segmentAdminRouter.post('/:code/campaigns', c.createCampaign);
 
 /** /api/admin/campaigns. */

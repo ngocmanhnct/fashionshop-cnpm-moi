@@ -18,12 +18,14 @@ productRouter.post('/:id/views', requireRole('CUSTOMER'), c.recordView);
 
 /** /api/admin/categories. */
 export const categoryAdminRouter = Router();
+categoryAdminRouter.get('/', a.listCategories);
 categoryAdminRouter.post('/', a.createCategory);
 categoryAdminRouter.put('/:id', a.renameCategory);
 categoryAdminRouter.delete('/:id', a.deleteCategory);
 
 /** /api/admin/brands. */
 export const brandAdminRouter = Router();
+brandAdminRouter.get('/', a.listBrands);
 brandAdminRouter.post('/', a.createBrand);
 brandAdminRouter.put('/:id', a.renameBrand);
 brandAdminRouter.delete('/:id', a.deleteBrand);

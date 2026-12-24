@@ -50,6 +50,7 @@ Website bán hàng thời trang tích hợp Machine Learning (gợi ý mua hàng
 - Báo lỗi chung chung khi sai thông tin (không lộ email có tồn tại hay không, tránh dò tài khoản)  
 - Có chức năng "quên mật khẩu" (đặc tả ở US-04, US-05)  
 - Sau đăng nhập, quay lại đúng trang đang thao tác dở (vd đang ở giữa checkout)  
+- Cửa hàng và trang quản trị là 2 web riêng *(từ 24/12/2026)*: tài khoản quản trị đăng nhập ở cửa hàng được nhắc sang trang quản trị, tài khoản khách hàng không đăng nhập được trang quản trị (BR-04)  
 - Thời hạn phiên đăng nhập (JWT): 24 giờ — xem NFR-03 (Mục 12\) **\[Giả định\]**. Link đặt lại mật khẩu: hết hạn sau 30 phút, dùng 1 lần (BR-47)
 
 ### Epic 3 — Giỏ hàng & đặt hàng
@@ -213,12 +214,12 @@ Cài đặt (31/10/2026): trang quản trị "Mã giảm giá" (nhóm Bán hàng
 
 **US-13 (mở rộng): Xem hiệu quả gợi ý** *(bổ sung 31/10/2026; bỏ phần thử nghiệm A/B ngày 16/11/2026)* Là admin, tôi muốn xem khách bấm vào gợi ý nhiều hay ít ở từng vị trí, để biết khối gợi ý nào được dùng. Tiêu chí chấp nhận:
 
-- Trang "Hiệu quả gợi ý" (`/admin/recommendations`) có bảng lượt hiện, lượt bấm và tỷ lệ bấm theo vị trí và nguồn gợi ý trong 7, 30 hoặc 90 ngày gần nhất, kèm dòng tổng
+- Trang "Hiệu quả gợi ý" (`/recommendations` ở web quản trị) có bảng lượt hiện, lượt bấm và tỷ lệ bấm theo vị trí và nguồn gợi ý trong 7, 30 hoặc 90 ngày gần nhất, kèm dòng tổng
 - Thử nghiệm A/B chia khách thành 2 nhóm (bổ sung 31/10/2026) đã bỏ ngày 16/11/2026: website chưa có khách thật, mỗi nhóm cần hàng trăm đến hàng nghìn khách mới kết luận được, nên thử nghiệm A/B chuyển sang hướng phát triển
 
 **US-26: Xem trang tổng quan (bảng điều khiển của Quản trị viên)** *(bổ sung 31/10/2026)* Là admin, tôi muốn mở trang quản trị là thấy ngay tình hình cửa hàng trong một khoảng ngày: doanh thu, đơn hàng, sản phẩm bán chạy và hiệu quả gợi ý, để biết cửa hàng đang thế nào mà không phải mở từng trang. Tiêu chí chấp nhận:
 
-- Trang `/admin` là bảng điều khiển (mục "Bảng điều khiển", nhóm "Tổng quan" đầu menu); mặc định 30 ngày gần nhất, chọn nhanh 7, 30, 90 ngày hoặc chọn ngày tự do, tối đa 366 ngày; ngày bắt đầu sau ngày kết thúc thì báo lỗi, không tải
+- Trang đầu tiên của web quản trị là bảng điều khiển (mục "Bảng điều khiển", nhóm "Tổng quan" đầu menu); mặc định 30 ngày gần nhất, chọn nhanh 7, 30, 90 ngày hoặc chọn ngày tự do, tối đa 366 ngày; ngày bắt đầu sau ngày kết thúc thì báo lỗi, không tải
 - Ngày tính theo giờ Việt Nam. Số tổng: doanh thu, số đơn đã giao, giá trị đơn trung bình, số đơn đặt (mọi trạng thái), số khách hàng mới (BR-45)
 - Biểu đồ cột doanh thu theo ngày (ngày không có đơn là 0), rê chuột hoặc Tab vào cột để xem số, có dạng bảng
 - Số đơn theo 5 trạng thái kèm tỷ lệ; 10 sản phẩm bán nhiều nhất trong đơn đã giao (số lượng, tiền hàng), bấm tên để mở trang sửa sản phẩm
@@ -1360,11 +1361,12 @@ Component diagram vẽ hệ thống được **tách thành các thành phần k
 
 Backend và FastAPI dùng chung một CSDL nhưng chia rõ quyền ghi: 4 collection kết quả trên chỉ FastAPI ghi, backend chỉ đọc.
 
-**Quyết định kiến trúc: React không gọi thẳng sang FastAPI** — mọi yêu cầu từ client, kể cả xin gợi ý sản phẩm, đều đi qua Express trước, qua một component riêng (`ml-service.client.ts`) gọi nội bộ sang FastAPI. Lý do: (1) giữ đúng một cổng vào duy nhất cho frontend — React chỉ cần biết 1 base URL, 1 cơ chế xác thực (JWT, Hình 6a); (2) FastAPI không cần tự cài lại logic xác thực JWT bằng Python — chỉ cần tin các yêu cầu đến từ backend (qua mạng nội bộ Docker, xem Mục 11); (3) FastAPI là một service nội bộ, không phải một API công khai thứ hai. FastAPI chậm quá 500ms hoặc lỗi thì backend dùng quy tắc dự phòng.
+**Quyết định kiến trúc: React không gọi thẳng sang FastAPI** — mọi yêu cầu từ client, kể cả xin gợi ý sản phẩm, đều đi qua Express trước, qua một component riêng (`ml-service.client.ts`) gọi nội bộ sang FastAPI. Lý do: (1) giữ đúng một cổng vào duy nhất cho 2 web — React chỉ cần biết 1 base URL, 1 cơ chế xác thực (JWT, Hình 6a); (2) FastAPI không cần tự cài lại logic xác thực JWT bằng Python — chỉ cần tin các yêu cầu đến từ backend (qua mạng nội bộ Docker, xem Mục 11); (3) FastAPI là một service nội bộ, không phải một API công khai thứ hai. FastAPI chậm quá 500ms hoặc lỗi thì backend dùng quy tắc dự phòng.
 
 ```mermaid
 flowchart TB
-    FE["React SPA<br/>(giao diện Khách hàng + Admin)"]
+    FE["React SPA: cửa hàng<br/>(Khách hàng)"]
+    AD["React SPA: trang quản trị<br/>(Admin)"]
     VNP["Cổng thanh toán VNPay"]
     MAIL["Máy chủ email (SMTP)"]
     DB[("MongoDB")]
@@ -1386,6 +1388,7 @@ flowchart TB
     end
 
     FE -->|"REST/HTTPS kèm JWT"| MW
+    AD -->|"REST/HTTPS kèm JWT"| MW
     MW --> CT
     CT --> SV
     JOB --> SV
@@ -1403,16 +1406,17 @@ flowchart TB
     SG -->|"đọc + ghi 3 collection phân nhóm"| DB
 ```
 
-**Tổng cộng: 1 component diagram**, 3 service (React/Express/FastAPI) \+ MongoDB \+ VNPay \+ máy chủ email, 10 thành phần con bên trong 2 service chính — đáp ứng mục "component" của sơ đồ thiết kế.
+**Tổng cộng: 1 component diagram**, 4 service (2 web React, Express, FastAPI) \+ MongoDB \+ VNPay \+ máy chủ email, 10 thành phần con bên trong 2 service chính — đáp ứng mục "component" của sơ đồ thiết kế.
 
 ## 11\. Deployment diagram
 
 Khác component diagram (Mục 10\) ở đúng 1 điểm: component diagram vẽ cấu trúc **phần mềm** (module nào phụ thuộc module nào, không quan tâm chạy ở đâu); deployment diagram vẽ hạ tầng **vật lý** (thiết bị/máy chủ nào, phần mềm nào thực sự chạy trên đó, qua giao thức gì).
 
-**1 máy ảo chạy Docker Compose cho toàn bộ hệ thống** (staging dùng máy ảo Azure, cấu hình ở `deploy/staging/`) — kiểm soát toàn bộ, dễ health check/monitoring/rollback — thay vì Kubernetes (dư thừa cho quy mô này) hay rải trên nhiều gói miễn phí riêng lẻ. Trên máy ảo có 6 container:
+**1 máy ảo chạy Docker Compose cho toàn bộ hệ thống** (staging dùng máy ảo Azure, cấu hình ở `deploy/staging/`) — kiểm soát toàn bộ, dễ health check/monitoring/rollback — thay vì Kubernetes (dư thừa cho quy mô này) hay rải trên nhiều gói miễn phí riêng lẻ. Trên máy ảo có 7 container:
 
-- **`caddy`**: cổng vào duy nhất từ internet (80, 443), tự xin chứng chỉ HTTPS; chuyển `/api/*` tới `backend`, còn lại tới `frontend`.  
-- **`frontend`**: Nginx phục vụ giao diện React đã build.  
+- **`caddy`**: cổng vào duy nhất từ internet, tự xin chứng chỉ HTTPS. Cổng 443 (80 tự chuyển sang) là cửa hàng, cổng 8443 là trang quản trị; ở cả 2 cổng, `/api/*` tới `backend`, còn lại tới `frontend` hoặc `admin`.  
+- **`frontend`**: Nginx phục vụ cửa hàng (React đã build) và ảnh sản phẩm.  
+- **`admin`**: Nginx phục vụ trang quản trị (React đã build), lấy ảnh sản phẩm từ cửa hàng.  
 - **`backend`**: Express, cổng 8080, chạy đúng 1 bản (bộ đếm đăng nhập sai nằm trong bộ nhớ, NFR-03).  
 - **`ml-service`**: FastAPI, cổng 8000, không mở ra ngoài.  
 - **`mongo`**: MongoDB 8.0, replica set 1 node (điều kiện để dùng giao dịch, BR-08), có mật khẩu, kèm volume để dữ liệu không mất khi container khởi động lại; không mở ra ngoài.  
@@ -1420,20 +1424,21 @@ Khác component diagram (Mục 10\) ở đúng 1 điểm: component diagram vẽ
 
 Replica set 1 node chỉ để dùng được giao dịch, **không** phải để dự phòng: máy ảo hỏng thì hệ thống dừng (NFR-04).
 
-**Giao diện và API chung một tên miền** qua Caddy, nên trên máy ảo trình duyệt không phải gọi chéo nguồn. Trên máy phát triển (`docker-compose.yml` ở gốc repo) chỉ có 4 container, không có `caddy` và `backup`: trình duyệt tải giao diện ở cổng 3000 và gọi thẳng `backend` ở cổng 8080, backend cho phép các nguồn khai trong `CORS_ALLOWED_ORIGINS`. Trong mạng nội bộ Docker Compose, các container gọi nhau bằng tên service (vd `ml-service:8000`, `mongo:27017`), không cần cấu hình DNS/IP thủ công.
+**Mỗi web và API chung một địa chỉ** qua Caddy, nên trên máy ảo trình duyệt không phải gọi chéo nguồn. Trên máy phát triển (`docker-compose.yml` ở gốc repo) chỉ có 5 container, không có `caddy` và `backup`: trình duyệt tải cửa hàng ở cổng 3000, trang quản trị ở cổng 3001 và gọi thẳng `backend` ở cổng 8080, backend cho phép các nguồn khai trong `CORS_ALLOWED_ORIGINS`. Trong mạng nội bộ Docker Compose, các container gọi nhau bằng tên service (vd `ml-service:8000`, `mongo:27017`), không cần cấu hình DNS/IP thủ công.
 
 Pipeline **GitHub Actions** (lint→test→build→E2E→quét bảo mật→đóng gói→deploy) nằm ngoài máy ảo, chỉ có 1 cạnh đi vào: triển khai tự động (SSH \+ `docker compose up`) khi code vào nhánh `main` và mọi bước kiểm tra đã qua; máy ảo tải image đã đóng gói từ GitHub Container Registry (GHCR).
 
 ```mermaid
 flowchart TB
-    TB["Trình duyệt<br/>(thiết bị khách hàng)"]
+    TB["Trình duyệt<br/>(khách hàng, quản trị viên)"]
     GH["GitHub Actions<br/>(CI/CD)"]
     REG["GitHub Container Registry"]
     VNP["Cổng thanh toán VNPay<br/>(bên thứ 3)"]
 
     subgraph VM["1 máy ảo — Docker Compose"]
-        CD["Container: caddy<br/>HTTPS, cổng 80/443"]
-        FE["Container: frontend<br/>Nginx, cổng 80"]
+        CD["Container: caddy<br/>HTTPS, cổng 80/443 và 8443"]
+        FE["Container: frontend<br/>cửa hàng, Nginx, cổng 80"]
+        AD["Container: admin<br/>trang quản trị, Nginx, cổng 80"]
         BE["Container: backend<br/>Express (Node.js), cổng 8080"]
         MLS["Container: ml-service<br/>FastAPI, cổng 8000"]
         DB[("Container: mongo<br/>MongoDB 8.0, replica set 1 node<br/>cổng 27017 + volume dữ liệu")]
@@ -1441,7 +1446,8 @@ flowchart TB
     end
 
     TB -->|"HTTPS"| CD
-    CD -->|"giao diện"| FE
+    CD -->|"cổng 443"| FE
+    CD -->|"cổng 8443"| AD
     CD -->|"/api/*"| BE
     BE -->|"REST nội bộ"| MLS
     BE --> DB
@@ -1455,7 +1461,7 @@ flowchart TB
     REG -->|"tải image"| VM
 ```
 
-**Tổng cộng: 1 deployment diagram**, 1 máy ảo/6 container \+ GitHub Actions \+ VNPay — đáp ứng mục "deployment" của sơ đồ thiết kế. **Đủ 5/5 loại sơ đồ thiết kế**: context (Mục 4), ERD/class (Mục 8), sequence (Mục 9), component (Mục 10), deployment (Mục 11).
+**Tổng cộng: 1 deployment diagram**, 1 máy ảo/7 container \+ GitHub Actions \+ VNPay — đáp ứng mục "deployment" của sơ đồ thiết kế. **Đủ 5/5 loại sơ đồ thiết kế**: context (Mục 4), ERD/class (Mục 8), sequence (Mục 9), component (Mục 10), deployment (Mục 11).
 
 ## 12\. Yêu cầu phi chức năng (NFR)
 

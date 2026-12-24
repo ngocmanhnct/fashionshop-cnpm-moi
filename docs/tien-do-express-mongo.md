@@ -81,7 +81,7 @@ Kết quả kiểm tra lần cuối (trong `api/`): `npx tsc --noEmit` không l�
 
 - Khách hàng (`/api/admin/customers`): tìm theo họ tên (không phân biệt dấu) hoặc email, lọc theo nhóm (`NONE` là chưa phân nhóm), chi tiết kèm thống kê đơn, lịch sử đơn.
 - Phân nhóm (`/api/admin/segments`): lần huấn luyện gần nhất, số liệu từng nhóm; hồ sơ nhóm (doanh thu, nhịp mua, danh mục, giới tính, tuổi, khách cần chăm sóc BR-44) và ưu đãi gợi ý.
-- Chiến dịch tặng mã (`/api/admin/segments/{code}/campaigns`, `/api/admin/campaigns`): cả nhóm, khách cần chăm sóc, hoặc tự tặng khách mới vào nhóm; nhóm đối chứng, trần số khách, lãi tăng thêm. Việc định kỳ tự tặng chạy mỗi phút.
+- Chiến dịch tặng mã (`/api/admin/segments/{code}/campaigns`, `/api/admin/campaigns`): cả nhóm, khách cần chăm sóc, hoặc tự tặng khách mới vào nhóm; nhóm đối chứng, trần số khách, lãi tăng thêm. Danh sách phân trang, kèm `latestManual`, `runningAuto`. Khách cần chăm sóc phân trang ở `/api/admin/segments/{code}/care`. Việc định kỳ tự tặng chạy mỗi phút.
 - Bảng điều khiển (`/api/admin/dashboard`): theo ngày giờ Việt Nam, tối đa 366 ngày.
 - ml-service (giai đoạn 6) phải ghi đúng 3 collection `segment_model`, `customer_segment`, `account_segment` (`_id` là mã tài khoản) theo `src/modules/segment/segment.model.ts`.
 - Lỗi cũ tìm thấy và đã sửa:

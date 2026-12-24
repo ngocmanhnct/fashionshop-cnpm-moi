@@ -37,7 +37,7 @@ function rememberLater() {
 /**
  * Thông báo mời làm khảo sát sở thích (US-23): khung lớn giữa màn hình trên nền tối, tự hiện khi
  * khách chưa làm khảo sát (hoặc mới chỉ tìm quà cho người khác) vào trang chủ hay trang sản phẩm.
- * Quản trị viên và khách đã làm/đã bỏ qua không thấy. Nút "Khảo sát sở thích" trên menu vẫn giữ.
+ * Khách đã làm/đã bỏ qua không thấy. Nút "Khảo sát sở thích" trên menu vẫn giữ.
  */
 function SurveyNotice() {
   const { status, skip } = useSurveyState();

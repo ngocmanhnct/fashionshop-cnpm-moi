@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import SurveyNotice from '../../src/components/SurveyNotice';
 import { writeLocalSurvey } from '../../src/services/surveyStorage';
-import { authValue, renderWithContext, users } from '../renderWithContext';
+import { renderWithContext } from '../renderWithContext';
 
 const dialog = () => screen.queryByRole('dialog', { name: 'Cho chúng mình biết gu của bạn' });
 
@@ -29,13 +29,9 @@ describe('SurveyNotice: thông báo mời làm khảo sát', () => {
     expect(dialog()).toBeInTheDocument();
   });
 
-  it('đã làm hoặc đã bỏ qua thì không hiện; quản trị viên không thấy', () => {
+  it('đã làm hoặc đã bỏ qua thì không hiện', () => {
     writeLocalSurvey('SKIPPED');
-    const { unmount } = renderWithContext(<SurveyNotice />);
-    expect(dialog()).not.toBeInTheDocument();
-    unmount();
-    localStorage.clear();
-    renderWithContext(<SurveyNotice />, { auth: authValue({ user: users.ADMIN }) });
+    renderWithContext(<SurveyNotice />);
     expect(dialog()).not.toBeInTheDocument();
   });
 

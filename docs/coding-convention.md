@@ -55,7 +55,9 @@ Test ở `api/tests/`, chia thư mục giống `src/`, gọi API thật qua supe
 
 ---
 
-## 2. React (Frontend)
+## 2. React (`frontend/`, `admin/`)
+
+Hai web (cửa hàng `frontend/`, trang quản trị `admin/`) dùng chung mọi quy ước trong mục này, mỗi web có file cấu hình riêng với cùng nội dung. Đường dẫn ghi `frontend/...` dưới đây áp dụng y hệt cho `admin/...`. Hai web không import của nhau.
 
 ### 2.1 Cấu trúc thư mục
 
@@ -168,16 +170,17 @@ npx vitest               # chế độ theo dõi: sửa file là chạy lại te
 
 ### 2.6 Test E2E — Playwright
 
-*Thêm 29/10/2026 (Tuần 9).* Test đầu-cuối chạy trình duyệt Chromium thật trên **cả hệ thống đang chạy** (frontend, backend, MongoDB), không giả lập API như Mục 2.5. Cấu hình ở `frontend/playwright.config.js`, test ở `frontend/e2e/`, 4 luồng chính:
+*Thêm 29/10/2026 (Tuần 9).* Test đầu-cuối chạy trình duyệt Chromium thật trên **cả hệ thống đang chạy** (2 web, backend, MongoDB), không giả lập API như Mục 2.5. Mỗi web có `playwright.config.js` và thư mục `e2e/` riêng:
 
 | File | Luồng |
 | :---- | :---- |
-| `auth.spec.js` | Đăng ký, đăng xuất, đăng nhập lại; sai mật khẩu; chưa đăng nhập bị chuyển tới `/login` |
-| `cart.spec.js` | Khách chưa đăng nhập thêm vào giỏ, bấm "Mua hàng", đăng nhập thì giỏ được gộp vào tài khoản |
-| `order.spec.js` | Khách thêm vào giỏ, nhập địa chỉ, đặt đơn COD, thấy đơn trong "Đơn hàng của tôi" |
-| `admin-order.spec.js` | Admin tìm đơn của khách, chuyển sang trạng thái kế tiếp |
+| `frontend/e2e/auth.spec.js` | Đăng ký, đăng xuất, đăng nhập lại; sai mật khẩu; tài khoản quản trị bị từ chối; chưa đăng nhập bị chuyển tới `/login` |
+| `frontend/e2e/cart.spec.js` | Khách chưa đăng nhập thêm vào giỏ, bấm "Mua hàng", đăng nhập thì giỏ được gộp vào tài khoản |
+| `frontend/e2e/order.spec.js` | Khách thêm vào giỏ, nhập địa chỉ, đặt đơn COD, thấy đơn trong "Đơn hàng của tôi" |
+| `admin/e2e/auth.spec.js` | Chưa đăng nhập bị chuyển tới `/login`; tài khoản khách hàng bị từ chối |
+| `admin/e2e/order.spec.js` | Admin tìm đơn của khách, chuyển sang trạng thái kế tiếp |
 
-Chạy trên máy (Windows, cmd), ở gốc repo bật cả cụm rồi chạy trong `frontend/`:
+Chạy trên máy (Windows, cmd), ở gốc repo bật cả cụm rồi chạy trong từng web:
 
 ```bat
 docker compose up -d --build --wait
@@ -186,13 +189,15 @@ npx playwright install chromium
 set E2E_ADMIN_EMAIL=<ADMIN_EMAIL trong .env>
 set E2E_ADMIN_PASSWORD=<ADMIN_PASSWORD trong .env>
 npm run test:e2e
+cd ..\admin
+npm run test:e2e
 ```
 
-- Mặc định frontend ở `http://localhost:3000` (Docker), backend ở `http://localhost:8080`; đổi bằng `E2E_BASE_URL`, `E2E_API_URL` (vd `set E2E_BASE_URL=http://localhost:5173` khi chạy `npm run dev`). `npx playwright install chromium` chỉ cần chạy 1 lần (tải trình duyệt).
+- Mặc định cửa hàng ở `http://localhost:3000`, trang quản trị ở `http://localhost:3001` (Docker), backend ở `http://localhost:8080`; đổi bằng `E2E_BASE_URL`, `E2E_API_URL` (vd `set E2E_BASE_URL=http://localhost:5173` khi chạy `npm run dev` ở `frontend/`). `npx playwright install chromium` chỉ cần chạy 1 lần (tải trình duyệt).
 - Thiếu biến admin thì test admin bị bỏ qua trên máy; trên CI không bỏ qua.
 - Mỗi test tự tạo tài khoản khách mới (email `@e2e.test`, mật khẩu ngẫu nhiên) và chuẩn bị dữ liệu qua REST API (`e2e/helpers.js`); chỉ bước đang kiểm tra mới đi qua giao diện. Nhờ vậy test chạy song song, chạy lại nhiều lần trên cùng CSDL vẫn đúng. Mỗi lần chạy đặt vài đơn COD thật nên tồn kho sản phẩm được chọn giảm dần: chạy trên CSDL dev chứ không trên dữ liệu cần giữ.
 - Tìm phần tử theo cách người dùng thấy như Mục 2.5; hộp hỏi lại (`ConfirmDialog`) tìm bằng `page.getByRole('alertdialog')` rồi bấm nút bên trong; ở Vitest dùng `answerConfirm` (`tests/confirmDialog.js`).
-- Test đỏ: báo cáo ở `frontend/playwright-report/` (`npx playwright show-report`), ảnh chụp và trace ở `frontend/test-results/` (`npx playwright show-trace <file trace.zip>`). Trên CI, 2 thư mục này là artifact `playwright-report` của job "Docker images".
+- Test đỏ: báo cáo ở `playwright-report/` của web đó (`npx playwright show-report`), ảnh chụp và trace ở `test-results/` (`npx playwright show-trace <file trace.zip>`). Trên CI, các thư mục này là artifact `playwright-report` của job "Docker images".
 
 ---
 

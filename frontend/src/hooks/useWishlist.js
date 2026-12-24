@@ -16,8 +16,8 @@ export function useWishlist() {
 
 /**
  * Trạng thái và thao tác của nút "Yêu thích" cho 1 sản phẩm: { visible, liked, disabled, error,
- * toggle }. Khách chưa đăng nhập bấm thì sang trang đăng nhập, xong quay lại trang đang xem; Quản
- * trị viên không có nút (visible = false).
+ * toggle }. Khách chưa đăng nhập bấm thì sang trang đăng nhập, xong quay lại trang đang xem.
+ * visible = false khi chưa biết ai đang đăng nhập.
  */
 export function useWishlistToggle(productId) {
   const { user, loading: authLoading } = useAuth();
@@ -27,11 +27,11 @@ export function useWishlistToggle(productId) {
   const [pending, setPending] = useState(false);
   // null = chưa bấm lần nào ở nút này: hiện lỗi của món bấm trước khi đăng nhập (nếu có).
   const [error, setError] = useState(null);
-  const isCustomer = user?.role === 'CUSTOMER';
-  const liked = isCustomer && (ids ?? []).includes(productId);
+  const loggedIn = Boolean(user);
+  const liked = loggedIn && (ids ?? []).includes(productId);
 
   const toggle = async () => {
-    if (!isCustomer) {
+    if (!loggedIn) {
       rememberWish(productId);
       navigate('/login', {
         state: { from: `${location.pathname}${location.search}${location.hash}` },
@@ -51,9 +51,9 @@ export function useWishlistToggle(productId) {
 
   const failedBefore = pendingFailure?.productId === productId ? pendingFailure.message : '';
   return {
-    visible: !authLoading && user?.role !== 'ADMIN',
+    visible: !authLoading,
     liked,
-    disabled: pending || (isCustomer && !ids && !loadError),
+    disabled: pending || (loggedIn && !ids && !loadError),
     error: error ?? failedBefore,
     toggle,
   };

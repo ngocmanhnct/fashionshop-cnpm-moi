@@ -51,8 +51,7 @@ export function wishlistValue(overrides = {}) {
 }
 
 const CUSTOMER = { id: 7, email: 'khach@example.com', fullName: 'Khách Thử', role: 'CUSTOMER' };
-const ADMIN = { id: 1, email: 'admin@example.com', fullName: 'Quản Trị', role: 'ADMIN' };
-export const users = { CUSTOMER, ADMIN };
+export const users = { CUSTOMER };
 
 // Trang bị chuyển tới (Navigate) hiện đường dẫn và state để test kiểm tra.
 function LocationProbe() {

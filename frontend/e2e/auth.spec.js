@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { fillLoginForm, login, newPassword, uniqueEmail } from './helpers';
+import {
+  ADMIN,
+  fillLoginForm,
+  hasAdmin,
+  login,
+  NEED_ADMIN,
+  newPassword,
+  uniqueEmail,
+} from './helpers';
 
 test.describe('Đăng ký và đăng nhập', () => {
   test('đăng ký tài khoản mới, đăng xuất rồi đăng nhập lại', async ({ page }) => {
@@ -47,6 +55,16 @@ test.describe('Đăng ký và đăng nhập', () => {
     await expect(page.getByText('Email hoặc mật khẩu không đúng')).toBeVisible();
     await expect(page).toHaveURL('/login');
     await expect(page.getByRole('button', { name: 'Đăng xuất' })).toHaveCount(0);
+  });
+
+  test('tài khoản quản trị được chỉ sang trang quản trị', async ({ page }) => {
+    // Trên máy thiếu biến thì bỏ qua; trên CI không bỏ qua để thiếu cấu hình là đỏ.
+    test.skip(!process.env.CI && !hasAdmin(), NEED_ADMIN);
+    await page.goto('/login');
+    await fillLoginForm(page, ADMIN.email, ADMIN.password);
+
+    await expect(page.getByText('Vui lòng đăng nhập ở trang quản trị.')).toBeVisible();
+    await expect(page).toHaveURL('/login');
   });
 
   test('khách chưa đăng nhập vào trang đơn hàng thì bị chuyển tới đăng nhập', async ({ page }) => {

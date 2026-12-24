@@ -53,13 +53,11 @@ function guestState() {
  * Trạng thái khảo sát của người đang xem (US-23): { status, answers, loading, skip }.
  * - Khách chưa đăng nhập: đọc từ localStorage.
  * - Khách hàng: đọc từ backend (đồng bộ kết quả của trình duyệt nếu có).
- * - Quản trị viên: không làm khảo sát, status = null.
  * status: NONE (chưa làm), COMPLETED, SKIPPED, GIFT (chỉ ở trình duyệt).
  */
 export function useSurveyState() {
   const { user, loading: authLoading } = useAuth();
-  const isCustomer = user?.role === 'CUSTOMER';
-  const accountId = isCustomer ? user.id : null;
+  const accountId = user?.id ?? null;
   const [remote, setRemote] = useState({ accountId: null, data: null });
   // Chỉ để vẽ lại sau khi khách chưa đăng nhập bấm bỏ qua; dữ liệu luôn đọc mới từ localStorage.
   const [, setGuestVersion] = useState(0);
@@ -95,7 +93,6 @@ export function useSurveyState() {
   if (!user) {
     return { ...guestState(), loading: false, skip };
   }
-  if (!isCustomer) return { status: null, answers: [], loading: false, skip };
   if (remote.accountId !== accountId) return { status: null, answers: [], loading: true, skip };
   return { status: remote.data.status, answers: remote.data.answers ?? [], loading: false, skip };
 }

@@ -12,8 +12,7 @@ import Icon from './Icon';
  */
 function OffersBanner() {
   const { user } = useAuth();
-  const isCustomer = user?.role === 'CUSTOMER';
-  const { data } = useApiData(isCustomer ? `my-vouchers:${user.id}` : null, getMyVouchers);
+  const { data } = useApiData(user ? `my-vouchers:${user.id}` : null, getMyVouchers);
   if (!data?.length) return null;
   const soonest = data[0];
   return (

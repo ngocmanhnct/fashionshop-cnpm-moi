@@ -20,8 +20,8 @@ const LOGIN_FLOW_PATHS = new Set(['/login', '/register', '/forgot-password', '/r
 function WishlistProvider({ children }) {
   const { user, loading: authLoading } = useAuth();
   const { pathname } = useLocation();
-  const isCustomer = user?.role === 'CUSTOMER';
-  const userKey = isCustomer ? `wishlist:${user.id}` : null;
+  const loggedIn = Boolean(user);
+  const userKey = loggedIn ? `wishlist:${user.id}` : null;
   const { data, error: loadError, reload } = useApiData(userKey, getWishlistIds);
   // Danh sách sau lần bấm gần nhất, kèm tài khoản của nó: đổi tài khoản thì không dùng nữa.
   const [changed, setChanged] = useState({ key: null, ids: null });
@@ -52,7 +52,7 @@ function WishlistProvider({ children }) {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isCustomer) {
+    if (!loggedIn) {
       if (!LOGIN_FLOW_PATHS.has(pathname)) takeWish();
       return;
     }
@@ -66,7 +66,7 @@ function WishlistProvider({ children }) {
           message: getErrorMessage(err, 'Không cập nhật được danh sách yêu thích'),
         })
       );
-  }, [authLoading, isCustomer, pathname, applyChange]);
+  }, [authLoading, loggedIn, pathname, applyChange]);
 
   const value = useMemo(
     () => ({ ids, loadError, reload, setLiked, pendingFailure }),

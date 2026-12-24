@@ -1,11 +1,12 @@
 # CLAUDE.md — Website bán hàng thời trang tích hợp ML
 
-Monorepo 3 service + 1 CSDL, chạy bằng Docker Compose trên 1 VPS. Từ 23/12/2026 backend là Express + MongoDB (yêu cầu của môn học), thay bản Spring Boot + MySQL cũ; bản cũ chỉ còn trong lịch sử Git (thư mục `backend/`, commit `21b4608` trở về trước). Quá trình chuyển đổi: `docs/tien-do-express-mongo.md`, thiết kế: `docs/superpowers/specs/2026-12-19-express-mongo-design.md`.
+Monorepo 4 service (API, 2 web, học máy) + 1 CSDL, chạy bằng Docker Compose trên 1 VPS. Từ 23/12/2026 backend là Express + MongoDB (yêu cầu của môn học), thay bản Spring Boot + MySQL cũ; bản cũ chỉ còn trong lịch sử Git (thư mục `backend/`, commit `21b4608` trở về trước). Quá trình chuyển đổi: `docs/tien-do-express-mongo.md`, thiết kế: `docs/superpowers/specs/2026-12-19-express-mongo-design.md`.
 
 ## Kiến trúc
 
 - `api/` — Express 5 + TypeScript (ESM, NodeNext), Mongoose. Chia theo module: `src/modules/<tên>/` gồm `*.routes → *.controller → *.service → *.repository → *.model`. Phần dùng chung ở `src/core/` (db, http, auth, text, time, mail), gọi dịch vụ ngoài ở `src/clients/` (ml-service, VNPay), việc định kỳ ở `src/jobs.ts`. Trong Docker service này tên `backend`, cổng 8080.
-- `frontend/` — React + Vite (JavaScript, không TypeScript), `react-router` v8 (import từ `'react-router'`). `pages/` (1 file = 1 route), `components/`, `hooks/`, `services/` (bọc API bằng axios, dùng chung `apiClient.js`), `context/`. Route khai trong `App.jsx`.
+- `frontend/` — cửa hàng cho khách. React + Vite (JavaScript, không TypeScript), `react-router` v8 (import từ `'react-router'`). `pages/` (1 file = 1 route), `components/`, `hooks/`, `services/` (bọc API bằng axios, dùng chung `apiClient.js`), `context/`. Route khai trong `App.jsx`.
+- `admin/` — trang quản trị, web riêng (tách khỏi `frontend/` từ 24/12/2026, thiết kế: `docs/superpowers/specs/2026-12-24-tach-web-quan-tri-design.md`). Cùng công nghệ, cùng cấu trúc với `frontend/`; đường dẫn không có tiền tố `/admin` (`/products`, `/orders`...). Hai web **không import của nhau**: phần giống nhau (`apiClient`, `Icon`, `Modal`, `format`, biến màu trong `index.css`...) mỗi bên giữ 1 bản, sửa lỗi ở bản này thì xem bản kia có cần sửa không.
 - `ml-service/` — FastAPI, Python 3.13, quản lý bằng **uv** (không dùng pip/`requirements.txt`). `app/recommendation/` (gợi ý), `app/segmentation/` (RFM + K-Means), `app/recompute/` (tiến trình lấy việc từ `recompute_request`), `app/simulation/` (dữ liệu mô phỏng).
 - MongoDB 8.0, **luôn chạy replica set** (giao dịch cần chế độ này).
 
@@ -42,11 +43,13 @@ Monorepo 3 service + 1 CSDL, chạy bằng Docker Compose trên 1 VPS. Từ 23/1
 - Danh mục mẫu: `api/seed/hm-catalog.json` (4.212 sản phẩm H&M) chỉ nạp khi chưa có sản phẩm nào; đổi file bằng `CATALOG_SEED_LOCATION` (vd `seed/tiki-catalog.json`), tắt bằng `CATALOG_SEED_ENABLED=false`. Không sửa tay file JSON: sửa script `ml-service/scripts/build_*_catalog.py` rồi chạy lại. Cây khảo sát ở `api/seed/survey-tree.json`, nối đáp án với danh mục **theo tên**, ghi đè vào CSDL mỗi lần khởi động.
 - Test: Vitest + supertest trên MongoDB tạm (`mongodb-memory-server`), mỗi file test 1 CSDL riêng.
 
-## Frontend
+## Hai web (`frontend/`, `admin/`)
 
-- Vitest ở `frontend/tests/`, E2E Playwright ở `frontend/e2e/` (cách viết: `docs/coding-convention.md` Mục 2.5, 2.6). Chạy từ thư mục `frontend/`.
-- `VITE_API_BASE_URL` đóng cứng vào JS lúc build: đổi địa chỉ thì build lại image.
-- Giao diện tông tím (`docs/he-thong-giao-dien.md`): dùng biến ở `:root` của `index.css`, không viết mã màu trực tiếp. Chữ trong ngăn kéo, chân trang không được trùng chữ trên thanh trên cùng (test E2E tìm theo chữ).
+- Vitest ở `tests/`, E2E Playwright ở `e2e/` của từng web (cách viết: `docs/coding-convention.md` Mục 2.5, 2.6). Chạy từ thư mục của web đó.
+- Mỗi web chỉ nhận đúng vai trò của mình lúc đăng nhập và lúc mở lại trang (`services/accountRole.js`): khách ở cửa hàng, `ADMIN` ở trang quản trị. Đây chỉ là tiện cho người dùng, lớp chặn thật là `requireRole` ở backend.
+- `VITE_API_BASE_URL`, `VITE_SHOP_URL` (chỉ `admin/`) đóng cứng vào JS lúc build: đổi địa chỉ thì build lại image.
+- Ảnh sản phẩm (`/anh-hm/...`) nằm trong `frontend/public/`; trang quản trị lấy từ cửa hàng qua `VITE_SHOP_URL` (`admin/src/services/shopUrl.js`), nên cửa hàng không chạy thì trang quản trị thiếu ảnh.
+- Giao diện tông tím (`docs/he-thong-giao-dien.md`): dùng biến ở `:root` của `index.css`, không viết mã màu trực tiếp. Ở cửa hàng, chữ trong ngăn kéo, chân trang không được trùng chữ trên thanh trên cùng (test E2E tìm theo chữ).
 - Gợi ý luôn hiện qua `components/RecommendationGrid.jsx` để ghi lượt hiện, lượt bấm.
 - Chưa dùng `eslint-plugin-react` (chưa hỗ trợ ESLint 10); không ép cài bằng `--legacy-peer-deps`.
 - "Network Error" có thể là lỗi CORS hoặc backend không chạy: xem Console của trình duyệt. Origin được phép: `CORS_ALLOWED_ORIGINS`.
@@ -67,7 +70,8 @@ Chi tiết thuật toán, cách đánh giá: `ml-service/README.md`.
 
 - Docker trên máy dev: MongoDB mở ở cổng **27018** (27017 hay bị MongoDB cài sẵn trên Windows chiếm), chỉ nghe trên máy, không mật khẩu. Kết nối: `mongodb://localhost:27018/fashionshop?directConnection=true` (mặc định của `api/` và `ml-service/`). Dùng `replicaSet=rs0` từ máy sẽ lỗi vì node tên `mongo:27017` chỉ có trong mạng Docker.
 - Staging (`deploy/staging/`, máy ảo Azure): MongoDB có mật khẩu `MONGO_ROOT_PASSWORD` (chỉ chữ và số), sao lưu mỗi đêm bằng `mongodump`. Secret thật chỉ nằm ở `~/fashionshop/.env` trên máy ảo hoặc GitHub Secrets. Thêm file cấu hình mới cho máy ảo thì sửa dòng `scp` ở cả `ci.yml` và `rollback.yml`.
-- CI (`.github/workflows/ci.yml`): backend, frontend, ml-service, Docker + E2E, SonarQube Cloud, gitleaks, rồi deploy staging khi vào `main`. `sonar.qualitygate.wait` cố ý không bật. Thêm thư mục mã nguồn/test thì sửa `sonar-project.properties` (thư mục không tồn tại làm lần quét lỗi).
+- Địa chỉ cửa hàng / trang quản trị: `npm run dev` 5173/5174, Docker 3000/3001, staging 443/8443 (cùng tên miền), demo dự phòng 8088/8089. Thêm địa chỉ mới thì thêm vào `CORS_ALLOWED_ORIGINS`.
+- CI (`.github/workflows/ci.yml`): backend, frontend, admin, ml-service, Docker + E2E, SonarQube Cloud, gitleaks, rồi deploy staging khi vào `main`. `sonar.qualitygate.wait` cố ý không bật. Thêm thư mục mã nguồn/test thì sửa `sonar-project.properties` (thư mục không tồn tại làm lần quét lỗi).
 - gitleaks quét toàn bộ lịch sử Git nhưng không bắt được mật khẩu người tự đặt. Secret thật lỡ commit thì coi như đã lộ: vô hiệu ở nơi cấp trước, rồi mới tạo cái mới.
 - File `.sh` phải là LF, `.bat` phải là CRLF (`.gitattributes`).
 - Lỗi tìm thấy thì mở GitHub Issue theo mẫu `bao-loi.yml`, PR sửa ghi `Fixes #<số>`.
@@ -79,21 +83,21 @@ Chi tiết thuật toán, cách đánh giá: `ml-service/README.md`.
 ## Lệnh hay dùng
 
 ```powershell
-# Cả cụm (gốc repo): frontend http://localhost:3000, backend :8080
+# Cả cụm (gốc repo): cửa hàng http://localhost:3000, quản trị http://localhost:3001, backend :8080
 docker compose up -d --build --wait
 docker compose logs -f backend
 docker compose exec backend node -e "fetch('http://ml-service:8000/recompute/status').then(r=>r.text()).then(console.log)"
 docker compose exec mongo mongosh fashionshop
 docker compose down                 # thêm -v là XÓA luôn dữ liệu
 
-# Chỉ MongoDB, 3 service chạy trên máy
+# Chỉ MongoDB, các service chạy trên máy
 docker compose up -d --wait mongo
 
 # api/
 npm run dev
 npx tsc --noEmit; npx eslint .; npx prettier --check .; npx vitest run
 
-# frontend/
+# frontend/ hoặc admin/ (cổng 5173, 5174)
 npm run dev
 npx eslint .; npx prettier --check .; npm test
 npm run test:e2e                    # cần cả cụm đang chạy

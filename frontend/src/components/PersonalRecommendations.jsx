@@ -35,7 +35,7 @@ const HOME_SHOWN = 5;
 function PersonalRecommendations() {
   const { user } = useAuth();
   const { status: surveyStatus } = useSurveyState();
-  const accountId = user?.role === 'CUSTOMER' ? user.id : null;
+  const accountId = user?.id ?? null;
   const { data, lastData, loading, reload } = useApiData(
     accountId === null ? null : String(accountId),
     getMyRecommendations

@@ -115,9 +115,9 @@ describe('ProductReviews', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Quá dài');
   });
 
-  it('tải lỗi thì báo lỗi; quản trị viên không có ô đánh giá', async () => {
+  it('tải lỗi thì báo lỗi; chưa đăng nhập không có ô đánh giá', async () => {
     getProductReviews.mockRejectedValue({ response: { data: { detail: 'Lỗi máy chủ' } } });
-    renderReviews(users.ADMIN);
+    renderReviews(null);
     expect(await screen.findByText('Lỗi máy chủ')).toBeInTheDocument();
     expect(getMyReview).not.toHaveBeenCalled();
   });

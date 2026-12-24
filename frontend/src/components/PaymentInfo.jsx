@@ -7,10 +7,9 @@ import {
 
 /**
  * Trạng thái thanh toán online (US-10, BR-34) và hoàn tiền (BR-28) của một đơn. Đơn COD không có
- * gì để hiện. admin: hiện lý do hoàn tiền thất bại (lỗi kỹ thuật) thay cho lời nhắn cho khách.
- * children là nút thao tác (thanh toán lại, xác nhận hoàn tiền thủ công).
+ * gì để hiện. children là nút thao tác (thanh toán lại).
  */
-function PaymentInfo({ order, admin = false, children }) {
+function PaymentInfo({ order, children }) {
   if (order.paymentMethod !== 'ONLINE' && !order.refund) return null;
   return (
     <section className="checkout-section">
@@ -31,10 +30,7 @@ function PaymentInfo({ order, admin = false, children }) {
             {formatPrice(order.refund.amount)} về tài khoản đã thanh toán
             {order.refund.completedAt && ` · ${formatDateTime(order.refund.completedAt)}`}
           </p>
-          {admin && order.refund.failureReason && (
-            <p className="muted small">{order.refund.failureReason}</p>
-          )}
-          {!admin && order.refund.status === 'FAILED' && (
+          {order.refund.status === 'FAILED' && (
             <p className="muted small">Cửa hàng đang xử lý thủ công và sẽ liên hệ với bạn.</p>
           )}
         </div>

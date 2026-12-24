@@ -16,7 +16,7 @@ const schema = z.object({
   NODE_ENV: z.string().default('development'),
   PORT: z.coerce.number().int().positive().default(8080),
   MONGODB_URI: z.string().default('mongodb://localhost:27018/fashionshop?directConnection=true'),
-  CORS_ALLOWED_ORIGINS: z.string().default('http://localhost:5173'),
+  CORS_ALLOWED_ORIGINS: z.string().default('http://localhost:5173,http://localhost:5174'),
   JWT_SECRET: optional,
   JWT_EXPIRATION_SECONDS: z.coerce
     .number()

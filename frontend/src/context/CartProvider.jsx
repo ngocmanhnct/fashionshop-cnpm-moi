@@ -15,8 +15,7 @@ const EMPTY_CART = { items: [], notices: [], totalQuantity: 0, subtotal: 0 };
 
 function modeOf(user, authLoading) {
   if (authLoading) return null;
-  if (!user) return 'guest';
-  return user.role === 'CUSTOMER' ? 'customer' : 'none';
+  return user ? 'customer' : 'guest';
 }
 
 /** Giỏ của trình duyệt theo giá, tồn kho hiện tại; lưu lại đúng các dòng backend trả về. */
@@ -40,9 +39,7 @@ function loadCustomerCart() {
 }
 
 function loadCart(mode) {
-  if (mode === 'guest') return loadGuestCart();
-  if (mode === 'customer') return loadCustomerCart();
-  return Promise.resolve(null);
+  return mode === 'customer' ? loadCustomerCart() : loadGuestCart();
 }
 
 // Gom thông báo (dòng bị loại, bị giảm số lượng) cho tới khi khách đóng ở trang giỏ hàng: thông
@@ -59,7 +56,6 @@ function mergeNotices(current, incoming) {
  * - Chưa đăng nhập: giỏ lưu ở localStorage, giá và tồn kho lấy từ /api/cart/preview.
  * - Khách hàng: giỏ lưu ở backend. Ngay sau khi đăng nhập hoặc đăng ký, giỏ của trình duyệt được
  *   gộp vào giỏ của tài khoản rồi xóa khỏi trình duyệt.
- * - Quản trị viên không mua hàng: không có giỏ.
  *
  * Mỗi thao tác trả về Promise của giỏ hàng mới (lỗi thì reject, để nơi gọi hiện thông báo). Phản
  * hồi về muộn của request cũ bị bỏ qua, nên giỏ trên màn hình luôn là của thao tác sau cùng.
@@ -129,15 +125,12 @@ function CartProvider({ children }) {
   const addItem = useCallback(
     (variantId, quantity) => {
       if (mode === 'customer') return track(mode, cartApi.addCartItem(variantId, quantity));
-      if (mode === 'guest') {
-        try {
-          addGuestLine(variantId, quantity);
-        } catch (error) {
-          return Promise.reject(error);
-        }
-        return track(mode, loadGuestCart());
+      try {
+        addGuestLine(variantId, quantity);
+      } catch (error) {
+        return Promise.reject(error);
       }
-      return Promise.reject(new Error('Không có giỏ hàng cho tài khoản này'));
+      return track(mode, loadGuestCart());
     },
     [mode, track]
   );
@@ -170,7 +163,7 @@ function CartProvider({ children }) {
     () => ({
       mode,
       cart,
-      loading: mode !== null && mode !== 'none' && !current,
+      loading: mode !== null && !current,
       error: current ? state.error : null,
       notices: current ? state.notices : [],
       count: cart?.totalQuantity ?? 0,

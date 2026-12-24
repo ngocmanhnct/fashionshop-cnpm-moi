@@ -12,7 +12,7 @@ import { returnState, takeReturnPath } from '../services/returnPath';
  * Trang /reset-password?token=... (chức năng 21, BR-47), mở từ liên kết trong email: đặt mật khẩu
  * mới rồi chuyển tới trang đăng nhập. Liên kết sai, đã dùng hoặc hết hạn thì mời xin liên kết mới.
  *
- * Trình duyệt đang đăng nhập sẵn (có thể là tài khoản khác, vd admin) thì đăng xuất trước khi sang
+ * Trình duyệt đang đăng nhập sẵn (có thể là tài khoản khác) thì đăng xuất trước khi sang
  * trang đăng nhập: nếu không, trang đăng nhập thấy phiên cũ và chuyển thẳng đi, không đăng nhập
  * được bằng mật khẩu vừa đặt. Đăng nhập xong thì quay lại trang đã nhớ lúc xin liên kết (nếu có).
  */

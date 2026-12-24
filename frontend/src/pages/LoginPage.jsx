@@ -19,9 +19,9 @@ function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
 
   // Đăng nhập xong (hoặc đã đăng nhập từ trước) thì chuyển trang ngay tại đây: về trang đang muốn
-  // vào trước khi bị đưa tới /login nếu hợp vai trò, không thì admin vào /admin, khách về trang chủ.
+  // vào trước khi bị đưa tới /login, không có thì về trang chủ.
   if (user) {
-    return <Navigate to={landingPath(user, location.state?.from)} replace />;
+    return <Navigate to={landingPath(location.state?.from)} replace />;
   }
 
   const handleSubmit = async (event) => {

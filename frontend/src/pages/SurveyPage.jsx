@@ -38,7 +38,6 @@ function toAnswer(question, selected) {
  * thanh tiến độ, nút quay lại và bỏ qua. Làm xong thì hiện kiểu người mua và sản phẩm gợi ý.
  * - Khách hàng: kết quả lưu vào tài khoản (trừ khi tìm quà tặng).
  * - Chưa đăng nhập: kết quả lưu ở trình duyệt, gửi lên tài khoản ngay sau khi đăng nhập.
- * - Quản trị viên: chỉ xem thử, không lưu.
  */
 function SurveyPage() {
   const { data, error, loading, reload } = useApiData('survey', surveyApi.getSurvey);
@@ -181,11 +180,9 @@ function SurveyRunner({ survey }) {
         >
           {submitting ? 'Đang xử lý...' : 'Tiếp tục'}
         </button>
-        {user?.role !== 'ADMIN' && (
-          <button type="button" className="btn-link small" onClick={() => skipSurvey()}>
-            Bỏ qua khảo sát
-          </button>
-        )}
+        <button type="button" className="btn-link small" onClick={() => skipSurvey()}>
+          Bỏ qua khảo sát
+        </button>
       </div>
     </div>
   );
@@ -195,13 +192,14 @@ function SurveyRunner({ survey }) {
 async function finish(answers, user) {
   const evaluation = await surveyApi.evaluateSurvey(answers);
   const gift = evaluation.profile.purpose === 'GIFT';
-  if (user?.role === 'CUSTOMER') {
+  if (user) {
     if (!gift) await surveyApi.saveMySurvey(answers);
-  } else if (!user) {
-    if (!gift) writeLocalSurvey('COMPLETED', answers);
-    else if (!readLocalSurvey()) writeLocalSurvey('GIFT');
+  } else if (!gift) {
+    writeLocalSurvey('COMPLETED', answers);
+  } else if (!readLocalSurvey()) {
+    writeLocalSurvey('GIFT');
   }
-  return { evaluation, gift, saved: !gift && user?.role !== 'ADMIN', guest: !user };
+  return { evaluation, gift, saved: !gift, guest: !user };
 }
 
 function SurveyDone({ result, onRestart }) {

@@ -6,13 +6,12 @@ import Icon from './Icon';
 
 /**
  * Dải nhắc ở trang chủ khi khách có sản phẩm đã nhận mà chưa đánh giá (US-15), dẫn tới mục "Chờ
- * đánh giá" của trang Đơn hàng của tôi. Chưa đăng nhập, không phải khách hàng hoặc không có sản
- * phẩm nào chờ thì không hiện.
+ * đánh giá" của trang Đơn hàng của tôi. Chưa đăng nhập hoặc không có sản phẩm nào chờ
+ * thì không hiện.
  */
 function ReviewReminder() {
   const { user } = useAuth();
-  const isCustomer = user?.role === 'CUSTOMER';
-  const { data } = useApiData(isCustomer ? `pending-reviews:${user.id}` : null, getPendingReviews);
+  const { data } = useApiData(user ? `pending-reviews:${user.id}` : null, getPendingReviews);
   if (!data?.total) return null;
   const first = data.items[0];
   return (

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import * as authApi from '../services/authApi';
+import { assertRole } from '../services/accountRole';
 import { UNAUTHORIZED_EVENT } from '../services/apiClient';
+import * as authApi from '../services/authApi';
 import { clearToken, getToken, saveToken, TOKEN_KEY } from '../services/tokenStorage';
 import { AuthContext } from './authContext';
 
@@ -13,9 +14,12 @@ function AuthProvider({ children }) {
     if (!getToken()) return;
     authApi
       .getMe()
-      .then(setUser)
-      // Token sai hoặc tài khoản không còn thì xóa token. Lỗi khác (mất mạng, backend đang khởi
-      // động) thì giữ token: tải lại trang là vào lại được, không bắt đăng nhập lại.
+      .then((account) => {
+        assertRole(account);
+        setUser(account);
+      })
+      // Token sai, tài khoản không còn hoặc không phải khách hàng thì xóa token. Lỗi khác (mất mạng,
+      // backend đang khởi động) thì giữ token: tải lại trang là vào lại được, không bắt đăng nhập lại.
       .catch((error) => {
         if ([401, 403, 404].includes(error?.response?.status)) clearToken();
       })
@@ -38,6 +42,7 @@ function AuthProvider({ children }) {
 
   const login = useCallback(async (email, password, remember = true) => {
     const auth = await authApi.login(email, password);
+    assertRole(auth.account);
     saveToken(auth.accessToken, auth.expiresIn, remember);
     setUser(auth.account);
     return auth.account;

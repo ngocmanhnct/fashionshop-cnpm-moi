@@ -9,12 +9,12 @@ import { authValue, renderWithContext, users } from '../renderWithContext';
 
 vi.mock('../../src/services/wishlistApi');
 
-function renderButton(user = users.CUSTOMER) {
+function renderButton(user = users.CUSTOMER, auth = {}) {
   return renderWithContext(
     <WishlistProvider>
       <WishlistButton productId={3} />
     </WishlistProvider>,
-    { auth: authValue({ user }), path: '/products/3' }
+    { auth: authValue({ user, ...auth }), path: '/products/3' }
   );
 }
 
@@ -96,8 +96,8 @@ describe('WishlistButton', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Danh sách đã đủ 100');
   });
 
-  it('quản trị viên không thấy nút', () => {
-    renderButton(users.ADMIN);
+  it('chưa biết ai đang đăng nhập thì chưa hiện nút', () => {
+    renderButton(null, { loading: true });
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

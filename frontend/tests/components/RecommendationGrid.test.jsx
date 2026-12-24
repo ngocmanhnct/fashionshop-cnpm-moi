@@ -60,9 +60,7 @@ describe('RecommendationGrid', () => {
       ]);
     });
 
-    it('quản trị viên và danh sách rỗng không được ghi', async () => {
-      renderGrid(authValue({ user: users.ADMIN }));
-      await userEvent.click(screen.getByRole('link', { name: /Sản phẩm 1/ }));
+    it('danh sách rỗng không được ghi', () => {
       renderGrid(undefined, []);
       expect(logRecommendationEvent).not.toHaveBeenCalled();
     });

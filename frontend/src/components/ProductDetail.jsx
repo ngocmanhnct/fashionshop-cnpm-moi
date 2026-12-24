@@ -29,7 +29,7 @@ function ProductDetail({ id }) {
   const loggedIdRef = useRef(null);
 
   useEffect(() => {
-    if (authLoading || !product || user?.role !== 'CUSTOMER') return;
+    if (authLoading || !product || !user) return;
     if (loggedIdRef.current === product.id) return;
     loggedIdRef.current = product.id;
     recordProductView(product.id).catch(() => {

@@ -13,11 +13,11 @@ const LINKS = [
 
 /**
  * Khung các trang tài khoản của khách hàng: menu bên trái, nội dung trang bên phải. Chưa đăng nhập
- * hoặc là quản trị viên thì chỉ hiện nội dung (trang tự chặn bằng RequireCustomer, RequireLogin).
+ * thì chỉ hiện nội dung (trang tự chặn bằng RequireLogin).
  */
 function AccountLayout() {
   const { user } = useAuth();
-  if (user?.role !== 'CUSTOMER') return <Outlet />;
+  if (!user) return <Outlet />;
   return (
     <div className="account">
       <aside className="account-side">

@@ -1,6 +1,9 @@
-# Cổng vào của staging. Caddy tự xin và gia hạn chứng chỉ HTTPS (Let's Encrypt) cho tên miền
-# trong STAGING_DOMAIN, http:// tự chuyển sang https://.
-{$STAGING_DOMAIN} {
+# Cổng vào của staging: cửa hàng ở cổng 443, trang quản trị ở cổng 8443 của cùng tên miền. Caddy tự
+# xin và gia hạn chứng chỉ HTTPS (Let's Encrypt) cho tên miền trong STAGING_DOMAIN, http:// tự
+# chuyển sang https://.
+
+# Phần giống nhau của 2 web.
+(chung) {
 	encode zstd gzip
 
 	# Header bảo mật cơ bản: luôn dùng HTTPS, không cho trang khác nhúng site vào iframe,
@@ -22,9 +25,20 @@
 	handle /actuator/health {
 		reverse_proxy backend:8080
 	}
+}
 
-	# Còn lại là trang React.
+{$STAGING_DOMAIN} {
+	import chung
+
 	handle {
 		reverse_proxy frontend:80
+	}
+}
+
+{$STAGING_DOMAIN}:8443 {
+	import chung
+
+	handle {
+		reverse_proxy admin:80
 	}
 }

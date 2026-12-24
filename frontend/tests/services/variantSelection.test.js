@@ -5,6 +5,7 @@ import {
   missingTierNames,
   selectedVariant,
   toggleValue,
+  variantLabel,
   variantTiers,
 } from '../../src/services/variantSelection';
 
@@ -27,6 +28,20 @@ describe('variantSelection', () => {
       { name: 'Kích cỡ', field: 'option2Value', values: ['40', '41'] },
     ]);
     expect(emptySelection(tiers)).toEqual([null, null]);
+  });
+
+  it('tầng 2 chỉ tính khi có tầng 1', () => {
+    const names = (variationName1, variationName2) =>
+      variantTiers({ variationName1, variationName2, variants: [] }).map((tier) => tier.name);
+    expect(names(' Màu ', 'Cỡ')).toEqual(['Màu', 'Cỡ']);
+    expect(names('', 'Cỡ')).toEqual([]);
+    expect(names('Màu')).toEqual(['Màu']);
+  });
+
+  it('nhãn phân loại giống nhãn backend lưu ở dòng đơn', () => {
+    expect(variantLabel({ option1Value: 'Đen', option2Value: '42' })).toBe('Đen – 42');
+    expect(variantLabel({ option1Value: 'Đen', option2Value: null })).toBe('Đen');
+    expect(variantLabel({})).toBe('');
   });
 
   it('chỉ cho chọn giá trị còn hàng cùng giá trị đang chọn ở tầng kia', () => {

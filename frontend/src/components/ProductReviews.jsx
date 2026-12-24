@@ -60,7 +60,7 @@ function ProductReviews({ productId }) {
   return (
     <section className="product-section product-reviews" id="danh-gia" ref={sectionRef}>
       <h2>Đánh giá sản phẩm</h2>
-      {user?.role === 'CUSTOMER' && (
+      {user && (
         <MyReview key={`${user.id}:${productId}`} productId={productId} onSaved={handleSaved} />
       )}
       {error && !shown && (

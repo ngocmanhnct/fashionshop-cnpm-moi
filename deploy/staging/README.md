@@ -1,4 +1,4 @@
-# Staging: sao lưu, khôi phục, quay về bản cũ
+# Staging: sao lưu, khôi phục, quay về bản cũ, mở cổng
 
 Cấu hình trong thư mục này chạy trên máy ảo Azure (`~/fashionshop/`). Job CI `Deploy staging`
 chép `docker-compose.yml`, `Caddyfile`, `sao-luu.sh` sang máy ảo sau mỗi lần merge vào `main`.
@@ -86,3 +86,17 @@ Làm **trước khi** merge bản Express + MongoDB vào `main`, nếu không jo
 3. Merge. Container MySQL cũ tự bị gỡ, volume `fashionshop_mysql_data` vẫn còn. Khi chắc chắn không cần nữa thì
    xóa tay: `docker volume rm fashionshop_mysql_data`.
 4. Muốn có khách demo: chạy dữ liệu mô phỏng (`ml-service/README.md`).
+
+## 5. Mở cổng cho trang quản trị (làm 1 lần)
+
+Từ khi tách trang quản trị thành web riêng (24/12/2026), staging có 2 địa chỉ:
+
+- Cửa hàng: `https://<tên miền staging>`
+- Trang quản trị: `https://<tên miền staging>:8443`
+
+Cổng 8443 phải mở trên Azure, nên làm **trước khi** merge: Azure Portal → máy ảo → **Networking** →
+**Create port rule** → **Inbound port rule**: Destination port ranges `8443`, Protocol `TCP`, Action `Allow`, đặt tên
+`Admin-8443`. Chưa mở thì cửa hàng vẫn chạy bình thường, chỉ không vào được trang quản trị (job deploy ghi cảnh báo,
+không đỏ).
+
+Không quay về được (mục 3) commit trước khi tách, vì commit đó chưa có image `admin` (workflow tự từ chối).

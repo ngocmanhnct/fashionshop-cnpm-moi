@@ -5,8 +5,9 @@
 # Lần merge kế tiếp vào main sẽ tự deploy bản mới nhất như bình thường.
 # Lưu ý CSDL: MongoDB không có bước hạ lược đồ. Bản cũ chạy được với dữ liệu mới khi các thay đổi sau nó
 # chỉ thêm trường/collection. Nếu có đổi tên hay xóa trường thì khôi phục luôn bản sao lưu CSDL của ngày
-# trước đó (deploy/staging/README.md). Commit từ thời backend Spring Boot + MySQL không quay về được
-# bằng workflow này vì docker-compose.yml không còn MySQL.
+# trước đó (deploy/staging/README.md). Không quay về được bằng workflow này: commit từ thời backend
+# Spring Boot + MySQL (docker-compose.yml không còn MySQL) và commit trước khi tách trang quản trị
+# thành web riêng (chưa có image admin).
 name: Rollback staging
 
 on:
@@ -54,6 +55,7 @@ jobs:
           sha=$(git rev-parse --verify --quiet "${INPUT}^{commit}") || { echo "Không tìm thấy commit $INPUT"; exit 1; }
           git merge-base --is-ancestor "$sha" origin/main || { echo "Commit $sha không nằm trên main"; exit 1; }
           git cat-file -e "$sha:api/Dockerfile" 2>/dev/null || { echo "Commit $sha còn dùng Spring Boot + MySQL, không chạy được với cấu hình hiện tại"; exit 1; }
+          git cat-file -e "$sha:admin/Dockerfile" 2>/dev/null || { echo "Commit $sha có trước khi tách trang quản trị thành web riêng, không chạy được với cấu hình hiện tại"; exit 1; }
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "Quay về $sha: $(git log -1 --format=%s "$sha")"
 
@@ -63,7 +65,7 @@ jobs:
           IMAGE_TAG: ${{ steps.target.outputs.sha }}
         run: |
           echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          for s in backend ml-service frontend; do
+          for s in backend ml-service frontend admin; do
             docker manifest inspect "$REGISTRY/$s:$IMAGE_TAG" > /dev/null \
               || { echo "Không có image $s:$IMAGE_TAG (commit này chưa từng deploy)"; exit 1; }
           done

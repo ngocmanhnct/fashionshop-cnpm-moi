@@ -11,11 +11,6 @@ function renderAdd(props, cart = cartValue()) {
 }
 
 describe('AddToCart', () => {
-  it('quản trị viên không dùng giỏ hàng', () => {
-    renderAdd({ variant: VARIANT }, cartValue({ mode: 'none', cart: null }));
-    expect(screen.getByText('Tài khoản quản trị không dùng giỏ hàng.')).toBeInTheDocument();
-  });
-
   it('chưa chọn đủ phân loại thì nhắc chọn', async () => {
     const { cart } = renderAdd({ variant: null, missingTiers: ['Kích cỡ', 'Màu'] });
     await userEvent.click(screen.getByRole('button', { name: 'Thêm vào giỏ hàng' }));

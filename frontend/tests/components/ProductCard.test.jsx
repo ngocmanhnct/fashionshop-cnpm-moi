@@ -4,15 +4,8 @@ import Pagination from '../../src/components/Pagination';
 import ProductArt from '../../src/components/ProductArt';
 import ProductCard from '../../src/components/ProductCard';
 import ProductImage from '../../src/components/ProductImage';
-import SegmentBadge from '../../src/components/SegmentBadge';
 import { getProduct } from '../../src/services/productApi';
-import {
-  authValue,
-  cartValue,
-  renderWithContext,
-  users,
-  wishlistValue,
-} from '../renderWithContext';
+import { authValue, renderWithContext, users, wishlistValue } from '../renderWithContext';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 
@@ -120,15 +113,6 @@ describe('ProductCard', () => {
     await userEvent.click(document.querySelector('.modal-backdrop'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
-
-  it('quản trị viên không có nút tim, nút giỏ; hết hàng thì có nhãn trên ảnh', () => {
-    renderCard({ ...PRODUCT, inStock: false }, undefined, {
-      auth: authValue({ user: users.ADMIN }),
-      cart: cartValue({ mode: 'none' }),
-    });
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.getByRole('link')).toHaveTextContent('Hết hàng');
-  });
 });
 
 describe('ProductImage', () => {
@@ -200,7 +184,7 @@ describe('ProductArt', () => {
   });
 });
 
-describe('Pagination, SegmentBadge', () => {
+describe('Pagination', () => {
   it('ẩn khi chỉ 1 trang, chuyển trang bằng nút Trước/Sau', async () => {
     const onChange = vi.fn();
     const { container, rerender } = render(
@@ -212,12 +196,5 @@ describe('Pagination, SegmentBadge', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Sau ›' }));
     expect(onChange).toHaveBeenCalledWith(1);
     expect(screen.getByText('Trang 1/3')).toBeInTheDocument();
-  });
-
-  it('nhãn nhóm theo mã, chưa phân nhóm theo BR-24', () => {
-    const { rerender } = render(<SegmentBadge segment={null} />);
-    expect(screen.getByText('Chưa phân nhóm (chưa có đơn Đã giao)')).toBeInTheDocument();
-    rerender(<SegmentBadge segment={{ code: 'AT_RISK', name: 'Có nguy cơ rời bỏ' }} />);
-    expect(screen.getByText('Có nguy cơ rời bỏ')).toHaveClass('segment-at-risk');
   });
 });

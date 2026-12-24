@@ -3,7 +3,7 @@ import { formatPrice } from '../services/format';
 
 /**
  * Phần thân chi tiết đơn hàng: người nhận, sản phẩm và giá như lúc đặt (BR-15, BR-29), tổng tiền.
- * Dùng chung cho trang của khách và trang quản trị; productHref(item) cho biết link của mỗi dòng,
+ * productHref(item) cho biết link của mỗi dòng,
  * itemAction(item) (không bắt buộc) thêm 1 thao tác dưới mỗi dòng, vd "Đánh giá".
  */
 function OrderContent({ order, productHref, itemAction }) {

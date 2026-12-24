@@ -140,18 +140,8 @@ describe('Layout', () => {
     expect(screen.queryByText(/Miễn phí vận chuyển cho đơn/)).not.toBeInTheDocument();
   });
 
-  it('quản trị viên thấy lối vào trang quản trị, không có giỏ hàng', () => {
-    renderLayout({ auth: authValue({ user: users.ADMIN }), cart: cartValue({ mode: 'none' }) });
-    const header = screen.getByRole('navigation', { name: 'Tài khoản' });
-    expect(within(header).getByRole('link', { name: 'Quản trị' })).toHaveAttribute(
-      'href',
-      '/admin'
-    );
-    expect(within(header).queryByRole('link', { name: /Giỏ hàng/ })).not.toBeInTheDocument();
-  });
-
   it('nút menu mở và đóng ngăn kéo có các nhóm danh mục', async () => {
-    renderLayout({ auth: authValue({ user: users.ADMIN }), cart: cartValue({ mode: 'none' }) });
+    renderLayout({ auth: authValue({ user: users.CUSTOMER }) });
     const toggle = screen.getByRole('button', { name: 'Mở menu' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
 
@@ -164,8 +154,8 @@ describe('Layout', () => {
       'href',
       '/products?categoryId=2'
     );
-    expect(within(drawer).getByText('Tài khoản của Quản Trị')).toBeInTheDocument();
-    expect(within(drawer).getByRole('link', { name: 'Quản trị' })).toBeInTheDocument();
+    expect(within(drawer).getByText('Tài khoản của Khách Thử')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Quản trị' })).not.toBeInTheDocument();
 
     // Bấm vào vùng tối bên ngoài ngăn kéo thì đóng.
     await userEvent.click(document.querySelector('.drawer-backdrop'));

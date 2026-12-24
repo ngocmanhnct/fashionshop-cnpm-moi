@@ -1,0 +1,200 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router';
+import { ADMIN_SECTIONS, findAdminLocation } from '../services/adminMenu';
+import Icon from './Icon';
+
+/** Chỗ trống tối thiểu giữa bảng mục con bật ra và mép dưới màn hình. */
+const FLYOUT_MARGIN = 12;
+
+/**
+ * Menu quản trị sát mép trái: tên cửa hàng ở trên cùng, bên dưới là các nhóm. Nhóm có nhiều mục thì
+ * đóng mở được, nhóm chỉ có 1 mục là liên kết thẳng.
+ *
+ * compact: thu nhỏ còn cột biểu tượng, mục con của nhóm bật ra bên cạnh.
+ * drawer: null trên màn hình rộng; màn hình hẹp là { isOpen, onClose }, menu thành ngăn kéo.
+ */
+function Sidebar({ id, compact, drawer }) {
+  const location = useLocation();
+  const { pathname } = location;
+  const currentKey = findAdminLocation(pathname)?.section.key;
+  const [openKeys, setOpenKeys] = useState(() => new Set([currentKey]));
+  const [lastPathname, setLastPathname] = useState(pathname);
+  // Bảng mục con và nhãn tên (chỉ khi thu nhỏ) nằm ngoài vùng cuộn của menu nên đặt theo màn hình.
+  const [flyout, setFlyout] = useState(null);
+  const [tip, setTip] = useState(null);
+  const navRef = useRef(null);
+  const closeRef = useRef(null);
+  const flyoutButtonRef = useRef(null);
+
+  // Sang trang khác thì nhóm chứa trang đó tự mở, các nhóm đang mở giữ nguyên.
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setOpenKeys(new Set([...openKeys, currentKey]));
+  }
+
+  // Bảng gắn với lượt chuyển trang lúc mở: sang trang khác hay mở rộng menu là tự đóng.
+  const flyoutKey = compact && flyout?.openedFor === location.key ? flyout.key : null;
+
+  useEffect(() => {
+    if (!flyoutKey) return undefined;
+    const close = () => setFlyout(null);
+    const handlePointer = (event) => {
+      if (!navRef.current?.contains(event.target)) close();
+    };
+    document.addEventListener('pointerdown', handlePointer);
+    window.addEventListener('resize', close);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointer);
+      window.removeEventListener('resize', close);
+    };
+  }, [flyoutKey]);
+
+  const isDrawerOpen = Boolean(drawer?.isOpen);
+  useEffect(() => {
+    if (isDrawerOpen) closeRef.current?.focus();
+  }, [isDrawerOpen]);
+
+  const toggleSection = (section, event) => {
+    const { key } = section;
+    if (!compact) {
+      const next = new Set(openKeys);
+      if (!next.delete(key)) next.add(key);
+      setOpenKeys(next);
+      return;
+    }
+    setTip(null);
+    flyoutButtonRef.current = event.currentTarget;
+    const top = event.currentTarget.getBoundingClientRect().top;
+    setFlyout(flyoutKey === key ? null : { key, top, openedFor: location.key });
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.key !== 'Escape') return;
+    if (flyoutKey) {
+      flyoutButtonRef.current?.focus();
+      setFlyout(null);
+    } else if (isDrawerOpen) {
+      drawer.onClose();
+    }
+  };
+
+  // Bảng cao hơn chỗ trống bên dưới thì kéo lên cho vừa màn hình.
+  const placeFlyout = (list) => {
+    if (!list) return;
+    const lowest = window.innerHeight - list.offsetHeight - FLYOUT_MARGIN;
+    list.style.top = `${Math.max(FLYOUT_MARGIN, Math.min(flyout.top, lowest))}px`;
+  };
+
+  const tipHandlers = (label) => {
+    if (!compact) return {};
+    const show = (event) => {
+      const { top, height } = event.currentTarget.getBoundingClientRect();
+      setTip({ label, top: top + height / 2 });
+    };
+    const hide = () => setTip(null);
+    return { onMouseEnter: show, onMouseLeave: hide, onFocus: show, onBlur: hide };
+  };
+
+  const className = ['sidebar', compact && 'is-compact', isDrawerOpen && 'is-open']
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <aside id={id} className={className} aria-label="Menu quản trị" onKeyDown={handleKeyDown}>
+      <div className="sidebar-head">
+        <Link to="/" className="brand">
+          <img className="brand-mark" src="/favicon.png" alt="" width={40} height={40} />
+          <span className="sidebar-label">Fashion Shop</span>
+        </Link>
+        {drawer && (
+          <button
+            type="button"
+            className="sidebar-close"
+            aria-label="Đóng menu"
+            onClick={drawer.onClose}
+            ref={closeRef}
+          >
+            <Icon name="close" />
+          </button>
+        )}
+      </div>
+      <nav
+        className="sidebar-nav"
+        aria-label="Các mục quản trị"
+        ref={navRef}
+        onScroll={() => {
+          setFlyout(null);
+          setTip(null);
+        }}
+      >
+        <ul>
+          {ADMIN_SECTIONS.map((section) => {
+            const { key, title, icon, links } = section;
+            if (links.length === 1) {
+              const [link] = links;
+              return (
+                <li key={key}>
+                  <NavLink
+                    to={link.to}
+                    end={link.end}
+                    className="sidebar-item"
+                    {...tipHandlers(link.label)}
+                  >
+                    <Icon name={icon} />
+                    <span className="sidebar-label">{link.label}</span>
+                  </NavLink>
+                </li>
+              );
+            }
+            const isOpen = compact ? flyoutKey === key : openKeys.has(key);
+            const listId = `sidebar-${key}`;
+            return (
+              <li key={key}>
+                <button
+                  type="button"
+                  className={key === currentKey ? 'sidebar-item has-current' : 'sidebar-item'}
+                  aria-expanded={isOpen}
+                  aria-controls={listId}
+                  onClick={(event) => toggleSection(section, event)}
+                  {...tipHandlers(title)}
+                >
+                  <Icon name={icon} />
+                  <span className="sidebar-label">{title}</span>
+                  <Icon name="chevron" size={16} className="sidebar-chevron" />
+                </button>
+                <ul
+                  key={compact ? 'flyout' : 'inline'}
+                  id={listId}
+                  className={compact ? 'sidebar-flyout' : 'sidebar-sub'}
+                  aria-label={title}
+                  hidden={!isOpen}
+                  ref={compact && isOpen ? placeFlyout : undefined}
+                >
+                  {compact && (
+                    <li className="sidebar-flyout-title" aria-hidden="true">
+                      {title}
+                    </li>
+                  )}
+                  {links.map((link) => (
+                    <li key={link.to}>
+                      <NavLink to={link.to} end={link.end} className="sidebar-sublink">
+                        {link.label}
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+      {compact && tip && !flyoutKey && (
+        <span className="sidebar-tip" style={{ top: tip.top }} aria-hidden="true">
+          {tip.label}
+        </span>
+      )}
+    </aside>
+  );
+}
+
+export default Sidebar;

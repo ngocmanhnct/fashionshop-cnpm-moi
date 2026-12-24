@@ -13,14 +13,8 @@ const PATHS = {
   search: 'M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Zm5-2 4 4',
   chevron: 'm6 9 6 6 6-6',
   arrow: 'M5 12h14m-5-5 5 5-5 5',
-  box: 'M4 8l8-4 8 4v8l-8 4-8-4V8Zm0 0 8 4 8-4m-8 4v8',
-  grid: 'M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z',
   tag: 'M3 12V4h8l10 10-8 8-10-10Zm5-4.5h.01',
-  users:
-    'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-6 9a6 6 0 0 1 12 0m1-17a4 4 0 0 1 0 8m5 9a6 6 0 0 0-4-5.7',
-  pie: 'M12 3a9 9 0 1 0 9 9h-9V3Zm3 0.5A9 9 0 0 1 20.5 9H15V3.5Z',
   ticket: 'M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4V7Zm10 0v10',
-  chart: 'M4 4v16h16M8 16v-5m4 5V8m4 8v-3',
   cart: 'M3 4h2.5l2.2 11h10.1L20 7.5H6.3M9 20h.01M17 20h.01',
   gift: 'M4 8h16v4H4V8Zm1.5 4h13v8h-13v-8ZM12 8v12m0-12S10.5 3.5 8 4.5 9.5 8 12 8Zm0 0s1.5-4.5 4-3.5S14.5 8 12 8Z',
   truck:
@@ -35,14 +29,10 @@ const PATHS = {
   login: 'M10 4h9v16h-9M3 12h11m-4-4 4 4-4 4',
   userPlus: 'M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0m1-12v6m-3-3h6',
   calendar: 'M4 6h16v14H4V6Zm0 4h16M8 3v5m8-5v5',
-  gauge: 'M4 17a8 8 0 1 1 16 0M12 17l4-5M7 13.5h.01M12 9h.01M17 13.5h.01',
 };
 
 /**
- * Biểu tượng tên name: bag, eye, star, heart, receipt, user, menu, check, close, search, chevron, arrow;
- * trang chủ và thanh trên cùng: cart, gift, truck, card, pin, logout; trang đăng nhập, đăng ký: mail,
- * lock, eyeOff, login, userPlus, calendar; menu quản trị dùng thêm gauge,
- * box, grid, tag, users, pie, ticket, chart.
+ * Biểu tượng tên name (xem danh sách đường vẽ ở trên), nét theo màu chữ của khối chứa nó.
  */
 function Icon({ name, size = 20, className = '' }) {
   return (

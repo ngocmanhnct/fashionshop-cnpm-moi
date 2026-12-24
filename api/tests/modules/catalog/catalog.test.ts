@@ -20,6 +20,26 @@ describe('admin danh mục, thương hiệu', () => {
     expect(res.body.map((c: { name: string }) => c.name)).toEqual(['Áo khoác', 'Giày']);
   });
 
+  it.each(['categories', 'brands'])('phân trang %s theo tên, mặc định 20 dòng', async (kind) => {
+    const { token } = await createAdmin();
+    const url = `/api/admin/${kind}`;
+    const names = Array.from({ length: 21 }, (_, i) => `Mục ${String(i + 1).padStart(2, '0')}`);
+    for (const name of [...names].reverse()) {
+      await api().post(url).set(bearer(token)).send({ name }).expect(201);
+    }
+    const first = await api().get(url).set(bearer(token)).expect(200);
+    expect(first.body).toMatchObject({ page: 0, size: 20, totalElements: 21, totalPages: 2 });
+    expect(first.body.content.map((c: { name: string }) => c.name)).toEqual(names.slice(0, 20));
+    const second = await api().get(`${url}?page=1`).set(bearer(token)).expect(200);
+    expect(second.body.content).toEqual([{ id: expect.any(Number), name: 'Mục 21' }]);
+    const found = await api().get(url).query({ keyword: ' muc 2' }).set(bearer(token)).expect(200);
+    expect(found.body).toMatchObject({ totalElements: 2, totalPages: 1 });
+    expect(found.body.content.map((c: { name: string }) => c.name)).toEqual(['Mục 20', 'Mục 21']);
+    const special = await api().get(url).query({ keyword: '.*' }).set(bearer(token)).expect(200);
+    expect(special.body.totalElements).toBe(0);
+    await api().get(url).expect(401);
+  });
+
   it('không xóa được danh mục còn sản phẩm', async () => {
     const { token } = await createAdmin();
     const p = await createProduct();

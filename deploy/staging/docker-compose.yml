@@ -1,9 +1,9 @@
 # Môi trường staging (Tuần 7): chạy trên máy ảo Azure, CI tự cập nhật sau mỗi lần merge vào main.
 # Khác docker-compose.yml ở gốc repo (chạy trên máy dev):
 # - Không build: kéo image CI đã build sẵn từ GitHub Container Registry (IMAGE_TAG = mã commit).
-# - Thêm Caddy làm cổng vào duy nhất (80/443): tự xin chứng chỉ HTTPS, chuyển /api/* và
-#   /actuator/health sang backend, còn lại sang frontend. MongoDB, backend, ml-service không mở
-#   cổng ra internet.
+# - Thêm Caddy làm cổng vào duy nhất: tự xin chứng chỉ HTTPS; cửa hàng ở cổng 443, trang quản trị
+#   ở cổng 8443, cả 2 đều chuyển /api/* và /actuator/health sang backend. MongoDB, backend,
+#   ml-service không mở cổng ra internet.
 # File .env cùng thư mục chỉ nằm trên máy ảo (tạo tay, không commit), mẫu ở .env.example.
 name: fashionshop
 
@@ -17,12 +17,15 @@ services:
       - "80:80"
       - "443:443"
       - "443:443/udp"
+      - "8443:8443"
+      - "8443:8443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
       - frontend
+      - admin
       - backend
 
   # MongoDB replica set 1 node (giao dịch cần chế độ này), có mật khẩu. Bật mật khẩu cùng replica set
@@ -110,7 +113,7 @@ services:
     environment:
       MONGODB_URI: mongodb://root:${MONGO_ROOT_PASSWORD}@mongo:27017/fashionshop?replicaSet=rs0&authSource=admin
       ML_SERVICE_URL: http://ml-service:8000
-      CORS_ALLOWED_ORIGINS: https://${STAGING_DOMAIN}
+      CORS_ALLOWED_ORIGINS: https://${STAGING_DOMAIN},https://${STAGING_DOMAIN}:8443
       JWT_SECRET: ${JWT_SECRET:?Thiếu JWT_SECRET trong .env}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
@@ -143,6 +146,12 @@ services:
 
   frontend:
     image: ghcr.io/ngocmanhnct/fashion-recommender-shop/frontend:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    expose:
+      - "80"
+
+  admin:
+    image: ghcr.io/ngocmanhnct/fashion-recommender-shop/admin:${IMAGE_TAG:-latest}
     restart: unless-stopped
     expose:
       - "80"

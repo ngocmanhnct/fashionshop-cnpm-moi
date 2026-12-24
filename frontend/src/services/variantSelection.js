@@ -1,5 +1,3 @@
-import { variationNamesOf } from './productForm';
-
 // Logic chọn phân loại ở trang chi tiết sản phẩm (BR-05: tối đa 2 tầng), tách khỏi component
 // để dễ đọc và kiểm tra. selection là mảng giá trị đang chọn theo từng tầng, null = chưa chọn.
 //
@@ -8,6 +6,14 @@ import { variationNamesOf } from './productForm';
 // đang chọn là bỏ chọn, nên người dùng luôn đi được tới mọi tổ hợp còn hàng, không bị kẹt.
 
 const OPTION_FIELDS = ['option1Value', 'option2Value'];
+
+// Tên các tầng phân loại đang dùng (tối đa 2, BR-05). Tầng 2 chỉ tính khi có tầng 1, giống backend.
+function variationNamesOf(source) {
+  const first = (source.variationName1 ?? '').trim();
+  const second = (source.variationName2 ?? '').trim();
+  if (!first) return [];
+  return second ? [first, second] : [first];
+}
 
 /** Các tầng phân loại: [{ name, field, values }], values là giá trị khác nhau theo thứ tự biến thể. */
 export function variantTiers(product) {
@@ -70,4 +76,9 @@ export function selectedVariant(product, tiers, selection) {
 /** Tên các tầng chưa chọn, vd ["Màu sắc", "Kích cỡ"]. */
 export function missingTierNames(tiers, selection) {
   return tiers.filter((_, index) => selection[index] === null).map((tier) => tier.name);
+}
+
+/** Nhãn phân loại như backend lưu ở dòng đơn (BR-15), vd "Đen – 42". */
+export function variantLabel(variant) {
+  return [variant.option1Value, variant.option2Value].filter(Boolean).join(' – ');
 }

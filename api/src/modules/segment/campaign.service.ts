@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { withTransaction } from '../../core/db/transaction.js';
 import { ConflictError, InvalidRequestError, NotFoundError } from '../../core/http/errors.js';
+import { type Page, pageOf } from '../../core/http/page.js';
 import { now } from '../../core/time/clock.js';
 import { toLocalDateTime } from '../../core/time/vn.js';
 import { isDuplicateKey } from '../auth/auth.service.js';
@@ -19,7 +20,6 @@ import type { CustomerSegment } from './segment.model.js';
 import { segmentRepository } from './segment.repository.js';
 import { segmentService } from './segment.service.js';
 
-const MAX_CAMPAIGNS = 50;
 const AUTO_RUNNING =
   'Nhóm đang có chương trình tự tặng mã. Dừng chương trình đó trước khi bật chương trình mới';
 
@@ -97,6 +97,10 @@ function toResponse(
   };
 }
 export type CampaignResponse = ReturnType<typeof toResponse>;
+export interface CampaignPage extends Page<CampaignResponse> {
+  latestManual: CampaignResponse | null;
+  runningAuto: CampaignResponse | null;
+}
 
 /** Ghép chiến dịch với mã và kết quả tính đến lúc gọi. */
 async function withResults(campaigns: SegmentCampaign[]): Promise<CampaignResponse[]> {
@@ -246,10 +250,28 @@ export const campaignService = {
     });
   },
 
-  /** Các chiến dịch kèm kết quả, mới nhất trước (tối đa 50); mã nhóm trống là mọi nhóm. */
-  async list(segmentCode: string | null): Promise<CampaignResponse[]> {
+  /**
+   * Một trang chiến dịch kèm kết quả, mới nhất trước; mã nhóm trống là mọi nhóm. Kèm lần tặng tay
+   * gần nhất và chương trình tự tặng đang chạy, vì 2 chiến dịch này có thể không nằm trong trang.
+   */
+  async list(segmentCode: string | null, page: number, size: number): Promise<CampaignPage> {
     const code = (segmentCode ?? '').trim();
     if (code.length > 20) throw new InvalidRequestError('Mã nhóm tối đa 20 ký tự');
-    return withResults(await campaignRepository.latest(code, MAX_CAMPAIGNS));
+    const [{ rows, total }, latest, running] = await Promise.all([
+      campaignRepository.page(code, page * size, size),
+      campaignRepository.latestManual(code),
+      campaignRepository.runningAuto(code),
+    ]);
+    const extra = [latest, running].filter(
+      (c): c is SegmentCampaign => c !== null && !rows.some((r) => r._id === c._id)
+    );
+    const responses = await withResults([...rows, ...extra]);
+    const responseOf = (c: SegmentCampaign | null) =>
+      responses.find((r) => r.id === c?._id) ?? null;
+    return {
+      ...pageOf(responses.slice(0, rows.length), page, size, total),
+      latestManual: responseOf(latest),
+      runningAuto: responseOf(running),
+    };
   },
 };

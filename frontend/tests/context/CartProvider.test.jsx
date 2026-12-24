@@ -161,11 +161,4 @@ describe('CartProvider', () => {
       expect(result.current.count).toBe(1);
     });
   });
-
-  it('quản trị viên không có giỏ hàng', async () => {
-    const { result } = renderCart({ user: users.ADMIN });
-    await waitFor(() => expect(result.current.mode).toBe('none'));
-    expect(result.current).toMatchObject({ cart: null, loading: false, count: 0 });
-    await expect(result.current.addItem(1, 1)).rejects.toThrow('Không có giỏ hàng');
-  });
 });

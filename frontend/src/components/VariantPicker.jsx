@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { formatNumber, formatPrice, formatPriceRange } from '../services/format';
-import { variantLabel } from '../services/variantForm';
 import AddToCart from './AddToCart';
 import {
   emptySelection,
@@ -8,6 +7,7 @@ import {
   missingTierNames,
   selectedVariant,
   toggleValue,
+  variantLabel,
   variantTiers,
 } from '../services/variantSelection';
 
