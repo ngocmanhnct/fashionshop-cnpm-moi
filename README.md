@@ -63,6 +63,8 @@ npm run dev
 
 **Chạy cả cụm bằng Docker (không cần cài Node, uv):** sau bước 1, chạy `docker compose up -d --build --wait` ở gốc repo, mở cửa hàng ở http://localhost:3000, trang quản trị ở http://localhost:3001 (backend ở cổng 8080). Tắt backend, ml-service đang chạy trên máy trước để không trùng cổng.
 
+**Dữ liệu mẫu cho trang quản trị:** chạy bằng Docker thì lần đầu backend tự nạp 28 khách, 253 đơn hàng, đánh giá, mã giảm giá và lượt gợi ý (`api/seed/demo-data.json.gz`), ngày tháng dời tới gần hôm chạy. Chỉ nạp khi CSDL chưa có khách hay đơn nào; đặt `DEMO_SEED_ENABLED=false` trong `.env` để tắt. Các khách này không đăng nhập được. Đã chạy dự án từ trước và muốn có dữ liệu này thì phải xóa CSDL cũ (`docker compose down -v`, mất toàn bộ dữ liệu đang có).
+
 **Dữ liệu khách mô phỏng (để thấy gợi ý và phân nhóm):** trong `ml-service/`, đặt `SIM_DEMO_PASSWORD` rồi chạy `uv run python -m app.simulation`: sinh khoảng 300 khách `@mophong.test` và 6 tài khoản demo (`demo.vip`, `demo.tietkiem`, `demo.ngungmua`, `demo.chixem`, `demo.khaosat`, `demo.moi`). Chi tiết ở [ml-service/README.md](ml-service/README.md).
 
 **Kiểm thử:**

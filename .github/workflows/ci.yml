@@ -248,6 +248,7 @@ jobs:
     env:
       ADMIN_EMAIL: admin@e2e.test
       ADMIN_PASSWORD: ci_only_admin_2026
+      DEMO_SEED_ENABLED: "false" # test E2E tự tạo khách, đơn; bắt đầu từ cửa hàng trống
     steps:
       - uses: actions/checkout@v7
         with:

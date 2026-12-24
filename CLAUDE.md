@@ -41,6 +41,7 @@ Monorepo 4 service (API, 2 web, học máy) + 1 CSDL, chạy bằng Docker Compo
 - Chống bán vượt kho: trừ kho có điều kiện trong giao dịch đặt hàng; mọi đường hủy đơn phải hoàn kho, trả lượt mã giảm giá và tạo hoàn tiền nếu đã trả.
 - VNPay môi trường test `sandbox.vnpaytest.vn` (trang `sandbox.vnpayment.vn` cũ báo lỗi 71). Thiếu `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` thì chỉ có COD.
 - Danh mục mẫu: `api/seed/hm-catalog.json` (4.212 sản phẩm H&M) chỉ nạp khi chưa có sản phẩm nào; đổi file bằng `CATALOG_SEED_LOCATION` (vd `seed/tiki-catalog.json`), tắt bằng `CATALOG_SEED_ENABLED=false`. Không sửa tay file JSON: sửa script `ml-service/scripts/build_*_catalog.py` rồi chạy lại. Cây khảo sát ở `api/seed/survey-tree.json`, nối đáp án với danh mục **theo tên**, ghi đè vào CSDL mỗi lần khởi động.
+- Khách, đơn hàng mẫu: `api/seed/demo-data.json.gz` nạp khi `DEMO_SEED_ENABLED=true` và CSDL chưa có khách hay đơn nào (`modules/demo/`). Mặc định tắt trong `env.ts`, `docker-compose.yml` ở gốc bật, CI và staging tắt. Sản phẩm nối **theo SKU**, danh mục và thương hiệu theo tên; đổi danh mục H&M làm mất SKU thì cả bộ không nạp được (chỉ ghi cảnh báo). Không sửa tay: chạy `node scripts/export-demo-seed.js` để xuất lại từ CSDL máy dev. Thêm trường tham chiếu mã số vào các collection này thì sửa `remap`.
 - Test: Vitest + supertest trên MongoDB tạm (`mongodb-memory-server`), mỗi file test 1 CSDL riêng.
 
 ## Hai web (`frontend/`, `admin/`)

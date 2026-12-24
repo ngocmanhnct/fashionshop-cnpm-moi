@@ -69,6 +69,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Khách, đơn hàng mẫu để xem thử, chỉ nạp khi CSDL chưa có khách hay đơn nào
+      DEMO_SEED_ENABLED: ${DEMO_SEED_ENABLED:-true}
       # Bước 8 Tuần 6: VNPay sandbox, để trống thì chỉ có COD
       VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-}
       VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}

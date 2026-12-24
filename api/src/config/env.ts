@@ -27,6 +27,8 @@ const schema = z.object({
   ADMIN_PASSWORD: optional,
   CATALOG_SEED_ENABLED: bool(true),
   CATALOG_SEED_LOCATION: optional,
+  /** Khách, đơn hàng mẫu: docker-compose.yml trên máy dev bật, staging không bật. */
+  DEMO_SEED_ENABLED: bool(false),
   ML_SERVICE_URL: z.string().default('http://localhost:8000'),
   ML_SERVICE_ENABLED: bool(true),
   ML_SERVICE_TIMEOUT_MS: z.coerce.number().int().positive().default(500),
