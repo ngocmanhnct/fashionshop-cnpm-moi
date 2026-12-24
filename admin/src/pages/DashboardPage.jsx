@@ -14,6 +14,8 @@ import { PLACEMENT_LABELS, SOURCE_LABELS } from '../services/recommendationLabel
 
 const PRESETS = [7, 30, 90];
 const DAY_MS = 86_400_000;
+/** Bảng bán chạy từ chừng này dòng thì cao hơn hẳn vòng tròn bên cạnh. */
+const TALL_TABLE_ROWS = 8;
 
 /** Ngày theo giờ máy người xem dạng yyyy-MM-dd. */
 function isoDate(date) {
@@ -193,7 +195,11 @@ function DashboardContent({ result, previous }) {
           {summary.orders === 0 ? (
             <p className="muted">Chưa có đơn đặt trong khoảng này.</p>
           ) : (
-            <StatusDonut rows={result.ordersByStatus} total={summary.orders} />
+            <StatusDonut
+              rows={result.ordersByStatus}
+              total={summary.orders}
+              tall={result.topProducts.length >= TALL_TABLE_ROWS}
+            />
           )}
         </section>
         <section className="checkout-section">

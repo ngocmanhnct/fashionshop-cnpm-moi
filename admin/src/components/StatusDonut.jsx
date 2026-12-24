@@ -4,8 +4,11 @@ import { ORDER_STATUS_LABELS } from '../services/orderLabels';
 /** Khe hở giữa 2 phần của vòng tròn, tính theo phần trăm chu vi. */
 const GAP = 0.8;
 
-/** Vòng tròn tỷ lệ đơn theo trạng thái, tổng số đơn ở giữa, chú giải kèm số ở bên phải. */
-function StatusDonut({ rows, total }) {
+/**
+ * Vòng tròn tỷ lệ đơn theo trạng thái, tổng số đơn ở giữa, chú giải kèm số ở bên phải. tall: khối bên cạnh
+ * cao, vòng tròn to hơn và chú giải nằm dưới để lấp đầy chiều cao (chỉ trên màn hình rộng).
+ */
+function StatusDonut({ rows, total, tall = false }) {
   const shares = rows.map((row) => (row.count / total) * 100);
   const segments = rows
     .map((row, index) => ({
@@ -17,7 +20,7 @@ function StatusDonut({ rows, total }) {
   const gap = segments.length > 1 ? GAP : 0;
 
   return (
-    <div className="status-donut">
+    <div className={tall ? 'status-donut is-tall' : 'status-donut'}>
       <div className="status-donut-chart" aria-hidden="true">
         <svg viewBox="0 0 120 120">
           {segments.map((row) => {

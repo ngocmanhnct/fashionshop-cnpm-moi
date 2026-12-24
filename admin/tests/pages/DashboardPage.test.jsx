@@ -239,6 +239,23 @@ describe('DashboardPage', () => {
     expect(screen.queryByRole('button', { name: 'Thử lại' })).toBeNull();
   });
 
+  it('bảng bán chạy dài thì vòng tròn trạng thái to ra, ngắn thì để gọn', async () => {
+    const donut = () => document.querySelector('.status-donut');
+    const { unmount } = renderPage();
+    await screen.findByText('Hiệu quả gợi ý');
+    expect(donut()).not.toHaveClass('is-tall');
+    unmount();
+
+    const topProducts = Array.from({ length: 10 }, (_, i) => ({
+      ...DATA.topProducts[0],
+      productId: i + 1,
+    }));
+    dashboardApi.getDashboard.mockResolvedValue({ ...DATA, topProducts });
+    renderPage();
+    await screen.findByText('Hiệu quả gợi ý');
+    expect(donut()).toHaveClass('is-tall');
+  });
+
   it('ô chọn trên biểu đồ chỉ thu gọn biểu đồ, không tải lại số liệu', async () => {
     const days = Array.from({ length: 30 }, (_, i) => ({
       ...DATA.days[1],
