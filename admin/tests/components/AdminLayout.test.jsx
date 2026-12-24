@@ -17,10 +17,9 @@ describe('AdminLayout', () => {
     expect(within(breadcrumb).getByText(current)).toHaveAttribute('aria-current', 'page');
   });
 
-  it('trang chủ hiện vị trí của Bảng điều khiển', () => {
+  it('trang chủ có tiêu đề lớn riêng nên không hiện vị trí', () => {
     renderWithContext(<AdminLayout />, { path: '/', route: '/*' });
-    const breadcrumb = screen.getByRole('navigation', { name: 'Vị trí trong trang quản trị' });
-    expect(breadcrumb).toHaveTextContent('Tổng quanBảng điều khiển');
+    expect(screen.queryByRole('navigation', { name: 'Vị trí trong trang quản trị' })).toBeNull();
   });
 
   it('đường dẫn không thuộc mục nào thì không hiện vị trí', () => {

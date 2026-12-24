@@ -8,7 +8,7 @@ const FLYOUT_MARGIN = 12;
 
 /**
  * Menu quản trị sát mép trái: tên cửa hàng ở trên cùng, bên dưới là các nhóm. Nhóm có nhiều mục thì
- * đóng mở được, nhóm chỉ có 1 mục là liên kết thẳng.
+ * đóng mở được (lúc đầu mở hết), nhóm chỉ có 1 mục là liên kết thẳng.
  *
  * compact: thu nhỏ còn cột biểu tượng, mục con của nhóm bật ra bên cạnh.
  * drawer: null trên màn hình rộng; màn hình hẹp là { isOpen, onClose }, menu thành ngăn kéo.
@@ -17,7 +17,7 @@ function Sidebar({ id, compact, drawer }) {
   const location = useLocation();
   const { pathname } = location;
   const currentKey = findAdminLocation(pathname)?.section.key;
-  const [openKeys, setOpenKeys] = useState(() => new Set([currentKey]));
+  const [openKeys, setOpenKeys] = useState(() => new Set(ADMIN_SECTIONS.map((s) => s.key)));
   const [lastPathname, setLastPathname] = useState(pathname);
   // Bảng mục con và nhãn tên (chỉ khi thu nhỏ) nằm ngoài vùng cuộn của menu nên đặt theo màn hình.
   const [flyout, setFlyout] = useState(null);
@@ -138,10 +138,11 @@ function Sidebar({ id, compact, drawer }) {
                     to={link.to}
                     end={link.end}
                     className="sidebar-item"
+                    aria-label={link.label}
                     {...tipHandlers(link.label)}
                   >
                     <Icon name={icon} />
-                    <span className="sidebar-label">{link.label}</span>
+                    <span className="sidebar-label">{link.menuLabel ?? link.label}</span>
                   </NavLink>
                 </li>
               );
@@ -177,8 +178,13 @@ function Sidebar({ id, compact, drawer }) {
                   )}
                   {links.map((link) => (
                     <li key={link.to}>
-                      <NavLink to={link.to} end={link.end} className="sidebar-sublink">
-                        {link.label}
+                      <NavLink
+                        to={link.to}
+                        end={link.end}
+                        className="sidebar-sublink"
+                        aria-label={link.label}
+                      >
+                        {link.menuLabel ?? link.label}
                       </NavLink>
                     </li>
                   ))}
@@ -188,6 +194,16 @@ function Sidebar({ id, compact, drawer }) {
           })}
         </ul>
       </nav>
+      <svg
+        className="sidebar-waves"
+        viewBox="0 0 220 230"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path d="M0 140C70 170 90 40 220 0V230H0Z" />
+        <path d="M0 170C60 130 110 190 150 130S200 80 220 78V230H0Z" />
+        <path d="M50 230C90 170 160 170 200 230Z" />
+      </svg>
       {compact && tip && !flyoutKey && (
         <span className="sidebar-tip" style={{ top: tip.top }} aria-hidden="true">
           {tip.label}

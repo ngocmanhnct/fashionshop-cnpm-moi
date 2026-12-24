@@ -65,6 +65,13 @@ const EMPTY = {
   recommendations: { total: row(null, null, 0, 0), byPlacement: [], bySource: [] },
 };
 
+/** Số liệu của khoảng đang xem là current, của khoảng liền trước (kết thúc trước ngày 2/10) là previous. */
+function mockPeriods(current, previous) {
+  dashboardApi.getDashboard.mockImplementation(({ to }) =>
+    to < '2026-10-02' ? previous() : Promise.resolve(current)
+  );
+}
+
 function renderPage() {
   return renderWithContext(<DashboardPage />, {
     path: '/',
@@ -97,6 +104,7 @@ describe('DashboardPage', () => {
     const statuses = screen.getByRole('list', { name: 'Đơn hàng theo trạng thái' });
     expect(within(statuses).getByText('Đã giao').closest('li')).toHaveTextContent('3 đơn · 60%');
     expect(within(statuses).getByText('Đang giao').closest('li')).toHaveClass('is-empty');
+    expect(document.querySelector('.status-donut-chart')).toHaveTextContent('5 đơn');
 
     expect(screen.getByRole('link', { name: 'Giày chạy bộ' })).toHaveAttribute(
       'href',
@@ -104,7 +112,7 @@ describe('DashboardPage', () => {
     );
   });
 
-  it('biểu đồ doanh thu có trục tròn số, hiện số khi rê chuột và có dạng bảng', async () => {
+  it('biểu đồ doanh thu có trục tròn số, thu gọn được, hiện số khi rê chuột và có dạng bảng', async () => {
     renderPage();
     const bars = await screen.findByRole('list', { name: 'Doanh thu theo ngày' });
     // Đỉnh 1,2 triệu làm tròn lên 2 triệu, giữa trục 1 triệu.
@@ -112,7 +120,7 @@ describe('DashboardPage', () => {
     expect(screen.getByText('1 tr')).toBeInTheDocument();
     const items = within(bars).getAllByRole('button');
     expect(items).toHaveLength(3);
-    expect(items[2].querySelector('.dash-bar')).toHaveStyle({ height: '60%' });
+    expect(items[2].querySelector('.dash-dot')).toHaveStyle({ bottom: '60%' });
 
     fireEvent.mouseEnter(items[0]);
     const tooltip = document.querySelector('.dash-tooltip');
@@ -148,7 +156,7 @@ describe('DashboardPage', () => {
     await screen.findByText('Hiệu quả gợi ý');
 
     await user.click(screen.getByRole('button', { name: '7 ngày' }));
-    expect(dashboardApi.getDashboard).toHaveBeenLastCalledWith({
+    expect(dashboardApi.getDashboard).toHaveBeenCalledWith({
       from: '2026-10-25',
       to: '2026-10-31',
     });
@@ -171,32 +179,80 @@ describe('DashboardPage', () => {
     fireEvent.change(to, { target: { value: '2026-10-25' } });
     await user.click(screen.getByRole('button', { name: 'Xem' }));
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(dashboardApi.getDashboard).toHaveBeenLastCalledWith({
+    expect(dashboardApi.getDashboard).toHaveBeenCalledWith({
       from: '2026-10-20',
       to: '2026-10-25',
     });
     expect(screen.getByRole('button', { name: '7 ngày' })).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('khoảng không có dữ liệu thì hiện câu báo thay cho biểu đồ và bảng', async () => {
+  it('khoảng không có dữ liệu thì hiện câu báo, biểu đồ nằm ở mức 0', async () => {
     dashboardApi.getDashboard.mockResolvedValue(EMPTY);
     renderPage();
     expect(await screen.findByText('Chưa có đơn đặt trong khoảng này.')).toBeInTheDocument();
     expect(screen.getAllByText('Chưa có đơn đã giao trong khoảng này.')).toHaveLength(2);
     expect(screen.getByText('Chưa có lượt hiện gợi ý nào trong khoảng này.')).toBeInTheDocument();
     expect(screen.getByText('Chưa có tiền hàng đã giao')).toBeInTheDocument();
-    expect(screen.queryByRole('list', { name: 'Doanh thu theo ngày' })).toBeNull();
+    expect(screen.getByText('100k')).toBeInTheDocument();
+    const chart = screen.getByRole('list', { name: 'Doanh thu theo ngày' });
+    expect(chart.querySelector('.dash-dot')).toHaveStyle({ bottom: '0%' });
   });
 
   it('tải lỗi thì báo lỗi, bấm Thử lại thì tải lại', async () => {
     const user = userEvent.setup();
-    dashboardApi.getDashboard.mockRejectedValueOnce({
+    const failed = {
       response: { status: 400, data: { detail: 'Chỉ xem được tối đa 366 ngày mỗi lần' } },
-    });
+    };
+    dashboardApi.getDashboard.mockRejectedValueOnce(failed);
     renderPage();
     expect(await screen.findByText('Chỉ xem được tối đa 366 ngày mỗi lần')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Thử lại' }));
     await waitFor(() => expect(screen.getByText('Hiệu quả gợi ý')).toBeInTheDocument());
-    expect(dashboardApi.getDashboard).toHaveBeenCalledTimes(2);
+    // Khoảng đang xem tải 2 lần, khoảng liền trước 1 lần.
+    expect(dashboardApi.getDashboard).toHaveBeenCalledTimes(3);
+  });
+
+  it('so với khoảng liền trước cùng số ngày', async () => {
+    const previous = {
+      ...DATA,
+      summary: { ...DATA.summary, revenue: 1_020_000, orders: 10, newCustomers: 0 },
+      recommendations: { ...DATA.recommendations, total: row(null, null, 200, 15) },
+    };
+    mockPeriods(DATA, () => Promise.resolve(previous));
+    renderPage();
+    const tile = (label) => screen.getByText(label, { selector: 'dt' }).closest('.stat-tile');
+    await waitFor(() => expect(tile('Doanh thu')).toHaveTextContent('+50% so với kỳ trước'));
+    expect(dashboardApi.getDashboard).toHaveBeenCalledWith({
+      from: '2026-09-02',
+      to: '2026-10-01',
+    });
+    expect(tile('Đơn đặt')).toHaveTextContent('-50% so với kỳ trước');
+    expect(tile('Khách hàng mới')).toHaveTextContent('Kỳ trước chưa có số liệu để so');
+    expect(tile('Tỷ lệ bấm')).toHaveTextContent('+0,5% điểm phần trăm so với kỳ trước');
+  });
+
+  it('khoảng liền trước tải lỗi thì trang vẫn hiện, chỉ thiếu mức so sánh', async () => {
+    mockPeriods(DATA, () => Promise.reject(new Error('lỗi')));
+    renderPage();
+    expect(await screen.findByText('Hiệu quả gợi ý')).toBeInTheDocument();
+    expect(screen.queryByText('lỗi')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Thử lại' })).toBeNull();
+  });
+
+  it('ô chọn trên biểu đồ chỉ thu gọn biểu đồ, không tải lại số liệu', async () => {
+    const days = Array.from({ length: 30 }, (_, i) => ({
+      ...DATA.days[1],
+      date: `2026-10-${String(i + 1).padStart(2, '0')}`,
+    }));
+    dashboardApi.getDashboard.mockResolvedValue({ ...DATA, days });
+    renderPage();
+    const select = await screen.findByLabelText('Số ngày trên biểu đồ');
+    const shown = () =>
+      within(screen.getByRole('list', { name: 'Doanh thu theo ngày' })).getAllByRole('button');
+    expect(shown()).toHaveLength(30);
+    const calls = dashboardApi.getDashboard.mock.calls.length;
+    await userEvent.selectOptions(select, '7');
+    expect(shown()).toHaveLength(7);
+    expect(dashboardApi.getDashboard).toHaveBeenCalledTimes(calls);
   });
 });

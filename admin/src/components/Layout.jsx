@@ -7,6 +7,7 @@ import { usePressRipple } from '../hooks/usePressRipple';
 import { isSidebarCompact, saveSidebarCompact } from '../services/sidebarState';
 import AccountMenu from './AccountMenu';
 import Icon from './Icon';
+import PageBackdrop from './PageBackdrop';
 import Sidebar from './Sidebar';
 import ThemeSwitch from './ThemeSwitch';
 
@@ -71,12 +72,13 @@ function Layout() {
         drawer={isNarrow ? { isOpen: isDrawerOpen, onClose: closeDrawer } : null}
       />
       {isDrawerOpen && <div className="sidebar-scrim" onClick={closeDrawer} />}
+      <PageBackdrop />
       <div className="app-main" inert={isDrawerOpen}>
         <header className="site-header">
           <div className="masthead">
             <button
               type="button"
-              className={compact && !isNarrow ? 'icon-btn is-flipped' : 'icon-btn'}
+              className="icon-btn"
               aria-label={toggleLabel}
               title={toggleLabel}
               aria-expanded={isNarrow ? isDrawerOpen : !compact}
@@ -84,7 +86,7 @@ function Layout() {
               onClick={toggleSidebar}
               ref={toggleRef}
             >
-              <Icon name={isNarrow ? 'menu' : 'sidebar'} />
+              <Icon name="menu" size={24} />
             </button>
             <nav className="header-actions" aria-label="Tài khoản">
               <AccountMenu user={user} onLogout={handleLogout} />

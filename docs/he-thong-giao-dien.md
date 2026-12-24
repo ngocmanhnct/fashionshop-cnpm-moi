@@ -120,13 +120,19 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
   ở giữa, nền là các hình tròn tím mờ ở 4 góc (`AuthBackdrop.jsx`), nút đăng nhập dùng `--button-gradient`.
 - **Quản trị** (web riêng `admin/`): menu nền tím than sát mép trái, cao hết màn hình, đứng yên khi cuộn
   (`components/Sidebar.jsx`, danh sách mục ở `services/adminMenu.js`), trên cùng là logo và tên cửa hàng.
-  Nhóm nhiều mục (Cửa hàng, Bán hàng, Khách hàng) có biểu tượng và mũi tên đóng mở, nhóm chứa trang đang
-  xem tự mở; nhóm chỉ có 1 mục là liên kết thẳng. Tên mục không trùng tên nhóm. Nút trên thanh trên cùng
+  Nhóm nhiều mục (Cửa hàng, Bán hàng, Khách hàng) có biểu tượng và mũi tên đóng mở, lúc đầu mở hết; nhóm
+  chỉ có 1 mục là liên kết thẳng. Tên mục không trùng tên nhóm; tên dài thì menu hiện chữ ngắn (`menuLabel`).
+  Chân menu và nền trang có sóng tím trang trí (`components/PageBackdrop.jsx`). Nút trên thanh trên cùng
   (`components/Layout.jsx`) thu menu còn cột biểu tượng: logo mất chữ, rê chuột hiện tên, mục con bật ra
   bên cạnh; lựa chọn nhớ trong `localStorage` (`services/sidebarState.js`). Dưới 960px menu thành ngăn kéo
   trượt từ trái. Trên nội dung có đúng 1 dòng vị trí "nhóm › mục › trang con" (`components/AdminLayout.jsx`);
   mục là liên kết về danh sách, nên trang con không đặt thêm liên kết quay lại. Tên trang con khai ở `child`,
   `children` trong `services/adminMenu.js`.
+- **Bảng điều khiển** (`pages/DashboardPage.jsx`): trang duy nhất có tiêu đề lớn thay cho dòng vị trí. Hàng ô số
+  liệu có biểu tượng tròn (`StatTile.jsx`, màu theo `tone`), ô doanh thu nền tím; cạnh số là mức tăng giảm so
+  với khoảng liền trước cùng số ngày (`Trend.jsx`), "—" khi kỳ trước không có số liệu. Doanh thu theo ngày là đường
+  (`RevenueChart.jsx`), ô chọn trên biểu đồ chỉ thu gọn biểu đồ. Đơn theo trạng thái là vòng tròn
+  (`StatusDonut.jsx`), màu ở biến `--chart-*`, luôn có chú giải kèm số vì không chỉ dựa vào màu.
 - **Bảng danh sách quản trị**: cột đầu là STT (lớp `.stt`), đếm nối tiếp qua các trang bằng `rowNumber`; mỗi
   trang 20 dòng (`PAGE_SIZE`, `services/paging.js`), chuyển trang bằng `Pagination.jsx`. Nút sửa, xóa là biểu
   tượng cây bút, thùng rác (`components/RowAction.jsx`), tên nút nằm ở `aria-label` và hiện khi rê chuột.

@@ -19,21 +19,21 @@ afterEach(() => {
 });
 
 describe('Menu quản trị', () => {
-  it('nhóm nhiều mục đóng mở được, nhóm 1 mục là liên kết thẳng', async () => {
+  it('nhóm nhiều mục lúc đầu mở hết và đóng mở được, nhóm 1 mục là liên kết thẳng', async () => {
     renderLayout('/');
     expect(link('Bảng điều khiển')).toHaveClass('active');
     expect(link('Hiệu quả gợi ý')).toHaveAttribute('href', '/recommendations');
-    expect(group('Cửa hàng')).toHaveAttribute('aria-expanded', 'false');
-    expect(link('Sản phẩm')).toBeNull();
-
-    await userEvent.click(group('Cửa hàng'));
+    expect(group('Cửa hàng')).toHaveAttribute('aria-expanded', 'true');
     expect(link('Sản phẩm')).toHaveAttribute('href', '/products');
-    // Mở nhóm khác không đóng nhóm đang mở.
-    await userEvent.click(group('Bán hàng'));
-    expect(link('Sản phẩm')).toBeInTheDocument();
+    expect(link('Danh sách khách hàng')).toHaveTextContent(/^Danh sách$/);
 
+    // Đóng 1 nhóm không ảnh hưởng nhóm khác.
     await userEvent.click(group('Cửa hàng'));
     expect(link('Sản phẩm')).toBeNull();
+    expect(link('Đơn hàng')).toBeInTheDocument();
+
+    await userEvent.click(group('Cửa hàng'));
+    expect(link('Sản phẩm')).toBeInTheDocument();
   });
 
   it('nhóm chứa trang đang xem tự mở, trang con đánh dấu mục cha', () => {

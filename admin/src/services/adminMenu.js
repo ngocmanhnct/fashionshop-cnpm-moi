@@ -4,13 +4,13 @@
  * Các mục quản trị, chia theo nhóm công việc. Tên mục không trùng tên nhóm (nhóm "Khách hàng" có
  * "Danh sách khách hàng", không có mục "Khách hàng"). Biểu tượng thuộc về nhóm; nhóm chỉ có 1 mục thì
  * menu hiện thẳng mục đó. child là tên trang con (vd /orders/5) trên dòng vị trí, children là tên
- * riêng của vài trang con.
+ * riêng của vài trang con. menuLabel là chữ ngắn hiện trên menu, khi tên nhóm ngay trên đã nói đủ ý.
  */
 export const ADMIN_SECTIONS = [
   {
     key: 'tong-quan',
     title: 'Tổng quan',
-    icon: 'gauge',
+    icon: 'home',
     links: [
       {
         to: '/',
@@ -58,11 +58,13 @@ export const ADMIN_SECTIONS = [
       {
         to: '/customers',
         label: 'Danh sách khách hàng',
+        menuLabel: 'Danh sách',
         child: 'Chi tiết khách hàng',
       },
       {
         to: '/segments',
         label: 'Phân nhóm khách hàng',
+        menuLabel: 'Phân nhóm',
         child: 'Hồ sơ nhóm',
       },
     ],
@@ -75,6 +77,7 @@ export const ADMIN_SECTIONS = [
       {
         to: '/recommendations',
         label: 'Hiệu quả gợi ý',
+        menuLabel: 'Hiệu quả',
       },
     ],
   },

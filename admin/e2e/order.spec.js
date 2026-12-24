@@ -26,7 +26,6 @@ test.describe('Quản trị đơn hàng', () => {
     await expect(page.getByRole('heading', { name: 'Bảng điều khiển' })).toBeVisible();
 
     const menu = page.getByRole('complementary', { name: 'Menu quản trị' });
-    await menu.getByRole('button', { name: 'Bán hàng' }).click();
     await menu.getByRole('link', { name: 'Đơn hàng' }).click();
     const search = page.getByLabel('Tìm đơn theo mã, email hoặc số điện thoại');
     await search.fill(customer.email);

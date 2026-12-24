@@ -1,21 +1,19 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import ShareBars from '../components/ShareBars';
+import BagIllustration from '../components/BagIllustration';
+import Icon from '../components/Icon';
+import RevenueChart from '../components/RevenueChart';
 import StatTile from '../components/StatTile';
+import StatusDonut from '../components/StatusDonut';
+import Trend from '../components/Trend';
 import { useApiData } from '../hooks/useApiData';
 import { getDashboard } from '../services/dashboardApi';
 import { getErrorMessage } from '../services/errorMessage';
-import { formatNumber, formatPrice } from '../services/format';
-import { ORDER_STATUS_LABELS } from '../services/orderLabels';
+import { formatDay, formatNumber, formatPercent, formatPrice } from '../services/format';
 import { PLACEMENT_LABELS, SOURCE_LABELS } from '../services/recommendationLabels';
 
 const PRESETS = [7, 30, 90];
-const DECIMAL = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
-const SHORT = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
-/** Biểu đồ có tối đa chừng này cột thì mỗi cột nhận được Tab (dài hơn thì xem dạng bảng). */
-const FOCUSABLE_BARS = 92;
-
-const percent = (value) => (value == null ? '–' : `${DECIMAL.format(value)}%`);
+const DAY_MS = 86_400_000;
 
 /** Ngày theo giờ máy người xem dạng yyyy-MM-dd. */
 function isoDate(date) {
@@ -30,32 +28,19 @@ function lastDays(n, today = new Date()) {
   return { from: isoDate(from), to: isoDate(today) };
 }
 
-/** "2026-10-31" thành "31/10/2026" (hoặc "31/10" khi withYear = false). */
-function formatDay(iso, withYear = true) {
-  const [y, m, d] = iso.split('-');
-  return withYear ? `${d}/${m}/${y}` : `${d}/${m}`;
-}
-
-/** Số tiền rút gọn cho trục biểu đồ: "1,5 tr", "120 nghìn". */
-function shortMoney(value) {
-  if (value >= 1e9) return `${SHORT.format(value / 1e9)} tỷ`;
-  if (value >= 1e6) return `${SHORT.format(value / 1e6)} tr`;
-  if (value >= 1e3) return `${SHORT.format(value / 1e3)} nghìn`;
-  return SHORT.format(value);
-}
-
-/** Số tròn nhỏ nhất (1, 2, 2,5, 5 nhân lũy thừa 10) không nhỏ hơn value, làm đỉnh trục. */
-function niceCeil(value) {
-  if (value <= 0) return 0;
-  const exp = 10 ** Math.floor(Math.log10(value));
-  const step = [1, 2, 2.5, 5, 10].find((f) => value <= f * exp);
-  return step * exp;
+/** Khoảng liền trước, cùng số ngày với khoảng đang xem. Tính theo UTC để không lệch vì đổi giờ. */
+function previousRange({ from, to }) {
+  const start = Date.parse(from);
+  const length = Date.parse(to) - start + DAY_MS;
+  const iso = (time) => new Date(time).toISOString().slice(0, 10);
+  return { from: iso(start - length), to: iso(start - DAY_MS) };
 }
 
 /**
  * Trang quản trị / (US-26): tổng quan trong khoảng ngày chọn (mặc định 30 ngày gần nhất).
  * Doanh thu theo ngày, đơn theo trạng thái, sản phẩm bán chạy, và hiệu quả gợi ý (tỷ lệ bấm theo
- * vị trí, nguồn; doanh thu từ sản phẩm khách bấm trong gợi ý rồi mua, BR-45).
+ * vị trí, nguồn; doanh thu từ sản phẩm khách bấm trong gợi ý rồi mua, BR-45). Mức tăng giảm so với khoảng
+ * liền trước là phần thêm: tải lỗi thì chỉ thiếu mức so sánh, trang vẫn dùng được.
  */
 function DashboardPage() {
   const [range, setRange] = useState(() => lastDays(30));
@@ -65,6 +50,9 @@ function DashboardPage() {
     getDashboard(range)
   );
   const result = data ?? lastData;
+  // Chỉ so khi số liệu trên màn hình đúng là của khoảng đang chọn.
+  const before = previousRange(range);
+  const { data: previous } = useApiData(`${before.from}_${before.to}`, () => getDashboard(before));
 
   const applyRange = (next) => {
     setRangeError('');
@@ -92,43 +80,49 @@ function DashboardPage() {
 
   return (
     <div className="dashboard">
-      <div className="page-header">
-        <h1 className="visually-hidden">Bảng điều khiển</h1>
-      </div>
-      <form className="dash-range" onSubmit={handleSubmit} aria-label="Khoảng thời gian">
-        <div className="dash-presets" role="group" aria-label="Chọn nhanh">
-          {PRESETS.map((n) => (
-            <button
-              key={n}
-              type="button"
-              className={`btn btn-ghost${activePreset === n ? ' is-active' : ''}`}
-              aria-pressed={activePreset === n}
-              onClick={() => applyRange(lastDays(n))}
-            >
-              {n} ngày
-            </button>
-          ))}
+      <div className="dash-header">
+        <div>
+          <h1>
+            <Icon name="bars" size={34} />
+            Bảng điều khiển
+          </h1>
+          <p>Tổng quan hoạt động kinh doanh của bạn</p>
         </div>
-        <label>
-          Từ ngày
-          <input
-            type="date"
-            value={draft.from}
-            onChange={(event) => setDraft({ ...draft, from: event.target.value })}
-          />
-        </label>
-        <label>
-          Đến ngày
-          <input
-            type="date"
-            value={draft.to}
-            onChange={(event) => setDraft({ ...draft, to: event.target.value })}
-          />
-        </label>
-        <button type="submit" className="btn btn-primary">
-          Xem
-        </button>
-      </form>
+        <form className="dash-range" onSubmit={handleSubmit} aria-label="Khoảng thời gian">
+          <div className="dash-presets" role="group" aria-label="Chọn nhanh">
+            {PRESETS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={`btn${activePreset === n ? ' is-active' : ''}`}
+                aria-pressed={activePreset === n}
+                onClick={() => applyRange(lastDays(n))}
+              >
+                {n} ngày
+              </button>
+            ))}
+          </div>
+          <div className="dash-dates">
+            <Icon name="calendar" />
+            <input
+              type="date"
+              aria-label="Từ ngày"
+              value={draft.from}
+              onChange={(event) => setDraft({ ...draft, from: event.target.value })}
+            />
+            <Icon name="arrowRight" size={16} />
+            <input
+              type="date"
+              aria-label="Đến ngày"
+              value={draft.to}
+              onChange={(event) => setDraft({ ...draft, to: event.target.value })}
+            />
+          </div>
+          <button type="submit" className="btn btn-primary">
+            Xem
+          </button>
+        </form>
+      </div>
       {rangeError && (
         <p className="alert alert-error" role="alert">
           {rangeError}
@@ -143,175 +137,139 @@ function DashboardPage() {
         </div>
       )}
       {!result && loading && <p className="muted">Đang tải số liệu...</p>}
-      {result && <DashboardContent result={result} />}
+      {result && <DashboardContent result={result} previous={data && previous} />}
     </div>
   );
 }
 
-function DashboardContent({ result }) {
+function DashboardContent({ result, previous }) {
   const { summary } = result;
+  const before = previous?.summary;
   return (
     <>
-      <p className="muted small">
-        Từ {formatDay(result.from)} đến {formatDay(result.to)} ({result.days.length} ngày, giờ Việt
-        Nam). Doanh thu chỉ tính đơn đã giao, theo ngày đặt, gồm phí vận chuyển và đã trừ giảm giá.
-      </p>
-      <dl className="stat-tiles">
+      <dl className="stat-tiles dash-summary">
         <StatTile
+          className="is-hero"
+          icon="bag"
           label="Doanh thu"
           value={formatPrice(summary.revenue)}
+          trend={<Trend current={summary.revenue} previous={before?.revenue} />}
           note={`${formatNumber(summary.deliveredOrders)} đơn đã giao`}
+          art={<GrowthArt />}
         />
         <StatTile
+          icon="box"
+          tone="green"
           label="Giá trị đơn trung bình"
           value={summary.averageOrderValue == null ? '–' : formatPrice(summary.averageOrderValue)}
+          trend={
+            summary.averageOrderValue != null && (
+              <Trend current={summary.averageOrderValue} previous={before?.averageOrderValue} />
+            )
+          }
           note="Doanh thu chia số đơn đã giao"
         />
         <StatTile
+          icon="cart"
+          tone="blue"
           label="Đơn đặt"
           value={formatNumber(summary.orders)}
+          trend={<Trend current={summary.orders} previous={before?.orders} />}
           note="Mọi trạng thái, kể cả đã hủy"
         />
         <StatTile
+          icon="user"
+          tone="red"
           label="Khách hàng mới"
           value={formatNumber(summary.newCustomers)}
+          trend={<Trend current={summary.newCustomers} previous={before?.newCustomers} />}
           note="Tài khoản đăng ký trong khoảng"
         />
       </dl>
-      <section className="checkout-section">
-        <h2>Doanh thu theo ngày</h2>
-        <RevenueChart days={result.days} />
-      </section>
-      <div className="profile-panels dash-panels dash-orders">
+      <RevenueSection key={`${result.from}_${result.to}`} result={result} />
+      <div className="dash-orders">
         <section className="checkout-section">
-          <h2>Đơn hàng theo trạng thái</h2>
-          <StatusBars rows={result.ordersByStatus} total={summary.orders} />
+          <SectionTitle icon="receipt">Đơn hàng theo trạng thái</SectionTitle>
+          {summary.orders === 0 ? (
+            <p className="muted">Chưa có đơn đặt trong khoảng này.</p>
+          ) : (
+            <StatusDonut rows={result.ordersByStatus} total={summary.orders} />
+          )}
         </section>
         <section className="checkout-section">
-          <h2>Sản phẩm bán chạy</h2>
+          <SectionTitle icon="box">Sản phẩm bán chạy</SectionTitle>
           <TopProducts products={result.topProducts} />
         </section>
       </div>
-      <RecommendationSection recommendations={result.recommendations} summary={summary} />
+      <RecommendationSection
+        recommendations={result.recommendations}
+        previousCtr={previous?.recommendations.total.ctr}
+        summary={summary}
+      />
     </>
   );
 }
 
-/** Cột doanh thu mỗi ngày (một màu, đáy chung), rê chuột hoặc Tab vào cột để xem số. */
-function RevenueChart({ days }) {
-  const [active, setActive] = useState(null);
-  const top = niceCeil(Math.max(0, ...days.map((d) => d.revenue)));
-  if (top === 0) {
-    return <p className="muted">Chưa có đơn đã giao trong khoảng này.</p>;
-  }
-  const focusable = days.length <= FOCUSABLE_BARS;
-  const hovered = active == null ? null : days[active];
-  const position = active == null ? 0 : (active + 0.5) / days.length;
-  let align = '';
-  if (position < 0.2) align = ' is-start';
-  else if (position > 0.8) align = ' is-end';
-  const middle = days[Math.floor((days.length - 1) / 2)];
-
+function GrowthArt() {
   return (
-    <figure className="dash-chart">
-      <div className="dash-chart-body">
-        <div className="dash-chart-axis" aria-hidden="true">
-          <span>{shortMoney(top)}</span>
-          <span>{shortMoney(top / 2)}</span>
-          <span>0</span>
-        </div>
-        <div className="dash-chart-plot">
-          <span className="dash-grid" style={{ top: 0 }} aria-hidden="true" />
-          <span className="dash-grid" style={{ top: '50%' }} aria-hidden="true" />
-          <ol
-            className={`dash-bars${days.length > 45 ? ' is-dense' : ''}`}
-            aria-label="Doanh thu theo ngày"
-            onMouseLeave={() => setActive(null)}
-          >
-            {days.map((day, index) => (
-              <li key={day.date} className={index === active ? 'is-active' : undefined}>
-                <button
-                  type="button"
-                  tabIndex={focusable ? undefined : -1}
-                  aria-label={`${formatDay(day.date)}: ${formatPrice(day.revenue)}`}
-                  onMouseEnter={() => setActive(index)}
-                  onFocus={() => setActive(index)}
-                  onBlur={() => setActive(null)}
-                >
-                  <span className="dash-bar" style={{ height: `${(day.revenue / top) * 100}%` }} />
-                </button>
-              </li>
-            ))}
-          </ol>
-          {hovered && (
-            <div
-              className={`dash-tooltip${align}`}
-              style={{ left: `${position * 100}%` }}
-              aria-hidden="true"
-            >
-              <strong>{formatDay(hovered.date)}</strong>
-              <span>{formatPrice(hovered.revenue)}</span>
-              <span className="muted">
-                {formatNumber(hovered.deliveredOrders)} đơn đã giao · {formatNumber(hovered.orders)}{' '}
-                đơn đặt
-              </span>
-            </div>
-          )}
-        </div>
-        <span aria-hidden="true" />
-        <div className="dash-chart-x" aria-hidden="true">
-          <span>{formatDay(days[0].date, false)}</span>
-          {days.length > 2 && <span>{formatDay(middle.date, false)}</span>}
-          <span>{formatDay(days[days.length - 1].date, false)}</span>
-        </div>
-      </div>
-      <details className="dash-table-view">
-        <summary>Xem dạng bảng</summary>
-        <div className="table-scroll">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Ngày</th>
-                <th>Doanh thu</th>
-                <th>Đơn đã giao</th>
-                <th>Đơn đặt</th>
-              </tr>
-            </thead>
-            <tbody>
-              {days.map((day) => (
-                <tr key={day.date}>
-                  <td>{formatDay(day.date)}</td>
-                  <td>{formatPrice(day.revenue)}</td>
-                  <td>{formatNumber(day.deliveredOrders)}</td>
-                  <td>{formatNumber(day.orders)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
-    </figure>
+    <svg className="growth-art" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M4 100V74h18v26ZM30 100V62h18v38ZM56 100V48h18v52ZM82 100V34h18v66Z" />
+      <path className="is-line" d="M6 52C36 50 62 34 84 10M66 8h20v20" />
+    </svg>
   );
 }
 
-function StatusBars({ rows, total }) {
-  if (total === 0) return <p className="muted">Chưa có đơn đặt trong khoảng này.</p>;
+function SectionTitle({ icon, children }) {
   return (
-    <ShareBars
-      label="Đơn hàng theo trạng thái"
-      rows={rows.map((row) => ({
-        key: row.status,
-        label: ORDER_STATUS_LABELS[row.status] ?? row.status,
-        count: row.count,
-        unit: 'đơn',
-        share: (row.count / total) * 100,
-      }))}
-    />
+    <h2 className="dash-title">
+      <Icon name={icon} size={24} />
+      {children}
+    </h2>
+  );
+}
+
+/** Doanh thu theo ngày; ô chọn chỉ thu gọn biểu đồ còn mấy ngày cuối, không đổi khoảng của cả trang. */
+function RevenueSection({ result }) {
+  const { days, summary } = result;
+  const [visible, setVisible] = useState(days.length);
+  const shorter = PRESETS.filter((n) => n < days.length);
+  return (
+    <section className="checkout-section">
+      <div className="dash-section-head">
+        <SectionTitle icon="chart">Doanh thu theo ngày</SectionTitle>
+        {shorter.length > 0 && (
+          <select
+            aria-label="Số ngày trên biểu đồ"
+            value={visible}
+            onChange={(event) => setVisible(Number(event.target.value))}
+          >
+            {[...shorter, days.length].map((n) => (
+              <option key={n} value={n}>
+                {n} ngày
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+      <p className="muted dash-subtitle">
+        {summary.deliveredOrders === 0
+          ? 'Chưa có đơn đã giao trong khoảng này.'
+          : `Từ ${formatDay(result.from)} đến ${formatDay(result.to)}, theo ngày đặt. Chỉ tính đơn đã giao, gồm phí vận chuyển và đã trừ giảm giá.`}
+      </p>
+      <RevenueChart key={visible} days={days.slice(-visible)} />
+    </section>
   );
 }
 
 function TopProducts({ products }) {
-  if (products.length === 0) return <p className="muted">Chưa có đơn đã giao trong khoảng này.</p>;
+  if (products.length === 0) {
+    return (
+      <>
+        <p className="muted dash-subtitle">Chưa có đơn đã giao trong khoảng này.</p>
+        <BagIllustration />
+      </>
+    );
+  }
   return (
     <div className="table-scroll">
       <table className="table dash-top-table">
@@ -343,43 +301,53 @@ function TopProducts({ products }) {
   );
 }
 
-function RecommendationSection({ recommendations, summary }) {
+function RecommendationSection({ recommendations, previousCtr, summary }) {
   const { total } = recommendations;
   return (
     <section className="checkout-section dash-recommendations">
-      <div className="section-header">
-        <h2>Hiệu quả gợi ý</h2>
-        <Link to="/recommendations">Xem chi tiết</Link>
+      <div className="dash-section-head">
+        <SectionTitle icon="star">Hiệu quả gợi ý</SectionTitle>
+        <Link to="/recommendations">
+          Xem chi tiết
+          <Icon name="arrowRight" size={16} />
+        </Link>
       </div>
-      <dl className="stat-tiles">
-        <StatTile label="Lượt hiện gợi ý" value={formatNumber(total.shown)} />
-        <StatTile label="Lượt bấm" value={formatNumber(total.clicked)} />
-        <StatTile label="Tỷ lệ bấm" value={percent(total.ctr)} note="Lượt bấm chia lượt hiện" />
+      <dl className="stat-tiles dash-tinted">
+        <StatTile icon="eye" label="Lượt hiện gợi ý" value={formatNumber(total.shown)} />
+        <StatTile icon="bag" tone="blue" label="Lượt bấm" value={formatNumber(total.clicked)} />
         <StatTile
+          icon="percent"
+          tone="green"
+          label="Tỷ lệ bấm"
+          value={formatPercent(total.ctr)}
+          trend={total.ctr != null && <Trend current={total.ctr} previous={previousCtr} asPoints />}
+          note="Lượt bấm chia lượt hiện"
+        />
+        <StatTile
+          icon="star"
+          tone="orange"
           label="Doanh thu từ gợi ý"
           value={formatPrice(summary.recommendedRevenue)}
           note={
             summary.recommendedShare == null
               ? 'Chưa có tiền hàng đã giao'
-              : `${percent(summary.recommendedShare)} tiền hàng đã giao`
+              : `${formatPercent(summary.recommendedShare)} tiền hàng đã giao`
           }
         />
       </dl>
-      <p className="muted small">
-        Doanh thu từ gợi ý: tiền hàng của sản phẩm khách đã bấm trong một khối gợi ý trong 7 ngày
-        trước khi đặt đơn (chỉ đơn đã giao).
-      </p>
       {total.shown === 0 ? (
         <p className="muted">Chưa có lượt hiện gợi ý nào trong khoảng này.</p>
       ) : (
-        <div className="profile-panels dash-panels">
+        <div className="profile-panels">
           <CtrTable
+            icon="bars"
             title="Theo vị trí"
             column="Vị trí"
             rows={recommendations.byPlacement}
             labelOf={(row) => PLACEMENT_LABELS[row.placement] ?? row.placement}
           />
           <CtrTable
+            icon="users"
             title="Theo nguồn"
             column="Nguồn"
             rows={recommendations.bySource}
@@ -387,15 +355,22 @@ function RecommendationSection({ recommendations, summary }) {
           />
         </div>
       )}
+      <p className="muted small">
+        Doanh thu từ gợi ý: tiền hàng của sản phẩm khách đã bấm trong một khối gợi ý trong 7 ngày
+        trước khi đặt đơn (chỉ đơn đã giao).
+      </p>
     </section>
   );
 }
 
-function CtrTable({ title, column, rows, labelOf }) {
+function CtrTable({ icon, title, column, rows, labelOf }) {
   return (
     <div className="table-scroll">
       <table className="table dash-ctr-table">
-        <caption>{title}</caption>
+        <caption>
+          <Icon name={icon} size={18} />
+          {title}
+        </caption>
         <thead>
           <tr>
             <th>{column}</th>
@@ -410,7 +385,7 @@ function CtrTable({ title, column, rows, labelOf }) {
               <td>{labelOf(row)}</td>
               <td>{formatNumber(row.shown)}</td>
               <td>{formatNumber(row.clicked)}</td>
-              <td>{percent(row.ctr)}</td>
+              <td>{formatPercent(row.ctr)}</td>
             </tr>
           ))}
         </tbody>
