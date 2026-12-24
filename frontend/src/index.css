@@ -61,6 +61,11 @@
   --error-text: #a11d24;
   --warning-bg: #fff4dc;
   --warning-text: #7c5205;
+  /* Nhãn trạng thái đơn: đang giao, đang xử lý */
+  --info-bg: #e4edff;
+  --info-text: #2857d9;
+  --tag-violet-bg: #f3e6ff;
+  --tag-violet-text: #7e22ce;
   /* Ảnh: khung trống, độ sáng (ảnh H&M dính nền trắng nên hạ sáng ở giao diện tối) */
   --placeholder: #a9afbb;
   --photo-filter: none;
@@ -130,6 +135,10 @@
   --error-text: #ffb0b8;
   --warning-bg: #40310f;
   --warning-text: #f7d27e;
+  --info-bg: #1c2d5e;
+  --info-text: #a9c1ff;
+  --tag-violet-bg: #3f2163;
+  --tag-violet-text: #dcb8ff;
   --placeholder: #6f6a8c;
   --photo-filter: brightness(0.9);
   --auth-art-filter: brightness(0.36) saturate(1.7);
@@ -137,6 +146,18 @@
   --shadow-card: 0 22px 40px -22px rgb(0 0 0 / 80%);
 
   color-scheme: dark;
+}
+
+/* Ẩn thanh cuộn của mọi khối cuộn bên trong trang (hộp thoại, menu, danh sách...): thanh cuộn vuông
+   che mất góc bo. Vẫn cuộn được bằng chuột, cảm ứng, bàn phím. Thanh cuộn của cả trang giữ nguyên. */
+body * {
+  scrollbar-width: none;
+}
+
+/* Giữ lại ở ô chọn và ô nhập nhiều dòng */
+select,
+textarea {
+  scrollbar-width: auto;
 }
 
 * {
@@ -3412,7 +3433,18 @@ body:has(.auth-layout) .toast {
   color: var(--warning-text);
 }
 
-.status-shipping,
+/* Mỗi trạng thái đơn 1 màu riêng: chờ xử lý vàng (.status), đang xử lý tím, đang giao xanh dương,
+   đã giao xanh lá, đã hủy đỏ */
+.status-processing {
+  background: var(--tag-violet-bg);
+  color: var(--tag-violet-text);
+}
+
+.status-shipping {
+  background: var(--info-bg);
+  color: var(--info-text);
+}
+
 .status-delivered {
   background: var(--success-bg);
   color: var(--success-text);
