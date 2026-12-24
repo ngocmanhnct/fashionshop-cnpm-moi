@@ -116,12 +116,26 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
   lời giải thích và 1 nút dẫn đi tiếp.
 - **Danh sách sản phẩm, chi tiết, giỏ hàng**: bảng lọc, ảnh sản phẩm và khối tạm tính đứng yên khi
   cuộn trên màn hình rộng (`position: sticky`, cách đầu trang `--header-height`).
-- **Quản trị** (web riêng `admin/`): thanh trên cùng (`components/Layout.jsx`) có tên cửa hàng kèm nhãn
-  "Quản trị", tài khoản và công tắc sáng/tối. `components/AdminLayout.jsx` (danh sách mục ở
-  `services/adminMenu.js`): menu bên
-  trái nền tím than, mỗi nhóm (Cửa hàng, Bán hàng, Khách hàng) là 1 khối có viền, tiêu đề màu nhấn;
-  mỗi mục có biểu tượng và 1 dòng mô tả, tên mục không trùng tên nhóm. Trên nội dung có dòng vị
-  trí "nhóm › mục". Màn hình dưới 720px: menu nằm trên nội dung, ẩn dòng mô tả.
+- **Đăng nhập quản trị** (`admin/src/pages/LoginPage.jsx`): trọn màn hình, logo và tên cửa hàng ở trên, thẻ form
+  ở giữa, nền là các hình tròn tím mờ ở 4 góc (`AuthBackdrop.jsx`), nút đăng nhập dùng `--button-gradient`.
+- **Quản trị** (web riêng `admin/`): menu nền tím than sát mép trái, cao hết màn hình, đứng yên khi cuộn
+  (`components/Sidebar.jsx`, danh sách mục ở `services/adminMenu.js`), trên cùng là logo và tên cửa hàng.
+  Nhóm nhiều mục (Cửa hàng, Bán hàng, Khách hàng) có biểu tượng và mũi tên đóng mở, nhóm chứa trang đang
+  xem tự mở; nhóm chỉ có 1 mục là liên kết thẳng. Tên mục không trùng tên nhóm. Nút trên thanh trên cùng
+  (`components/Layout.jsx`) thu menu còn cột biểu tượng: logo mất chữ, rê chuột hiện tên, mục con bật ra
+  bên cạnh; lựa chọn nhớ trong `localStorage` (`services/sidebarState.js`). Dưới 960px menu thành ngăn kéo
+  trượt từ trái. Trên nội dung có đúng 1 dòng vị trí "nhóm › mục › trang con" (`components/AdminLayout.jsx`);
+  mục là liên kết về danh sách, nên trang con không đặt thêm liên kết quay lại. Tên trang con khai ở `child`,
+  `children` trong `services/adminMenu.js`.
+- **Bảng danh sách quản trị**: cột đầu là STT (lớp `.stt`), đếm nối tiếp qua các trang bằng `rowNumber`; mỗi
+  trang 20 dòng (`PAGE_SIZE`, `services/paging.js`), chuyển trang bằng `Pagination.jsx`. Nút sửa, xóa là biểu
+  tượng cây bút, thùng rác (`components/RowAction.jsx`), tên nút nằm ở `aria-label` và hiện khi rê chuột.
+- **Thanh công cụ trên bảng danh sách** (`.list-toolbar`): 1 hàng gồm các ô lọc rộng bằng nhau, nút "Tìm kiếm",
+  rồi nút thêm nằm cuối hàng, tách khỏi phần lọc. Mọi điều kiện lọc (trạng thái đơn, nhóm khách,
+  còn bán hay không) đều là ô chọn, không dùng hàng nút hay ô đánh dấu. Danh mục, thương hiệu thêm bằng hộp thoại
+  (`components/NameDialog.jsx`).
+- **Tiêu đề trang quản trị**: không hiện khi trùng dòng vị trí (`h1` có lớp `.visually-hidden` cho trình đọc màn
+  hình); trang chi tiết đơn, khách, nhóm vẫn hiện vì tiêu đề cho biết đang xem mục nào. Nút lưu, tạo của biểu mẫu nằm bên phải (`.form-actions`), thẳng với cột Thao tác của bảng biến thể.
 
 ## Chuyển động
 
