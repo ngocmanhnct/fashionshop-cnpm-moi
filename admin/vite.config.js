@@ -17,7 +17,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.{js,jsx}'],
       exclude: ['src/main.jsx'],
-      // lcov ghi đường dẫn tính từ gốc repo (frontend/src/...) để SonarQube khớp được file.
+      // lcov ghi đường dẫn tính từ gốc repo (admin/src/...) để SonarQube khớp được file.
       reporter: ['text-summary', 'html', 'json-summary', ['lcov', { projectRoot: '..' }]],
     },
   },

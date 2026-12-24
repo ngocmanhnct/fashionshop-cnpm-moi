@@ -1,5 +1,5 @@
 # CI cơ bản (Tuần 4, Bước 6): mỗi service được build, kiểm tra format/quy tắc code và chạy test;
-# thêm 1 job build thử 3 Docker image (Tuần 9: chạy thử cả cụm và test E2E). Các lệnh giống hệt lệnh chạy tay trên máy
+# thêm 1 job build thử 4 Docker image (Tuần 9: chạy thử cả cụm và test E2E). Các lệnh giống hệt lệnh chạy tay trên máy
 # (CLAUDE.md, docs/coding-convention.md Mục 4), chỉ khác là chạy trên Linux.
 # Bước 7: thêm phân tích tĩnh SonarQube Cloud (cấu hình ở sonar-project.properties) và quét
 # secret bằng gitleaks trên toàn bộ lịch sử Git.
@@ -123,6 +123,53 @@ jobs:
       - name: Build
         run: npm run build
 
+  # Web quản trị: cùng các bước với job frontend.
+  admin:
+    name: Admin (React + Vite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: admin
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false # không job nào cần đẩy code, không giữ token trong .git
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: admin/package-lock.json
+
+      - name: Cài thư viện đúng package-lock.json
+        run: npm ci
+
+      - name: Kiểm tra format (Prettier)
+        run: npx prettier --check .
+
+      - name: Kiểm tra quy tắc (ESLint)
+        run: npx eslint .
+
+      - name: Test (Vitest)
+        run: npm run test:coverage
+
+      - name: Ghi độ phủ test vào trang tóm tắt
+        run: >-
+          node -e "const t = require('./coverage/coverage-summary.json').total;
+          console.log('### Admin: độ phủ dòng ' + t.lines.pct + '%, nhánh ' + t.branches.pct + '%')"
+          >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Lưu báo cáo độ phủ cho SonarQube
+        uses: actions/upload-artifact@v7
+        with:
+          name: admin-coverage
+          path: admin/coverage/lcov.info
+          retention-days: 7
+
+      - name: Build
+        run: npm run build
+
   ml-service:
     name: ML service (FastAPI)
     runs-on: ubuntu-latest
@@ -193,8 +240,8 @@ jobs:
     name: Docker images
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Build 3 image, rồi (Tuần 9) chạy thử cả cụm bằng docker-compose.yml và chạy test E2E
-    # Playwright (frontend/e2e) cho 4 luồng chính trên cụm đó. Tên job giữ "Docker images" vì
+    # Build 4 image, rồi (Tuần 9) chạy thử cả cụm bằng docker-compose.yml và chạy test E2E
+    # Playwright của 2 web (frontend/e2e, admin/e2e) cho các luồng chính trên cụm đó. Tên job giữ "Docker images" vì
     # là check bắt buộc của main.
     # docker-compose.yml đọc biến từ .env (không có trên CI): đặt ở đây, chỉ dùng cho cụm tạm
     # trong job này. ADMIN_EMAIL, ADMIN_PASSWORD: backend tạo admin lúc khởi động, test đọc lại.
@@ -206,7 +253,7 @@ jobs:
         with:
           persist-credentials: false # không job nào cần đẩy code, không giữ token trong .git
 
-      - name: Build 3 image (backend, frontend, ml-service)
+      - name: Build 4 image (backend, frontend, admin, ml-service)
         run: docker compose build
 
       # --wait chờ healthcheck của mongo, ml-service, backend. Backend chỉ báo UP sau khi nạp xong
@@ -218,16 +265,25 @@ jobs:
         with:
           node-version: "24"
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: |
+            frontend/package-lock.json
+            admin/package-lock.json
 
+      # Cài Chromium ở từng web: Playwright 2 bên có thể khác phiên bản, trùng thì lần sau bỏ qua.
       - name: Cài thư viện và Chromium cho Playwright
-        working-directory: frontend
         run: |
-          npm ci
-          npx playwright install --with-deps chromium
+          for web in frontend admin; do
+            (cd "$web" && npm ci && npx playwright install --with-deps chromium)
+          done
 
-      - name: Test E2E (Playwright)
+      - name: Test E2E cửa hàng (Playwright)
         working-directory: frontend
+        run: npx playwright test
+
+      # Cửa hàng đỏ vẫn chạy tiếp để thấy hết lỗi trong 1 lần.
+      - name: Test E2E trang quản trị (Playwright)
+        if: ${{ !cancelled() }}
+        working-directory: admin
         run: npx playwright test
 
       - name: Log của cụm khi có bước đỏ
@@ -243,6 +299,8 @@ jobs:
           path: |
             frontend/playwright-report/
             frontend/test-results/
+            admin/playwright-report/
+            admin/test-results/
           retention-days: 7
 
   sonarcloud:
@@ -253,15 +311,15 @@ jobs:
     # thì bỏ qua job này, nếu không nó đỏ vì gói Free không phân tích nhánh phụ.
     # PR của Dependabot không được đọc secret SONAR_TOKEN nên bỏ qua (skipped vẫn tính là qua).
     if: (github.event_name == 'pull_request' || github.ref == 'refs/heads/main') && github.actor != 'dependabot[bot]'
-    # Chờ 3 job test xong để lấy báo cáo độ phủ. Test đỏ thì job này bị bỏ qua (skipped).
-    needs: [backend, frontend, ml-service]
+    # Chờ 4 job test xong để lấy báo cáo độ phủ. Test đỏ thì job này bị bỏ qua (skipped).
+    needs: [backend, frontend, admin, ml-service]
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # Sonar cần lịch sử Git để biết dòng nào là code mới
           persist-credentials: false
 
-      # Báo cáo độ phủ của 3 job test, đặt đúng đường dẫn mà sonar-project.properties trỏ tới.
+      # Báo cáo độ phủ của 4 job test, đặt đúng đường dẫn mà sonar-project.properties trỏ tới.
       - name: Tải báo cáo độ phủ backend
         uses: actions/download-artifact@v8
         with:
@@ -279,6 +337,12 @@ jobs:
         with:
           name: frontend-coverage
           path: frontend/coverage
+
+      - name: Tải báo cáo độ phủ admin
+        uses: actions/download-artifact@v8
+        with:
+          name: admin-coverage
+          path: admin/coverage
 
       # Khóa project và thư mục cần phân tích nằm ở sonar-project.properties (gốc repo).
       # SONAR_TOKEN là secret của repo (Settings -> Secrets and variables -> Actions),
@@ -339,7 +403,7 @@ jobs:
     name: Deploy staging
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    needs: [backend, frontend, ml-service, docker, gitleaks]
+    needs: [backend, frontend, admin, ml-service, docker, gitleaks]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     environment:
       name: staging
@@ -364,15 +428,19 @@ jobs:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-      # Frontend đóng cứng địa chỉ backend lúc build: staging gọi API qua cùng tên miền (Caddy
-      # chuyển /api/* sang backend).
-      - name: Build và đẩy 3 image (gắn tag mã commit và latest)
+      # 2 web đóng cứng địa chỉ lúc build. Cửa hàng gọi API qua cùng tên miền, trang quản trị qua
+      # chính địa chỉ đang mở (cổng 8443): Caddy đều chuyển /api/* sang backend. Trang quản trị lấy ảnh
+      # sản phẩm từ cửa hàng (VITE_SHOP_URL).
+      - name: Build và đẩy 4 image (gắn tag mã commit và latest)
         run: |
           docker build -t "$REGISTRY/backend:$IMAGE_TAG" -t "$REGISTRY/backend:latest" api
           docker build -t "$REGISTRY/ml-service:$IMAGE_TAG" -t "$REGISTRY/ml-service:latest" ml-service
           docker build --build-arg "VITE_API_BASE_URL=https://${{ vars.STAGING_DOMAIN }}" \
             -t "$REGISTRY/frontend:$IMAGE_TAG" -t "$REGISTRY/frontend:latest" frontend
-          for s in backend ml-service frontend; do
+          docker build --build-arg "VITE_API_BASE_URL=/" \
+            --build-arg "VITE_SHOP_URL=https://${{ vars.STAGING_DOMAIN }}" \
+            -t "$REGISTRY/admin:$IMAGE_TAG" -t "$REGISTRY/admin:latest" admin
+          for s in backend ml-service frontend admin; do
             docker push "$REGISTRY/$s:$IMAGE_TAG"
             docker push "$REGISTRY/$s:latest"
           done
@@ -413,6 +481,10 @@ jobs:
           for _ in $(seq 1 40); do
             if curl -fsS "https://${{ vars.STAGING_DOMAIN }}/actuator/health" | grep -q '"UP"'; then
               echo "### Đã deploy ${IMAGE_TAG::7} lên https://${{ vars.STAGING_DOMAIN }}" >> "$GITHUB_STEP_SUMMARY"
+              # Trang quản trị cần mở cổng 8443 trên Azure (deploy/staging/README.md): chưa mở thì chỉ
+              # cảnh báo, cửa hàng vẫn chạy bình thường.
+              curl -fsS -o /dev/null --max-time 20 --retry 3 --retry-all-errors "https://${{ vars.STAGING_DOMAIN }}:8443/" \
+                || echo "::warning::Trang quản trị https://${{ vars.STAGING_DOMAIN }}:8443 chưa vào được: kiểm tra cổng TCP 8443 của máy ảo"
               exit 0
             fi
             sleep 10

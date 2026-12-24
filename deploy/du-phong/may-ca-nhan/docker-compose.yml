@@ -1,16 +1,18 @@
 # Phương án dự phòng A: chạy cả website trên máy Windows của mình, mở ra internet bằng
-# Cloudflare Quick Tunnel (miễn phí, không cần tài khoản, mỗi lần chạy 1 link https mới).
+# Cloudflare Quick Tunnel (miễn phí, không cần tài khoản, mỗi lần chạy 2 link https mới: cửa hàng và
+# trang quản trị).
 # Dùng khi máy ảo Azure hết credit. Chạy bằng chay-demo.bat, dừng bằng dung-demo.bat
 # (hướng dẫn: deploy/du-phong/README.md).
 #
 # Khác docker-compose.yml ở gốc repo (máy dev):
 # - Tên dự án riêng "fashionshop-demo": CSDL nằm ở volume riêng, không đụng dữ liệu máy dev.
-# - Không mở cổng MongoDB/backend ra máy. Chỉ Caddy mở cổng 8088: /api/* và /actuator/health sang
-#   backend, còn lại sang frontend, nên cả web dùng 1 địa chỉ (giống staging).
-# - Frontend build với VITE_API_BASE_URL="/": trình duyệt gọi API ở chính địa chỉ đang mở
-#   (link tunnel hay http://localhost:8088 đều chạy), không cần build lại khi link đổi.
-# - PUBLIC_URL do chay-demo.bat đặt sau khi tunnel có link; backend dùng nó cho CORS, link quay về
-#   của VNPay và link trong email quên mật khẩu.
+# - Không mở cổng MongoDB/backend ra máy. Chỉ Caddy mở cổng 8088 (cửa hàng) và 8089 (trang quản
+#   trị): /api/* và /actuator/health sang backend, còn lại sang web tương ứng (giống staging).
+# - 2 web build với VITE_API_BASE_URL="/": trình duyệt gọi API ở chính địa chỉ đang mở
+#   (link tunnel hay http://localhost:8088, :8089 đều chạy), không cần build lại khi link đổi.
+# - PUBLIC_URL (cửa hàng), ADMIN_PUBLIC_URL (trang quản trị) do chay-demo.bat đặt sau khi tunnel có
+#   link; backend dùng cho CORS, link quay về của VNPay và link trong email quên mật khẩu. Trang quản
+#   trị lấy ảnh sản phẩm từ PUBLIC_URL, đóng cứng lúc build nên link đổi là phải build lại.
 # Secret đọc từ file .env ở gốc repo (cùng file máy dev đang dùng), truyền bằng --env-file.
 name: fashionshop-demo
 
@@ -65,7 +67,7 @@ services:
     environment:
       MONGODB_URI: mongodb://mongo:27017/fashionshop?replicaSet=rs0
       ML_SERVICE_URL: http://ml-service:8000
-      CORS_ALLOWED_ORIGINS: ${PUBLIC_URL:-http://localhost:8088},http://localhost:8088
+      CORS_ALLOWED_ORIGINS: ${PUBLIC_URL:-http://localhost:8088},http://localhost:8088,${ADMIN_PUBLIC_URL:-http://localhost:8089},http://localhost:8089
       JWT_SECRET: ${JWT_SECRET:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
@@ -105,15 +107,27 @@ services:
     expose:
       - "80"
 
+  admin:
+    build:
+      context: ../../../admin
+      args:
+        VITE_API_BASE_URL: /
+        VITE_SHOP_URL: ${PUBLIC_URL:-http://localhost:8088}
+    restart: unless-stopped
+    expose:
+      - "80"
+
   caddy:
     image: caddy:2.11-alpine
     restart: unless-stopped
     ports:
       - "8088:80"
+      - "8089:81"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
     depends_on:
       - frontend
+      - admin
       - backend
 
   # Quick Tunnel: không cần tài khoản Cloudflare, link dạng https://<chữ ngẫu nhiên>.trycloudflare.com,
@@ -123,6 +137,12 @@ services:
     image: cloudflare/cloudflared:latest
     restart: "no"
     command: ["tunnel", "--no-autoupdate", "--url", "http://caddy:80"]
+
+  # Mỗi Quick Tunnel chỉ có 1 link nên trang quản trị cần tunnel riêng.
+  cloudflared-admin:
+    image: cloudflare/cloudflared:latest
+    restart: "no"
+    command: ["tunnel", "--no-autoupdate", "--url", "http://caddy:81"]
 
 volumes:
   mongo_data:

@@ -1,4 +1,4 @@
-# 4 container theo deployment diagram (docs/dac-ta-yeu-cau.md Mục 11).
+# 5 container theo deployment diagram (docs/dac-ta-yeu-cau.md Mục 11).
 # Trong mạng nội bộ Compose, các service gọi nhau bằng tên service (mongo, ml-service...),
 # không dùng localhost — localhost bên trong 1 container là chính container đó.
 services:
@@ -63,7 +63,8 @@ services:
     environment:
       MONGODB_URI: mongodb://mongo:27017/fashionshop?replicaSet=rs0
       ML_SERVICE_URL: http://ml-service:8000
-      CORS_ALLOWED_ORIGINS: http://localhost:5173,http://localhost:3000
+      # Cửa hàng (npm run dev, Docker) và trang quản trị (npm run dev, Docker).
+      CORS_ALLOWED_ORIGINS: http://localhost:5173,http://localhost:3000,http://localhost:5174,http://localhost:3001
       # Bước 2 Tuần 5: lấy từ .env, để trống thì backend tự xử lý (xem api/src/config/env.ts)
       JWT_SECRET: ${JWT_SECRET:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
@@ -106,6 +107,20 @@ services:
     # Cổng 3000 để không đụng cổng 5173 của "npm run dev" khi vẫn code frontend trên máy.
     ports:
       - "3000:80"
+    depends_on:
+      - backend
+
+  admin:
+    build:
+      context: ./admin
+      args:
+        VITE_API_BASE_URL: http://localhost:8080
+        # Trang quản trị lấy ảnh sản phẩm từ cửa hàng.
+        VITE_SHOP_URL: http://localhost:3000
+    container_name: fashionshop-admin
+    restart: unless-stopped
+    ports:
+      - "3001:80"
     depends_on:
       - backend
 
