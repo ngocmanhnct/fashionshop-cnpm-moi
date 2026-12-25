@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useConfirm } from '../hooks/useConfirm';
 import { useToast } from '../hooks/useToast';
+import { t } from '../i18n';
 import { getErrorMessage } from '../services/errorMessage';
 import { formatNumber, formatPrice } from '../services/format';
 import { PAGE_SIZE, rowNumber } from '../services/paging';
@@ -34,19 +35,19 @@ function VariantManager({ productId, variationNames, variants, readOnly, onChang
   const handleSubmit = async (payload) => {
     if (editing === 'new') await addVariant(productId, payload);
     else await updateVariant(productId, editing.id, payload);
-    showToast(editing === 'new' ? 'Đã thêm biến thể' : 'Đã lưu biến thể');
+    showToast(editing === 'new' ? t('variant.added') : t('variant.saved'));
     setEditing(null);
     setError('');
     onChanged();
   };
 
   const handleDelete = async (variant) => {
-    const title = `Xóa biến thể ${variantLabel(variant)}?`;
-    if (!(await confirm({ title, confirmLabel: 'Xóa', danger: true }))) return;
+    const title = t('variant.deleteQuestion', { variant: variantLabel(variant) });
+    if (!(await confirm({ title, confirmLabel: t('common.delete'), danger: true }))) return;
     setError('');
     try {
       await deleteVariant(productId, variant.id);
-      showToast('Đã xóa biến thể');
+      showToast(t('variant.deleted'));
       onChanged();
     } catch (err) {
       setError(getErrorMessage(err));
@@ -56,10 +57,10 @@ function VariantManager({ productId, variationNames, variants, readOnly, onChang
   return (
     <section className="variant-manager">
       <div className="variant-manager-head">
-        <h2>Biến thể</h2>
+        <h2>{t('variant.title')}</h2>
         {!readOnly && variationCount > 0 && (
           <button type="button" className="btn btn-primary" onClick={() => setEditing('new')}>
-            + Thêm biến thể
+            {t('variant.addNew')}
           </button>
         )}
       </div>
@@ -75,14 +76,14 @@ function VariantManager({ productId, variationNames, variants, readOnly, onChang
       <table className="table">
         <thead>
           <tr>
-            <th className="stt">STT</th>
+            <th className="stt">{t('common.index')}</th>
             {variationNames.map((name) => (
               <th key={name}>{name}</th>
             ))}
-            <th>Giá</th>
-            <th>Tồn kho</th>
-            <th>Mã SKU</th>
-            {!readOnly && <th className="actions">Thao tác</th>}
+            <th>{t('product.price')}</th>
+            <th>{t('product.stock')}</th>
+            <th>{t('variant.sku')}</th>
+            {!readOnly && <th className="actions">{t('common.actions')}</th>}
           </tr>
         </thead>
         <tbody>
@@ -96,9 +97,14 @@ function VariantManager({ productId, variationNames, variants, readOnly, onChang
               <td>{v.skuCode || '—'}</td>
               {!readOnly && (
                 <td className="actions">
-                  <RowAction icon="pencil" label="Sửa" onClick={() => setEditing(v)} />
+                  <RowAction icon="pencil" label={t('common.edit')} onClick={() => setEditing(v)} />
                   {variationCount > 0 && (
-                    <RowAction icon="trash" label="Xóa" danger onClick={() => handleDelete(v)} />
+                    <RowAction
+                      icon="trash"
+                      label={t('common.delete')}
+                      danger
+                      onClick={() => handleDelete(v)}
+                    />
                   )}
                 </td>
               )}

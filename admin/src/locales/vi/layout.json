@@ -1,0 +1,26 @@
+{
+  "language": "Ngôn ngữ: {{name}}",
+  "breadcrumb": "Vị trí trong trang quản trị",
+  "skipMenu": "Bỏ qua menu",
+  "openMenu": "Mở menu",
+  "collapseMenu": "Thu nhỏ menu",
+  "expandMenu": "Mở rộng menu",
+  "sections": "Các mục quản trị",
+  "closeMenu": "Đóng menu",
+  "sidebar": "Menu quản trị",
+  "darkTheme": "Giao diện tối",
+  "themeTitle": "Đổi giao diện sáng, tối",
+  "backHome": "Về bảng điều khiển",
+  "notFoundNote": "Đường dẫn này không còn hoặc đã bị gõ sai.",
+  "notFound": "Không tìm thấy trang",
+  "menu": {
+    "performance": "Hiệu quả",
+    "recommendations": "Gợi ý sản phẩm",
+    "segmentsShort": "Phân nhóm",
+    "segments": "Phân nhóm khách hàng",
+    "list": "Danh sách",
+    "sales": "Bán hàng",
+    "store": "Cửa hàng",
+    "overview": "Tổng quan"
+  }
+}

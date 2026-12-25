@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import VoucherForm from '../components/VoucherForm';
 import { useToast } from '../hooks/useToast';
+import { t } from '../i18n';
 import { createVoucher } from '../services/voucherAdminApi';
 import { emptyVoucherForm } from '../services/voucherForm';
 
@@ -13,16 +14,16 @@ function VoucherCreatePage() {
 
   const handleSubmit = async (request) => {
     const created = await createVoucher(request);
-    showToast(`Đã tạo mã ${created.code}`);
+    showToast(t('voucher.created', { code: created.code }));
     navigate('/vouchers');
   };
 
   return (
     <div>
-      <h1 className="visually-hidden">Tạo mã giảm giá</h1>
+      <h1 className="visually-hidden">{t('voucher.create')}</h1>
       <VoucherForm
-        title="Tạo mã mới"
-        submitLabel="Tạo mã"
+        title={t('voucher.createTitle')}
+        submitLabel={t('voucher.createShort')}
         initialForm={initialForm}
         onSubmit={handleSubmit}
         onCancel={() => navigate('/vouchers')}

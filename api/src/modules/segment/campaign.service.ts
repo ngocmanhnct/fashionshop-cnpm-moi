@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { withTransaction } from '../../core/db/transaction.js';
+import { coded } from '../../core/http/error-codes.js';
 import { ConflictError, InvalidRequestError, NotFoundError } from '../../core/http/errors.js';
 import { type Page, pageOf } from '../../core/http/page.js';
 import { now } from '../../core/time/clock.js';
@@ -20,8 +21,10 @@ import type { CustomerSegment } from './segment.model.js';
 import { segmentRepository } from './segment.repository.js';
 import { segmentService } from './segment.service.js';
 
-const AUTO_RUNNING =
-  'Nhóm đang có chương trình tự tặng mã. Dừng chương trình đó trước khi bật chương trình mới';
+const AUTO_RUNNING = coded(
+  'AUTO_RUNNING',
+  'Nhóm đang có chương trình tự tặng mã. Dừng chương trình đó trước khi bật chương trình mới'
+);
 
 const round1 = (value: number) => Math.round(value * 10) / 10;
 
@@ -130,7 +133,9 @@ async function createAuto(
   request: CampaignRequest
 ): Promise<CampaignResponse> {
   if (request.validDays == null) {
-    throw new InvalidRequestError('Chưa nhập số ngày khách được dùng mã');
+    throw new InvalidRequestError(
+      coded('VALID_DAYS_REQUIRED', 'Chưa nhập số ngày khách được dùng mã')
+    );
   }
   if (await campaignRepository.hasRunningAuto(segment.code)) throw new ConflictError(AUTO_RUNNING);
   const at = now();
@@ -174,8 +179,8 @@ export const campaignService = {
       if (recipients.length === 0) {
         throw new ConflictError(
           request.target === 'ALL'
-            ? 'Nhóm chưa có khách nào để tặng mã'
-            : 'Nhóm hiện không có khách cần chăm sóc'
+            ? coded('SEGMENT_EMPTY', 'Nhóm chưa có khách nào để tặng mã')
+            : coded('SEGMENT_NO_CARE', 'Nhóm hiện không có khách cần chăm sóc')
         );
       }
       const holdoutPercent = request.holdoutPercent ?? 0;
@@ -208,9 +213,12 @@ export const campaignService = {
   /** Dừng tự tặng: khách vào nhóm sau đó không nhận mã nữa, khách đã nhận vẫn dùng được. */
   async stopAuto(id: number): Promise<CampaignResponse> {
     const campaign = await campaignRepository.findById(id);
-    if (!campaign) throw new NotFoundError('Không tìm thấy chiến dịch');
+    if (!campaign)
+      throw new NotFoundError(coded('CAMPAIGN_NOT_FOUND', 'Không tìm thấy chiến dịch'));
     if (campaign.target !== 'AUTO') {
-      throw new InvalidRequestError('Chỉ dừng được chương trình tự tặng mã');
+      throw new InvalidRequestError(
+        coded('CAMPAIGN_NOT_AUTO', 'Chỉ dừng được chương trình tự tặng mã')
+      );
     }
     return (await withResults([(await campaignRepository.stopAuto(id))!]))[0];
   },
@@ -256,7 +264,8 @@ export const campaignService = {
    */
   async list(segmentCode: string | null, page: number, size: number): Promise<CampaignPage> {
     const code = (segmentCode ?? '').trim();
-    if (code.length > 20) throw new InvalidRequestError('Mã nhóm tối đa 20 ký tự');
+    if (code.length > 20)
+      throw new InvalidRequestError(coded('SEGMENT_CODE_TOO_LONG', 'Mã nhóm tối đa 20 ký tự'));
     const [{ rows, total }, latest, running] = await Promise.all([
       campaignRepository.page(code, page * size, size),
       campaignRepository.latestManual(code),

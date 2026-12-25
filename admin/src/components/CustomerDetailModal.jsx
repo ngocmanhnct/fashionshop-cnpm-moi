@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { useApiData } from '../hooks/useApiData';
+import { t } from '../i18n';
 import { getCustomer } from '../services/customerAdminApi';
 import CustomerSummary from './CustomerSummary';
 import DetailModal from './DetailModal';
@@ -11,13 +12,13 @@ function CustomerDetailModal({ id, onClose }) {
   const customer = request.data;
   return (
     <DetailModal
-      title={customer?.fullName ?? 'Chi tiết khách hàng'}
+      title={customer?.fullName ?? t('customer.details')}
       badge={customer && <SegmentBadge segment={customer.segment} />}
       request={request}
       onClose={onClose}
       actions={
         <Link to={`/customers/${id}`} className="btn btn-primary">
-          Xem lịch sử đơn hàng
+          {t('customer.viewOrders')}
         </Link>
       }
     >

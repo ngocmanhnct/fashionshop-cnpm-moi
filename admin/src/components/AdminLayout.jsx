@@ -1,4 +1,5 @@
 import { Link, Outlet, useLocation } from 'react-router';
+import { t } from '../i18n';
 import { findAdminLocation } from '../services/adminMenu';
 
 /**
@@ -12,18 +13,18 @@ function AdminLayout() {
   return (
     <section key={pathname} className="admin-content page-transition">
       {current && pathname !== '/' && (
-        <nav className="admin-breadcrumb" aria-label="Vị trí trong trang quản trị">
+        <nav className="admin-breadcrumb" aria-label={t('layout.breadcrumb')}>
           <ol>
-            <li>{current.section.title}</li>
+            <li>{t(current.section.title)}</li>
             {current.child ? (
               <>
                 <li>
-                  <Link to={current.link.to}>{current.link.label}</Link>
+                  <Link to={current.link.to}>{t(current.link.label)}</Link>
                 </li>
-                <li aria-current="page">{current.child}</li>
+                <li aria-current="page">{t(current.child)}</li>
               </>
             ) : (
-              <li aria-current="page">{current.link.label}</li>
+              <li aria-current="page">{t(current.link.label)}</li>
             )}
           </ol>
         </nav>

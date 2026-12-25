@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { coded } from '../../core/http/error-codes.js';
 import { nonBlank } from '../../core/http/schemas.js';
 import { ORDER_STATUSES } from './order.model.js';
 
@@ -15,5 +16,5 @@ export const placeOrderSchema = z.object({
 export type PlaceOrderRequest = z.infer<typeof placeOrderSchema>;
 
 export const orderStatusSchema = z.object({
-  status: z.enum(ORDER_STATUSES, { error: 'Chọn trạng thái mới' }),
+  status: z.enum(ORDER_STATUSES, { error: coded('ORDER_STATUS_REQUIRED', 'Chọn trạng thái mới') }),
 });

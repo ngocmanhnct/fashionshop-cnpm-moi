@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { t } from '../i18n';
 import Icon from './Icon';
 
 /**
@@ -33,7 +34,7 @@ function AuthField({ icon, label, note, error, type = 'text', children, ...input
           <button
             type="button"
             className="auth-field-toggle"
-            aria-label={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+            aria-label={visible ? t('auth.hidePassword') : t('auth.showPassword')}
             onClick={() => setVisible(!visible)}
           >
             <Icon name={visible ? 'eye' : 'eyeOff'} size={22} />

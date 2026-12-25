@@ -20,6 +20,24 @@ export default defineConfig([
     },
   },
   {
+    // Chữ viết thẳng trong code sẽ không đổi theo ngôn ngữ. Ba hook bỏ qua chỉ báo lỗi cho người viết code.
+    files: ['src/**/*.{js,jsx}'],
+    ignores: ['src/hooks/use{Auth,Confirm,Toast}.js'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...[
+          'JSXText[value=/[À-ỹ]/]',
+          'Literal[value=/[À-ỹ]/]',
+          'TemplateElement[value.raw=/[À-ỹ]/]',
+        ].map((selector) => ({
+          selector,
+          message: 'Chữ hiện trên trang đặt trong src/locales (cả vi và en), rồi gọi bằng t().',
+        })),
+      ],
+    },
+  },
+  {
     // Test không chạy qua Vite dev server nên không cần luật của Fast Refresh: file hỗ trợ test
     // được export cả component lẫn hàm.
     files: ['tests/**/*.{js,jsx}'],

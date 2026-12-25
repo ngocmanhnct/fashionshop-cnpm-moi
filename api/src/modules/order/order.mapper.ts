@@ -1,6 +1,7 @@
+import { refundReasonCode } from '../../clients/vnpay.client.js';
 import { toLocalDateTime } from '../../core/time/vn.js';
 import type { Account } from '../auth/account.model.js';
-import { type Order, PAYMENT_TIMEOUT_MS, type OrderStatus } from './order.model.js';
+import { type Order, PAYMENT_TIMEOUT_MS, type OrderStatus, type Refund } from './order.model.js';
 
 /** Khách còn tự hủy được không (BR-13). */
 export const customerCancellable = (s: OrderStatus) => s === 'PENDING' || s === 'PROCESSING';
@@ -32,6 +33,19 @@ export const paymentSettled = (o: Order) => o.paymentMethod === 'COD' || o.payme
 /** Hạn thanh toán của đơn ONLINE (BR-34). */
 export const paymentDeadline = (o: Order) => new Date(o.createdAt.getTime() + PAYMENT_TIMEOUT_MS);
 
+function toRefundResponse(r: Refund) {
+  const { code, params } = refundReasonCode(r.failureReason);
+  return {
+    status: r.status,
+    amount: r.amount,
+    initiatedAt: toLocalDateTime(r.initiatedAt),
+    completedAt: toLocalDateTime(r.completedAt),
+    failureReason: r.failureReason,
+    failureCode: code ?? null,
+    failureParams: params ?? null,
+  };
+}
+
 export function toOrderResponse(o: Order) {
   return {
     id: o._id,
@@ -60,15 +74,7 @@ export function toOrderResponse(o: Order) {
     updatedAt: toLocalDateTime(o.updatedAt),
     paymentDeadline: awaitingPayment(o) ? toLocalDateTime(paymentDeadline(o)) : null,
     paidAt: toLocalDateTime(o.paidAt),
-    refund: o.refund
-      ? {
-          status: o.refund.status,
-          amount: o.refund.amount,
-          initiatedAt: toLocalDateTime(o.refund.initiatedAt),
-          completedAt: toLocalDateTime(o.refund.completedAt),
-          failureReason: o.refund.failureReason,
-        }
-      : null,
+    refund: o.refund ? toRefundResponse(o.refund) : null,
   };
 }
 export type OrderResponse = ReturnType<typeof toOrderResponse>;

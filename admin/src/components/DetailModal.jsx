@@ -1,4 +1,5 @@
 import { useId, useRef } from 'react';
+import { t } from '../i18n';
 import { getErrorMessage } from '../services/errorMessage';
 import Modal from './Modal';
 
@@ -21,19 +22,19 @@ function DetailModal({ title, badge, actions, request, onClose, children }) {
         <h2 id={titleId}>{title}</h2>
         {badge}
       </div>
-      {request?.loading && <p className="muted">Đang tải...</p>}
+      {request?.loading && <p className="muted">{t('common.loading')}</p>}
       {request?.error && (
         <div className="alert alert-error">
-          <p>{getErrorMessage(request.error, 'Không tải được chi tiết')}</p>
+          <p>{getErrorMessage(request.error, t('common.detailError'))}</p>
           <button type="button" className="btn btn-ghost" onClick={request.reload}>
-            Thử lại
+            {t('common.retry')}
           </button>
         </div>
       )}
       {!request?.loading && !request?.error && children}
       <div className="detail-modal-actions">
         <button type="button" className="btn btn-ghost" onClick={onClose} ref={closeRef}>
-          Đóng
+          {t('common.close')}
         </button>
         {actions}
       </div>

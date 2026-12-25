@@ -1,0 +1,21 @@
+{
+  "nameLabel": "Name of {{noun}}",
+  "nameRequired": "Please enter the {{noun}} name",
+  "popularProducts": "Popular products",
+  "productsOnSale": "Products on sale",
+  "id": "ID of {{noun}}",
+  "edit": "Edit {{noun}}",
+  "empty": "No {{noun}} yet.",
+  "noMatch": "No matching {{noun}}.",
+  "listError": "Could not load the {{noun}} list",
+  "addNew": "+ Add {{noun}}",
+  "search": "Search {{noun}} by name",
+  "deleted": "Deleted {{noun}} \"{{name}}\"",
+  "deleteQuestion": "Delete {{noun}} \"{{name}}\"?",
+  "renamed": "Renamed to \"{{name}}\"",
+  "added": "Added {{noun}} \"{{name}}\"",
+  "brandNoun": "brand",
+  "brands": "Brands",
+  "categoryNoun": "category",
+  "categories": "Categories"
+}

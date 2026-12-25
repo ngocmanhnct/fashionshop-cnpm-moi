@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { coded } from './error-codes.js';
 
 /** Chuỗi bắt buộc, không được chỉ có khoảng trắng (như @NotBlank). */
 export function nonBlank(message: string) {
@@ -14,30 +15,39 @@ export function optionalString(max: number, message: string) {
 export const intQuery = z.coerce.number().int();
 
 /** Ngày dạng YYYY-MM-DD. */
-export const localDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { message: 'Ngày không hợp lệ' });
+export const localDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, { message: coded('DATE_INVALID', 'Ngày không hợp lệ') });
 
 /** Ngày tùy chọn, phải trước hôm nay (như @Past). */
 export const pastDate = localDate
   .refine((v) => v < new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10), {
-    message: 'Ngày sinh phải trước ngày hôm nay',
+    message: coded('BIRTHDATE_FUTURE', 'Ngày sinh phải trước ngày hôm nay'),
   })
   .nullish();
 
 export const genderSchema = z.enum(['MALE', 'FEMALE', 'OTHER']).nullish();
 
 /** Mật khẩu mới (BR-02): 8–72 ký tự, tối đa 72 byte UTF-8, có chữ cái và chữ số. */
-export const newPassword = nonBlank('Mật khẩu mới không được để trống')
+export const newPassword = nonBlank(
+  coded('NEW_PASSWORD_REQUIRED', 'Mật khẩu mới không được để trống')
+)
   .refine((v) => v.length >= 8 && v.length <= 72, {
-    message: 'Mật khẩu phải từ 8 đến 72 ký tự',
+    message: coded('PASSWORD_LENGTH', 'Mật khẩu phải từ 8 đến 72 ký tự'),
   })
   .refine((v) => Buffer.byteLength(v, 'utf8') <= 72, {
-    message: 'Mật khẩu quá dài: tối đa 72 byte (chữ có dấu tính 2-3 byte)',
+    message: coded(
+      'PASSWORD_TOO_LONG',
+      'Mật khẩu quá dài: tối đa 72 byte (chữ có dấu tính 2-3 byte)'
+    ),
   })
   .refine((v) => /\p{L}/u.test(v) && /\d/.test(v), {
-    message: 'Mật khẩu phải có ít nhất 1 chữ cái và 1 chữ số',
+    message: coded('PASSWORD_WEAK', 'Mật khẩu phải có ít nhất 1 chữ cái và 1 chữ số'),
   });
 
 /** Email bắt buộc, đúng định dạng, tối đa 255 ký tự. */
-export const emailSchema = nonBlank('Email không được để trống')
-  .refine((v) => /^[^\s@]+@[^\s@]+$/.test(v.trim()), { message: 'Email không đúng định dạng' })
-  .refine((v) => v.length <= 255, { message: 'Email tối đa 255 ký tự' });
+export const emailSchema = nonBlank(coded('EMAIL_REQUIRED', 'Email không được để trống'))
+  .refine((v) => /^[^\s@]+@[^\s@]+$/.test(v.trim()), {
+    message: coded('EMAIL_INVALID', 'Email không đúng định dạng'),
+  })
+  .refine((v) => v.length <= 255, { message: coded('EMAIL_TOO_LONG', 'Email tối đa 255 ký tự') });

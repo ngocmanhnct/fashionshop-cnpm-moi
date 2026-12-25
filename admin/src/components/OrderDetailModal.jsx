@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { useApiData } from '../hooks/useApiData';
+import { t } from '../i18n';
 import { getAdminOrder } from '../services/orderAdminApi';
 import {
   formatDateTime,
@@ -18,7 +19,7 @@ function OrderDetailModal({ id, onClose }) {
   const order = detail?.order;
   return (
     <DetailModal
-      title={`Đơn #${id}`}
+      title={t('order.title', { id })}
       badge={
         order && (
           <span className={`status status-${order.status.toLowerCase()}`}>
@@ -32,7 +33,7 @@ function OrderDetailModal({ id, onClose }) {
         order &&
         needsHandling(order.status, order.refund?.status) && (
           <Link to={`/orders/${id}`} className="btn btn-primary">
-            Xử lý đơn
+            {t('order.handle')}
           </Link>
         )
       }
@@ -40,11 +41,14 @@ function OrderDetailModal({ id, onClose }) {
       {order && (
         <>
           <p className="muted small">
-            Đặt lúc {formatDateTime(order.createdAt)} · {PAYMENT_METHOD_LABELS[order.paymentMethod]}{' '}
-            · Cập nhật {formatDateTime(order.updatedAt)}
+            {t('order.summary', {
+              createdAt: formatDateTime(order.createdAt),
+              paymentMethod: PAYMENT_METHOD_LABELS[order.paymentMethod],
+              updatedAt: formatDateTime(order.updatedAt),
+            })}
           </p>
           <section className="checkout-section">
-            <h2>Khách hàng</h2>
+            <h2>{t('customer.customer')}</h2>
             <p>
               <strong>{detail.customerName}</strong> · {detail.customerEmail}
             </p>

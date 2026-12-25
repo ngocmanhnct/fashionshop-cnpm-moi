@@ -53,6 +53,10 @@ từng trang. Thêm biến màu mới thì khai cả 2 khối.
   sáng 2 biến bằng nhau nên dùng nhầm chỉ lộ ra ở giao diện tối. Nút trắng trên nền tím dùng `--on-primary`.
 - Công tắc `components/ThemeSwitch.jsx` nằm ngoài cùng bên phải thanh trên cùng, ở trang đăng nhập, đăng ký thì ở góc
   phải trên. Chưa bấm thì theo cài đặt của máy, bấm rồi thì nhớ trong `localStorage` (`services/theme.js`).
+- Nút chọn ngôn ngữ `components/LanguageSwitch.jsx` (chỉ trang quản trị) nằm ngay bên trái công tắc sáng/tối, chỉ có
+  hình cờ, không kèm chữ: cờ của ngôn ngữ đang dùng và mũi tên. Bấm vào thì sổ xuống cờ của mọi ngôn ngữ, cờ đang dùng
+  ở trên cùng, các cờ khác ở dưới và mờ. Cờ vẽ bằng SVG vì Windows không có biểu tượng cảm xúc hình cờ; màu cờ là các
+  biến `--flag-*`, giống nhau ở 2 giao diện.
 - `index.html` có đoạn script đặt `data-theme` trước khi trang vẽ, dùng chung khóa với `services/theme.js`.
 - Ảnh H&M dính sẵn nền trắng nên vẫn là khung sáng trong thẻ tối, chỉ hạ độ sáng 10% (`--photo-filter`).
 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from '../i18n';
 import RowAction from './RowAction';
 
 /**
@@ -46,14 +47,14 @@ function Pagination({ page, totalPages, onChange }) {
     <div className="pagination">
       <RowAction
         icon="chevronLeft"
-        label="Trang trước"
+        label={t('common.previousPage')}
         disabled={page === 0}
         onClick={() => onChange(page - 1)}
       />
       <form className="page-jump muted" onSubmit={handleSubmit} noValidate>
-        Trang
+        {t('common.page')}
         <input
-          aria-label="Số trang"
+          aria-label={t('common.pageNumber')}
           aria-invalid={invalid || undefined}
           autoComplete="off"
           enterKeyHint="go"
@@ -66,13 +67,13 @@ function Pagination({ page, totalPages, onChange }) {
       </form>
       <RowAction
         icon="chevronRight"
-        label="Trang sau"
+        label={t('common.nextPage')}
         disabled={page + 1 >= totalPages}
         onClick={() => onChange(page + 1)}
       />
       {invalid && (
         <p className="field-error" role="alert">
-          Nhập số trang từ 1 đến {totalPages}
+          {t('common.pageRange', { totalPages })}
         </p>
       )}
     </div>

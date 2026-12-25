@@ -1,23 +1,23 @@
-// Nhãn tiếng Việt cho trạng thái đơn hàng (BR-12) và phương thức thanh toán.
+import { labels } from '../i18n';
 
-export const ORDER_STATUS_LABELS = {
-  PENDING: 'Chờ xử lý',
-  PROCESSING: 'Đang xử lý',
-  SHIPPING: 'Đang giao',
-  DELIVERED: 'Đã giao',
-  CANCELLED: 'Đã hủy',
-};
+// Nhãn của trạng thái đơn hàng (BR-12) và phương thức thanh toán.
+
+export const ORDER_STATUS_LABELS = labels('order.status', [
+  'PENDING',
+  'PROCESSING',
+  'SHIPPING',
+  'DELIVERED',
+  'CANCELLED',
+]);
 
 /** Đơn còn việc cho Quản trị viên: chưa kết thúc, hoặc hoàn tiền tự động thất bại (BR-28). */
 export function needsHandling(status, refundStatus) {
   return !['DELIVERED', 'CANCELLED'].includes(status) || refundStatus === 'FAILED';
 }
 
-export const PAYMENT_METHOD_LABELS = {
-  COD: 'Thanh toán khi nhận hàng',
-  ONLINE: 'Thanh toán online',
-};
+export const PAYMENT_METHOD_LABELS = labels('payment.method', ['COD', 'ONLINE']);
 
+// Ngày/tháng/năm và giờ 24 tiếng ở cả 2 ngôn ngữ.
 const DATE = new Intl.DateTimeFormat('vi-VN', {
   day: '2-digit',
   month: '2-digit',
@@ -32,14 +32,10 @@ export function formatDateTime(value) {
   return `${DATE.format(date)} ${TIME.format(date)}`;
 }
 
-export const PAYMENT_STATUS_LABELS = {
-  PENDING: 'Chờ thanh toán',
-  PAID: 'Đã thanh toán',
-  FAILED: 'Chưa thanh toán (đã hủy)',
-};
+export const PAYMENT_STATUS_LABELS = labels('payment.status', ['PENDING', 'PAID', 'FAILED']);
 
-export const REFUND_STATUS_LABELS = {
-  PROCESSING: 'Đang hoàn tiền',
-  COMPLETED: 'Đã hoàn tiền',
-  FAILED: 'Hoàn tiền thất bại',
-};
+export const REFUND_STATUS_LABELS = labels('payment.refundStatus', [
+  'PROCESSING',
+  'COMPLETED',
+  'FAILED',
+]);

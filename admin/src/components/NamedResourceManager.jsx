@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useApiData } from '../hooks/useApiData';
 import { useConfirm } from '../hooks/useConfirm';
 import { useToast } from '../hooks/useToast';
+import { t } from '../i18n';
 import { getErrorMessage } from '../services/errorMessage';
 import { rowNumber } from '../services/paging';
 import NamedDetailModal from './NamedDetailModal';
@@ -51,21 +52,21 @@ function NamedResourceManager({ title, noun, api, loadProducts }) {
 
   const handleCreate = async (name) => {
     await api.create(name);
-    finish(`Đã thêm ${noun} "${name}"`);
+    finish(t('catalog.added', { noun, name }));
   };
 
   const handleRename = async (name) => {
     await api.rename(dialog.item.id, name);
-    finish(`Đã đổi tên thành "${name}"`);
+    finish(t('catalog.renamed', { name }));
   };
 
   const handleDelete = async (item) => {
-    const title = `Xóa ${noun} "${item.name}"?`;
-    if (!(await confirm({ title, confirmLabel: 'Xóa', danger: true }))) return;
+    const title = t('catalog.deleteQuestion', { noun, name: item.name });
+    if (!(await confirm({ title, confirmLabel: t('common.delete'), danger: true }))) return;
     setError('');
     try {
       await api.remove(item.id);
-      showToast(`Đã xóa ${noun} "${item.name}"`);
+      showToast(t('catalog.deleted', { noun, name: item.name }));
       // Vừa xóa dòng cuối cùng của trang thì lùi về trang trước.
       if (page > 0 && result.content.length === 1) changePage(page - 1);
       else reload();
@@ -81,8 +82,8 @@ function NamedResourceManager({ title, noun, api, loadProducts }) {
         <SearchForm onSubmit={handleSearch} onReset={() => setFilters(DEFAULT_FILTERS)}>
           <input
             name="keyword"
-            aria-label={`Tìm ${noun} theo tên`}
-            placeholder="Tìm theo tên"
+            aria-label={t('catalog.search', { noun })}
+            placeholder={t('common.searchByName')}
             defaultValue={keyword}
           />
         </SearchForm>
@@ -91,7 +92,7 @@ function NamedResourceManager({ title, noun, api, loadProducts }) {
           className="btn btn-primary"
           onClick={() => setDialog({ mode: 'add' })}
         >
-          + Thêm {noun}
+          {t('catalog.addNew', { noun })}
         </button>
       </div>
       {dialog?.mode === 'view' && (
@@ -114,22 +115,22 @@ function NamedResourceManager({ title, noun, api, loadProducts }) {
       {error && <p className="alert alert-error">{error}</p>}
       {loadError && (
         <div className="alert alert-error">
-          <p>{getErrorMessage(loadError, `Không tải được danh sách ${noun}`)}</p>
+          <p>{getErrorMessage(loadError, t('catalog.listError', { noun }))}</p>
           <button type="button" className="btn btn-ghost" onClick={reload}>
-            Thử lại
+            {t('common.retry')}
           </button>
         </div>
       )}
-      {!result && !loadError && <p className="muted">Đang tải...</p>}
+      {!result && !loadError && <p className="muted">{t('common.loading')}</p>}
 
       {result && (
         <>
           <table className="table">
             <thead>
               <tr>
-                <th className="stt">STT</th>
-                <th>Tên</th>
-                <th className="actions">Thao tác</th>
+                <th className="stt">{t('common.index')}</th>
+                <th>{t('common.name')}</th>
+                <th className="actions">{t('common.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -149,17 +150,22 @@ function NamedResourceManager({ title, noun, api, loadProducts }) {
                   <td className="actions">
                     <RowAction
                       icon="pencil"
-                      label="Sửa"
+                      label={t('common.edit')}
                       onClick={() => setDialog({ mode: 'edit', item })}
                     />
-                    <RowAction icon="trash" label="Xóa" danger onClick={() => handleDelete(item)} />
+                    <RowAction
+                      icon="trash"
+                      label={t('common.delete')}
+                      danger
+                      onClick={() => handleDelete(item)}
+                    />
                   </td>
                 </tr>
               ))}
               {result.totalElements === 0 && (
                 <tr>
                   <td colSpan={3} className="muted">
-                    {keyword ? `Không có ${noun} nào khớp.` : `Chưa có ${noun} nào.`}
+                    {keyword ? t('catalog.noMatch', { noun }) : t('catalog.empty', { noun })}
                   </td>
                 </tr>
               )}

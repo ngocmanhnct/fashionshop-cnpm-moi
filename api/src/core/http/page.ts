@@ -1,5 +1,5 @@
 import type { Request } from 'express';
-import { AppError } from './errors.js';
+import { InvalidParamError } from './errors.js';
 
 /** Một trang kết quả, cùng dạng PageResponse của bản Spring. */
 export interface Page<T> {
@@ -20,7 +20,7 @@ function intParam(req: Request, name: string, fallback: number): number {
   if (raw === undefined || raw === '') return fallback;
   const value = Number(raw);
   if (typeof raw !== 'string' || !Number.isInteger(value)) {
-    throw new AppError(400, `Giá trị của tham số ${name} không hợp lệ`);
+    throw new InvalidParamError(name);
   }
   return value;
 }
@@ -40,7 +40,7 @@ export function optionalInt(req: Request, name: string): number | null {
   if (raw === undefined || raw === '') return null;
   const value = Number(raw);
   if (typeof raw !== 'string' || !Number.isSafeInteger(value)) {
-    throw new AppError(400, `Giá trị của tham số ${name} không hợp lệ`);
+    throw new InvalidParamError(name);
   }
   return value;
 }
@@ -54,7 +54,7 @@ export function intList(req: Request, name: string): number[] {
     .filter(Boolean)
     .map(Number);
   if (values.some((v) => !Number.isSafeInteger(v))) {
-    throw new AppError(400, `Giá trị của tham số ${name} không hợp lệ`);
+    throw new InvalidParamError(name);
   }
   return [...new Set(values)];
 }
@@ -63,7 +63,7 @@ export function intList(req: Request, name: string): number[] {
 export function optionalString(req: Request, name: string): string | null {
   const raw = req.query[name];
   if (raw === undefined) return null;
-  if (typeof raw !== 'string') throw new AppError(400, `Giá trị của tham số ${name} không hợp lệ`);
+  if (typeof raw !== 'string') throw new InvalidParamError(name);
   return raw;
 }
 
@@ -73,7 +73,7 @@ export function boolParam(req: Request, name: string, fallback: boolean): boolea
   if (raw === undefined || raw === '') return fallback;
   if (raw === 'true') return true;
   if (raw === 'false') return false;
-  throw new AppError(400, `Giá trị của tham số ${name} không hợp lệ`);
+  throw new InvalidParamError(name);
 }
 
 /** Đọc tham số enum. */
@@ -86,7 +86,7 @@ export function enumParam<T extends string>(
   const raw = req.query[name];
   if (raw === undefined || raw === '') return fallback;
   if (typeof raw !== 'string' || !values.includes(raw as T)) {
-    throw new AppError(400, `Giá trị của tham số ${name} không hợp lệ`);
+    throw new InvalidParamError(name);
   }
   return raw as T;
 }
@@ -100,6 +100,6 @@ export function dateParam(req: Request, name: string): string | null {
     const date = new Date(`${raw}T00:00:00Z`);
     return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === raw;
   };
-  if (!valid()) throw new AppError(400, `Giá trị của tham số ${name} không hợp lệ`);
+  if (!valid()) throw new InvalidParamError(name);
   return raw as string;
 }

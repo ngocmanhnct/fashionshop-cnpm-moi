@@ -1,0 +1,21 @@
+{
+  "nameLabel": "Tên {{noun}}",
+  "nameRequired": "Vui lòng nhập tên {{noun}}",
+  "popularProducts": "Sản phẩm phổ biến",
+  "productsOnSale": "Sản phẩm đang bán",
+  "id": "Mã {{noun}}",
+  "edit": "Sửa {{noun}}",
+  "empty": "Chưa có {{noun}} nào.",
+  "noMatch": "Không có {{noun}} nào khớp.",
+  "listError": "Không tải được danh sách {{noun}}",
+  "addNew": "+ Thêm {{noun}}",
+  "search": "Tìm {{noun}} theo tên",
+  "deleted": "Đã xóa {{noun}} \"{{name}}\"",
+  "deleteQuestion": "Xóa {{noun}} \"{{name}}\"?",
+  "renamed": "Đã đổi tên thành \"{{name}}\"",
+  "added": "Đã thêm {{noun}} \"{{name}}\"",
+  "brandNoun": "thương hiệu",
+  "brands": "Thương hiệu",
+  "categoryNoun": "danh mục",
+  "categories": "Danh mục"
+}

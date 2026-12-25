@@ -53,6 +53,15 @@ Module nhỏ có thể gộp controller vào routes. Controller không gọi th�
 
 Test ở `api/tests/`, chia thư mục giống `src/`, gọi API thật qua supertest trên MongoDB tạm (`mongodb-memory-server`, replica set nên giao dịch chạy thật). Mỗi file test 1 CSDL riêng, dữ liệu xóa trước mỗi ca. Cố định thời gian bằng `setNow`, dữ liệu mẫu ở `tests/fixtures.ts`, `tests/shop.ts`.
 
+### 1.5 Câu báo lỗi
+
+*Thêm 25/12/2026.* Câu báo lỗi viết tiếng Việt, kèm mã để trang quản trị dịch sang tiếng Anh (US-27). Phản hồi có `detail` và `code`, lỗi từng trường có `errors` và `errorCodes`; cửa hàng chỉ dùng câu tiếng Việt.
+
+- Câu cố định: bọc bằng `coded('PRODUCT_NOT_FOUND', 'Không tìm thấy sản phẩm')` (`core/http/error-codes.ts`), dùng được cả trong lược đồ Zod.
+- Câu có số liệu xen giữa: truyền `{ code: 'SKU_TAKEN', params: { sku } }` vào lớp lỗi.
+- Câu lưu vào CSDL rồi mới hiện (lý do hoàn tiền thất bại): khai `coded` ở hằng số đầu file. Mã tra theo câu lúc đọc lại, khai trong hàm thì sau khi khởi động lại sẽ không tra được.
+- Thêm mã thì thêm câu tiếng Anh vào `admin/src/locales/en/server.json`; thiếu hoặc thừa câu thì test của `admin/` đỏ. Lỗi chỉ khách ở cửa hàng gặp thì không cần mã.
+
 ---
 
 ## 2. React (`frontend/`, `admin/`)
@@ -69,7 +78,8 @@ src/
 ├── services/       # Gọi REST API — mỗi file bọc đúng 1 nhóm endpoint đã định nghĩa ở
 │                   # dac-ta-yeu-cau.md Mục 9 (authApi.js → POST /api/auth/login,
 │                   # orderApi.js → POST /api/orders...)
-└── context/        # React Context (vd AuthContext lưu JWT — hết hạn 24h, NFR-03)
+├── context/        # React Context (vd AuthContext lưu JWT — hết hạn 24h, NFR-03)
+└── locales/        # Chỉ admin/: chữ tiếng Việt, tiếng Anh hiện trên trang (Mục 2.7)
 ```
 
 Test nằm ở thư mục riêng `frontend/tests/`, chia thư mục con giống `src/` (`tests/services/`, `tests/hooks/`, `tests/context/`, `tests/components/`, `tests/pages/`), xem Mục 2.5. Test E2E (Playwright) ở `frontend/e2e/`, xem Mục 2.6.
@@ -198,6 +208,17 @@ npm run test:e2e
 - Mỗi test tự tạo tài khoản khách mới (email `@e2e.test`, mật khẩu ngẫu nhiên) và chuẩn bị dữ liệu qua REST API (`e2e/helpers.js`); chỉ bước đang kiểm tra mới đi qua giao diện. Nhờ vậy test chạy song song, chạy lại nhiều lần trên cùng CSDL vẫn đúng. Mỗi lần chạy đặt vài đơn COD thật nên tồn kho sản phẩm được chọn giảm dần: chạy trên CSDL dev chứ không trên dữ liệu cần giữ.
 - Tìm phần tử theo cách người dùng thấy như Mục 2.5; hộp hỏi lại (`ConfirmDialog`) tìm bằng `page.getByRole('alertdialog')` rồi bấm nút bên trong; ở Vitest dùng `answerConfirm` (`tests/confirmDialog.js`).
 - Test đỏ: báo cáo ở `playwright-report/` của web đó (`npx playwright show-report`), ảnh chụp và trace ở `test-results/` (`npx playwright show-trace <file trace.zip>`). Trên CI, các thư mục này là artifact `playwright-report` của job "Docker images".
+
+### 2.7 Hai ngôn ngữ (chỉ `admin/`)
+
+*Thêm 25/12/2026.* Trang quản trị có tiếng Việt (mặc định) và tiếng Anh, dùng `i18next` + `react-i18next`, cấu hình ở `admin/src/i18n.js`. Cửa hàng chỉ có tiếng Việt.
+
+- Chữ hiện trên trang đặt ở `src/locales/vi/<khu vực>.json` và `src/locales/en/<khu vực>.json`, code gọi `t('order.title', { id })`. ESLint báo lỗi khi `src/` có chữ tiếng Việt viết thẳng, `tests/i18n.test.js` đỏ khi 2 từ điển lệch khóa hoặc thiếu khóa đang dùng.
+- `t()` gọi lúc vẽ hoặc lúc xử lý thao tác, không gán vào hằng số ngoài hàm vì chữ sẽ không đổi theo ngôn ngữ. Bảng nhãn theo mã dùng `labels('order.status', ['PENDING', ...])`.
+- Câu có số đếm: truyền `count`; tiếng Anh viết 2 khóa `_one` và `_other`, tiếng Việt 1 khóa. Số cần định dạng thì truyền thêm `n: formatNumber(count)`.
+- Câu có phần in đậm hay liên kết dùng `<Trans>`, không ghép từ nhiều đoạn chữ vì thứ tự từ của 2 ngôn ngữ khác nhau.
+- Số, tiền, ngày định dạng qua `services/format.js` và `formatDateTime`, không tự tạo `Intl.NumberFormat` trong trang.
+- Chữ backend gửi sẵn dịch theo mã trong `src/locales/en/server.json`: lỗi (Mục 1.5) và nhóm khách hàng. Đổi tên, mô tả nhóm ở `ml-service/app/segmentation/model.py` hay mục tiêu ở `api/src/modules/segment/segment-playbook.ts` thì sửa cả file này.
 
 ---
 

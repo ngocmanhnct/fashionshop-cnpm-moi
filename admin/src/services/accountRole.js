@@ -1,4 +1,4 @@
-const WRONG_ROLE = 'Tài khoản này không có quyền quản trị.';
+import { t } from '../i18n';
 
 /**
  * Trang này chỉ dành cho quản trị viên: tài khoản vai trò khác thì ném lỗi cùng dạng lỗi 403 của
@@ -7,7 +7,8 @@ const WRONG_ROLE = 'Tài khoản này không có quyền quản trị.';
  */
 export function assertRole(account) {
   if (account.role === 'ADMIN') return;
-  const error = new Error(WRONG_ROLE);
-  error.response = { status: 403, data: { detail: WRONG_ROLE } };
+  const detail = t('auth.wrongRole');
+  const error = new Error(detail);
+  error.response = { status: 403, data: { detail } };
   throw error;
 }

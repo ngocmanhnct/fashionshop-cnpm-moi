@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Trans } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import CustomerDetailModal from '../components/CustomerDetailModal';
 import DetailTrigger from '../components/DetailTrigger';
@@ -10,6 +11,7 @@ import VoucherForm from '../components/VoucherForm';
 import { useApiData } from '../hooks/useApiData';
 import { useConfirm } from '../hooks/useConfirm';
 import { useToast } from '../hooks/useToast';
+import { t } from '../i18n';
 import {
   createCampaign,
   getCampaigns,
@@ -17,32 +19,15 @@ import {
   getSegmentProfile,
   stopCampaign,
 } from '../services/customerAdminApi';
+import { AGE_LABELS, GENDER_LABELS, segmentText, TARGET_LABELS } from '../services/customerLabels';
 import { getErrorMessage } from '../services/errorMessage';
-import { formatNumber, formatPrice } from '../services/format';
+import { formatDecimal, formatNumber, formatPrice } from '../services/format';
 import { formatDateTime } from '../services/orderLabels';
 import { rowNumber } from '../services/paging';
 import { autoVoucherForm, suggestedVoucherForm } from '../services/voucherForm';
 import { describeDiscount, VOUCHER_STATUS_LABELS } from '../services/voucherLabels';
 
-const DECIMAL = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
 const SEGMENT_CODE_PATTERN = /^[A-Z][A-Z0-9_]{0,29}$/;
-
-const GENDER_LABELS = { MALE: 'Nam', FEMALE: 'Nữ', OTHER: 'Khác', UNKNOWN: 'Chưa khai' };
-const AGE_LABELS = {
-  UNDER_18: 'Dưới 18',
-  '18_24': '18–24',
-  '25_34': '25–34',
-  '35_44': '35–44',
-  '45_54': '45–54',
-  '55_PLUS': 'Từ 55',
-  UNKNOWN: 'Chưa khai',
-};
-
-const TARGET_LABELS = {
-  ALL: 'Cả nhóm',
-  CARE: 'Khách cần chăm sóc',
-  AUTO: 'Khách mới vào nhóm (tự động)',
-};
 
 /**
  * Trang quản trị /segments/:code (US-25): hồ sơ 1 nhóm khách hàng. Tóm tắt nhóm bằng doanh
@@ -62,14 +47,14 @@ function SegmentProfile({ code }) {
   const [campaignPage, setCampaignPage] = useState(0);
   const campaigns = useApiData(`${code}:${campaignPage}`, () => getCampaigns(code, campaignPage));
 
-  if (loading) return <p className="muted">Đang tải hồ sơ nhóm...</p>;
+  if (loading) return <p className="muted">{t('segment.loading')}</p>;
   if (error) {
     if (error.response?.status === 404) return <SegmentNotFound />;
     return (
       <div className="alert alert-error">
-        <p>{getErrorMessage(error, 'Không tải được hồ sơ nhóm')}</p>
+        <p>{getErrorMessage(error, t('segment.loadError'))}</p>
         <button type="button" className="btn btn-ghost" onClick={reload}>
-          Thử lại
+          {t('common.retry')}
         </button>
       </div>
     );
@@ -79,95 +64,111 @@ function SegmentProfile({ code }) {
     <div className="segment-profile">
       <div className="page-header">
         <div>
-          <p className="eyebrow">Hồ sơ nhóm</p>
-          <h1>{profile.name}</h1>
+          <p className="eyebrow">{t('segment.profile')}</p>
+          <h1>{segmentText(profile.code, 'name', profile.name)}</h1>
         </div>
         <Link to={`/customers?segment=${profile.code}`} className="btn btn-ghost">
-          Xem khách trong nhóm
+          {t('segment.viewCustomers')}
         </Link>
       </div>
-      {profile.description && <p className="muted">{profile.description}</p>}
+      {profile.description && (
+        <p className="muted">{segmentText(profile.code, 'description', profile.description)}</p>
+      )}
 
       <NextAction profile={profile} campaigns={campaigns} />
 
-      <h2 className="visually-hidden">Số liệu chính</h2>
+      <h2 className="visually-hidden">{t('segment.keyFigures')}</h2>
       <dl className="stat-tiles">
         <StatTile
-          label="Khách hàng"
+          label={t('customer.customers')}
           value={formatNumber(profile.customerCount)}
-          note={`${DECIMAL.format(profile.customerShare)}% khách đã phân nhóm`}
+          note={t('segment.customerShare', {
+            customerShare: formatDecimal(profile.customerShare),
+          })}
         />
         <StatTile
-          label="Doanh thu"
+          label={t('common.revenue')}
           value={formatPrice(profile.revenue)}
-          note={`${DECIMAL.format(profile.revenueShare)}% doanh thu các nhóm`}
+          note={t('segment.revenueShare', { revenueShare: formatDecimal(profile.revenueShare) })}
         />
         <StatTile
-          label="Giá trị đơn trung bình"
+          label={t('dashboard.averageOrder')}
           value={formatPrice(profile.avgOrderValue)}
-          note={`${formatNumber(profile.deliveredOrders)} đơn Đã giao`}
+          note={t('segment.deliveredCount', {
+            count: profile.deliveredOrders,
+            n: formatNumber(profile.deliveredOrders),
+          })}
         />
         <StatTile
-          label="Nhịp mua"
+          label={t('segment.interval')}
           value={
             profile.avgPurchaseIntervalDays == null
-              ? 'Chưa có'
-              : `${DECIMAL.format(profile.avgPurchaseIntervalDays)} ngày`
+              ? t('segment.noData')
+              : t('common.days', {
+                  count: profile.avgPurchaseIntervalDays,
+                  n: formatDecimal(profile.avgPurchaseIntervalDays),
+                })
           }
           note={
             profile.repeatCustomers > 0
-              ? `Giữa 2 đơn liên tiếp, tính trên ${formatNumber(profile.repeatCustomers)} khách mua từ 2 đơn`
-              : 'Chưa khách nào mua từ 2 đơn'
+              ? t('segment.intervalNote', {
+                  count: profile.repeatCustomers,
+                  n: formatNumber(profile.repeatCustomers),
+                })
+              : t('segment.noRepeat')
           }
         />
         <StatTile
-          label="Gắn bó trung bình"
-          value={`${DECIMAL.format(profile.avgTenureDays)} ngày`}
-          note="Kể từ đơn Đã giao đầu tiên"
+          label={t('segment.tenure')}
+          value={t('common.days', {
+            count: profile.avgTenureDays,
+            n: formatDecimal(profile.avgTenureDays),
+          })}
+          note={t('segment.tenureNote')}
         />
       </dl>
 
       <div className="profile-panels">
         <section className="checkout-section">
-          <h2>Danh mục mua nhiều</h2>
+          <h2>{t('segment.topCategories')}</h2>
           {profile.topCategories.length === 0 ? (
-            <p className="muted small">Khách trong nhóm chưa mua sản phẩm nào.</p>
+            <p className="muted small">{t('segment.noProducts')}</p>
           ) : (
             <ShareBars
-              label="Danh mục mua nhiều"
+              label={t('segment.topCategories')}
               rows={profile.topCategories.map((c) => ({
                 key: c.name,
                 label: c.name,
                 count: c.quantity,
                 share: c.share,
-                unit: 'sản phẩm',
+                unit: 'common.products',
               }))}
             />
           )}
         </section>
         <section className="checkout-section">
-          <h2>Giới tính</h2>
+          <h2>{t('customer.genderTitle')}</h2>
           <ShareBars
-            label="Giới tính"
+            label={t('customer.genderTitle')}
             rows={profile.genders.map((g) => ({
               key: g.key,
               label: GENDER_LABELS[g.key] ?? g.key,
               count: g.count,
               share: g.share,
-              unit: 'khách',
+              unit: 'common.customers',
             }))}
           />
         </section>
         <section className="checkout-section">
-          <h2>Độ tuổi</h2>
+          <h2>{t('segment.age')}</h2>
           <ShareBars
-            label="Độ tuổi"
+            label={t('segment.age')}
             rows={profile.ageGroups.map((a) => ({
               key: a.key,
               label: AGE_LABELS[a.key] ?? a.key,
               count: a.count,
               share: a.share,
-              unit: 'khách',
+              unit: 'common.customers',
             }))}
           />
         </section>
@@ -212,29 +213,31 @@ function NextAction({ profile, campaigns }) {
     setTarget(null);
     showToast(
       auto
-        ? `Đã bật tự tặng mã ${campaign.voucher.code}: khách vào nhóm từ bây giờ nhận mã trong ` +
-            'vòng 1 phút, thấy ở mục "Ưu đãi của bạn" và khi thanh toán.'
-        : `Đã tặng mã ${campaign.voucher.code} cho ${formatNumber(campaign.recipientCount)} ` +
-            'khách. Khách thấy mã ở mục "Ưu đãi của bạn" và khi thanh toán.'
+        ? t('campaign.autoStarted', { code: campaign.voucher.code })
+        : t('campaign.sent', {
+            count: campaign.recipientCount,
+            code: campaign.voucher.code,
+            recipientCount: formatNumber(campaign.recipientCount),
+          })
     );
     campaigns.reload();
   };
 
   const handleStop = async () => {
     const accepted = await confirm({
-      title: `Dừng tự tặng mã ${running.voucher.code}?`,
-      message: 'Khách đã nhận vẫn dùng được.',
-      confirmLabel: 'Dừng tự tặng',
+      title: t('campaign.stopQuestion', { code: running.voucher.code }),
+      message: t('campaign.stopNote'),
+      confirmLabel: t('campaign.stop'),
       danger: true,
     });
     if (!accepted) return;
     setStopError('');
     try {
       await stopCampaign(running.id);
-      showToast(`Đã dừng tự tặng mã ${running.voucher.code}`);
+      showToast(t('campaign.stopped', { code: running.voucher.code }));
       campaigns.reload();
     } catch (err) {
-      setStopError(getErrorMessage(err, 'Không dừng được chương trình'));
+      setStopError(getErrorMessage(err, t('campaign.stopError')));
     }
   };
 
@@ -251,48 +254,63 @@ function NextAction({ profile, campaigns }) {
 
   return (
     <section className="checkout-section next-action" aria-labelledby="next-action-title">
-      <p className="eyebrow">Việc nên làm với nhóm này</p>
-      <h2 id="next-action-title">{suggestion.goal}</h2>
-      <p className="small">{suggestion.reason}</p>
+      <p className="eyebrow">{t('campaign.nextAction')}</p>
+      <h2 id="next-action-title">{segmentText(profile.code, 'goal', suggestion.goal)}</h2>
+      <p className="small">{segmentText(profile.code, 'reason', suggestion.reason)}</p>
       <p className="next-action-offer">
-        Ưu đãi gợi ý: <strong>{describeDiscount(suggestion)}</strong>
-        {suggestion.minOrderAmount > 0 && <> cho đơn từ {formatPrice(suggestion.minOrderAmount)}</>}
-        , dùng trong {suggestion.validDays} ngày, gửi cho{' '}
-        {suggestion.target === 'CARE' ? 'khách cần chăm sóc' : 'cả nhóm'}.
+        <Trans
+          i18nKey="campaign.offer"
+          values={{
+            discount: describeDiscount(suggestion),
+            minOrder:
+              suggestion.minOrderAmount > 0
+                ? t('campaign.offerMinOrder', { amount: formatPrice(suggestion.minOrderAmount) })
+                : '',
+            validDays: suggestion.validDays,
+            target: t(`campaign.offerTarget.${suggestion.target}`),
+          }}
+          components={{ b: <strong /> }}
+        />
       </p>
       <div className="next-action-buttons">
-        {giftButton('CARE', 'Tặng mã cho khách cần chăm sóc', careCount)}
-        {giftButton('ALL', 'Tặng mã cho cả nhóm', customerCount)}
+        {giftButton('CARE', t('campaign.giveCare'), careCount)}
+        {giftButton('ALL', t('campaign.giveAll'), customerCount)}
       </div>
       <div className="next-action-auto">
-        <h3>Tự tặng cho khách mới vào nhóm</h3>
+        <h3>{t('campaign.autoTitle')}</h3>
         {running ? (
           <>
             <p className="small">
-              <span className="status status-active">Đang chạy</span> Mã{' '}
-              <strong className="voucher-code">{running.voucher.code}</strong> (
-              {describeDiscount(running.voucher)}), mỗi khách dùng trong {running.validDays} ngày kể
-              từ khi nhận. Đã tặng {formatNumber(running.recipientCount)} khách, hết chương trình
-              lúc {formatDateTime(running.voucher.validUntil)}.
+              <Trans
+                i18nKey="campaign.running"
+                count={running.recipientCount}
+                values={{
+                  code: running.voucher.code,
+                  discount: describeDiscount(running.voucher),
+                  validDays: running.validDays,
+                  recipientCount: formatNumber(running.recipientCount),
+                  validUntil: formatDateTime(running.voucher.validUntil),
+                }}
+                components={{
+                  s: <span className="status status-active" />,
+                  b: <strong className="voucher-code" />,
+                }}
+              />
             </p>
             <button type="button" className="btn btn-ghost" onClick={handleStop}>
-              Dừng tự tặng
+              {t('campaign.stop')}
             </button>
           </>
         ) : (
           <>
-            <p className="muted small">
-              Khách vừa được xếp vào nhóm (sau đơn Đã giao hoặc lần xếp nhóm mỗi đêm) tự nhận mã
-              riêng, không cần admin bấm mỗi lần. Khách đang ở trong nhóm lúc bật không nhận; mỗi
-              khách nhận tối đa 1 mã tự tặng trong 30 ngày, dù đổi qua nhiều nhóm.
-            </p>
+            <p className="muted small">{t('campaign.autoNote')}</p>
             <button
               type="button"
               className="btn btn-ghost"
               disabled={target !== null}
               onClick={() => open('AUTO')}
             >
-              Bật tự tặng mã
+              {t('campaign.autoOn')}
             </button>
           </>
         )}
@@ -304,27 +322,30 @@ function NextAction({ profile, campaigns }) {
       </div>
       {latest && target === null && (
         <p className="muted small">
-          Lần tặng gần nhất: {formatDateTime(latest.createdAt)}, {formatNumber(latest.buyers)}/
-          {formatNumber(latest.recipientCount)} khách đã quay lại mua.{' '}
-          <a href="#campaign-results">Xem kết quả</a>
+          <Trans
+            i18nKey="campaign.latest"
+            values={{
+              createdAt: formatDateTime(latest.createdAt),
+              buyers: formatNumber(latest.buyers),
+              recipientCount: formatNumber(latest.recipientCount),
+            }}
+            components={{ a: <a href="#campaign-results" /> }}
+          />
         </p>
       )}
       {target === 'AUTO' && (
         <VoucherForm
           key="AUTO"
-          title="Bật tự tặng mã cho khách mới vào nhóm"
-          submitLabel="Bật tự tặng"
+          title={t('campaign.autoFormTitle')}
+          submitLabel={t('campaign.autoSubmit')}
           initialForm={autoVoucherForm(profile.code, suggestion)}
           onSubmit={handleSubmit}
           onCancel={() => setTarget(null)}
         >
-          <p className="muted small">
-            Thời hạn của mã là thời gian chạy chương trình. Mỗi khách nhận mã khi vào nhóm và dùng
-            trong số ngày dưới đây kể từ lúc nhận (không quá hạn của mã).
-          </p>
+          <p className="muted small">{t('campaign.autoFormNote')}</p>
           <div className="field">
             <label className="field-label" htmlFor="auto-valid-days">
-              Mỗi khách dùng trong (ngày)
+              {t('campaign.validDays')}
             </label>
             <input
               id="auto-valid-days"
@@ -344,18 +365,15 @@ function NextAction({ profile, campaigns }) {
           key={target}
           title={
             target === 'CARE'
-              ? `Tặng mã cho ${formatNumber(recipients)} khách cần chăm sóc`
-              : `Tặng mã cho cả nhóm (${formatNumber(recipients)} khách)`
+              ? t('campaign.giveCareTitle', { count: recipients, n: formatNumber(recipients) })
+              : t('campaign.giveAllTitle', { count: recipients, n: formatNumber(recipients) })
           }
-          submitLabel="Tặng mã"
+          submitLabel={t('campaign.give')}
           initialForm={suggestedVoucherForm(profile.code, suggestion)}
           onSubmit={handleSubmit}
           onCancel={() => setTarget(null)}
         >
-          <p className="muted small">
-            Đã điền sẵn ưu đãi gợi ý, sửa được trước khi tặng. Mã chỉ dành cho những khách này
-            (khách khác nhập mã sẽ bị từ chối); khách đang trong nhóm lúc tặng mới nhận được.
-          </p>
+          <p className="muted small">{t('campaign.giveNote')}</p>
           <MeasurementFields measure={measure} onChange={setMeasure} />
         </VoucherForm>
       )}
@@ -396,22 +414,18 @@ function MeasurementFields({ measure, onChange, auto = false }) {
   );
   return (
     <>
-      <p className="muted small">
-        Để biết mã có làm khách mua nhiều hơn không, nên giữ lại ngẫu nhiên một phần khách (không
-        tặng) rồi so tỷ lệ mua của hai bên. Nhập lãi gộp để tính lãi tăng thêm sau khi trừ tiền
-        giảm.
-      </p>
-      {field('holdout', 'holdout-percent', 'Giữ lại làm đối chứng (%)', {
+      <p className="muted small">{t('campaign.holdoutNote')}</p>
+      {field('holdout', 'holdout-percent', t('campaign.holdout'), {
         min: 0,
         max: 50,
         required: true,
       })}
-      {field('margin', 'gross-margin', 'Lãi gộp trên tiền hàng (%, để trống nếu chưa biết)', {
+      {field('margin', 'gross-margin', t('campaign.margin'), {
         min: 1,
         max: 100,
       })}
       {auto &&
-        field('max', 'max-recipients', 'Tặng tối đa (khách, để trống là không giới hạn)', {
+        field('max', 'max-recipients', t('campaign.maxRecipients'), {
           min: 1,
           max: 100000,
         })}
@@ -422,16 +436,19 @@ function MeasurementFields({ measure, onChange, auto = false }) {
 /** So khách nhận mã với khách bị giữ lại: tỷ lệ mua hai bên và chênh lệch. */
 function HoldoutCell({ campaign: c }) {
   if (!c.holdoutCount) {
-    return <span className="muted small">Không giữ lại khách</span>;
+    return <span className="muted small">{t('campaign.noHoldout')}</span>;
   }
   return (
     <>
-      {c.purchaseRate == null ? '—' : `${DECIMAL.format(c.purchaseRate)}%`} so với{' '}
-      {c.holdoutPurchaseRate == null ? '—' : `${DECIMAL.format(c.holdoutPurchaseRate)}%`}
+      {c.purchaseRate == null ? '—' : `${formatDecimal(c.purchaseRate)}%`} {t('campaign.versus')}{' '}
+      {c.holdoutPurchaseRate == null ? '—' : `${formatDecimal(c.holdoutPurchaseRate)}%`}
       <div className="muted small">
-        {formatNumber(c.holdoutCount)} khách giữ lại
+        {t('campaign.holdoutCount', { count: c.holdoutCount, n: formatNumber(c.holdoutCount) })}
         {c.liftPoints != null &&
-          `, ${c.liftPoints > 0 ? '+' : ''}${DECIMAL.format(c.liftPoints)} điểm`}
+          t('campaign.lift', {
+            sign: c.liftPoints > 0 ? '+' : '',
+            liftPoints: formatDecimal(c.liftPoints),
+          })}
       </div>
     </>
   );
@@ -448,7 +465,7 @@ function ProfitCell({ campaign: c }) {
   }
   return (
     <span className="muted small">
-      {c.holdoutCount ? 'Chưa nhập lãi gộp' : 'Cần nhóm đối chứng'}
+      {c.holdoutCount ? t('campaign.noMargin') : t('campaign.needHoldout')}
     </span>
   );
 }
@@ -462,39 +479,34 @@ function CampaignResults({ campaigns, onPageChange }) {
   const result = data ?? lastData;
   return (
     <section id="campaign-results" className="checkout-section">
-      <h2>Kết quả các lần tặng mã</h2>
-      <p className="muted small">
-        "Quay lại mua", doanh thu và tiền giảm tính trên các đơn chưa hủy có dùng mã. Cột "So với
-        đối chứng" so tỷ lệ khách nhận mã đặt đơn (dùng mã hay không) với khách bị giữ lại, trong
-        cùng thời gian dùng mã. Doanh thu trên mỗi đồng giảm tính cả những khách vốn sẽ mua dù không
-        có mã, nên chỉ để tham khảo; lãi tăng thêm mới là phần mã thực sự mang lại.
-      </p>
-      {!result && loading && <p className="muted">Đang tải...</p>}
+      <h2>{t('campaign.results')}</h2>
+      <p className="muted small">{t('campaign.resultsNote')}</p>
+      {!result && loading && <p className="muted">{t('common.loading')}</p>}
       {error && (
         <div className="alert alert-error">
-          <p>{getErrorMessage(error, 'Không tải được kết quả tặng mã')}</p>
+          <p>{getErrorMessage(error, t('campaign.resultsError'))}</p>
           <button type="button" className="btn btn-ghost" onClick={reload}>
-            Thử lại
+            {t('common.retry')}
           </button>
         </div>
       )}
-      {result?.totalElements === 0 && <p className="muted">Chưa tặng mã nào cho nhóm này.</p>}
+      {result?.totalElements === 0 && <p className="muted">{t('campaign.empty')}</p>}
       {result?.totalElements > 0 && (
         <>
           <div className="table-scroll">
             <table className="table">
               <thead>
                 <tr>
-                  <th className="stt">STT</th>
-                  <th>Ngày tặng</th>
-                  <th>Mã</th>
-                  <th>Đã tặng</th>
-                  <th>Quay lại mua</th>
-                  <th>So với đối chứng</th>
-                  <th>Doanh thu</th>
-                  <th>Đã giảm</th>
-                  <th>Doanh thu / 1đ giảm (gộp)</th>
-                  <th>Lãi tăng thêm</th>
+                  <th className="stt">{t('common.index')}</th>
+                  <th>{t('campaign.sentAt')}</th>
+                  <th>{t('voucher.code')}</th>
+                  <th>{t('campaign.recipients')}</th>
+                  <th>{t('campaign.buyers')}</th>
+                  <th>{t('campaign.vsHoldout')}</th>
+                  <th>{t('common.revenue')}</th>
+                  <th>{t('campaign.discounted')}</th>
+                  <th>{t('campaign.revenuePerDiscount')}</th>
+                  <th>{t('campaign.profit')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -516,33 +528,48 @@ function CampaignResults({ campaigns, onPageChange }) {
                       </div>
                     </td>
                     <td>
-                      {formatNumber(c.recipientCount)} khách
+                      {t('common.customers', {
+                        count: c.recipientCount,
+                        n: formatNumber(c.recipientCount),
+                      })}
                       <div className="muted small">{TARGET_LABELS[c.target] ?? c.target}</div>
                       {c.target === 'AUTO' && (
                         <div className="muted small">
-                          {c.autoEnabled ? 'Đang chạy' : 'Đã dừng'}, mỗi khách {c.validDays} ngày
+                          {c.autoEnabled
+                            ? t('campaign.statusRunning')
+                            : t('campaign.statusStopped')}
+                          {t('campaign.daysEach', { count: c.validDays })}
                           {c.maxRecipients != null &&
-                            `, tối đa ${formatNumber(c.maxRecipients)} khách`}
+                            t('campaign.max', {
+                              count: c.maxRecipients,
+                              n: formatNumber(c.maxRecipients),
+                            })}
                         </div>
                       )}
                     </td>
                     <td>
-                      <strong>{formatNumber(c.buyers)} khách</strong>
-                      <div className="muted small">{DECIMAL.format(c.conversionRate)}%</div>
+                      <strong>
+                        {t('common.customers', { count: c.buyers, n: formatNumber(c.buyers) })}
+                      </strong>
+                      <div className="muted small">{formatDecimal(c.conversionRate)}%</div>
                     </td>
                     <td>
                       <HoldoutCell campaign={c} />
                     </td>
                     <td>
                       {formatPrice(c.revenue)}
-                      <div className="muted small">{formatNumber(c.orders)} đơn</div>
+                      <div className="muted small">
+                        {t('common.orders', { count: c.orders, n: formatNumber(c.orders) })}
+                      </div>
                     </td>
                     <td>{formatPrice(c.discount)}</td>
                     <td>
                       {c.revenuePerDiscount == null ? (
-                        <span className="muted">Chưa có</span>
+                        <span className="muted">{t('segment.noData')}</span>
                       ) : (
-                        `${DECIMAL.format(c.revenuePerDiscount)}đ`
+                        t('campaign.perDong', {
+                          revenuePerDiscount: formatDecimal(c.revenuePerDiscount),
+                        })
                       )}
                     </td>
                     <td>
@@ -569,32 +596,32 @@ function CareList({ code }) {
   const result = data ?? lastData;
   return (
     <section className="checkout-section care-list">
-      <h2>Khách cần chăm sóc{result && ` (${formatNumber(result.totalElements)})`}</h2>
-      <p className="muted small">
-        Khách mua từ 2 đơn trở lên nhưng đã lâu chưa mua lại: số ngày chưa mua vượt 1,5 lần nhịp mua
-        của chính khách đó và quá 30 ngày. Quá nhịp càng lâu càng đứng trước.
-      </p>
-      {!result && loading && <p className="muted">Đang tải...</p>}
+      <h2>
+        {t('segment.careTitle')}
+        {result && ` (${formatNumber(result.totalElements)})`}
+      </h2>
+      <p className="muted small">{t('segment.careNote')}</p>
+      {!result && loading && <p className="muted">{t('common.loading')}</p>}
       {error && (
         <div className="alert alert-error">
-          <p>{getErrorMessage(error, 'Không tải được khách cần chăm sóc')}</p>
+          <p>{getErrorMessage(error, t('segment.careError'))}</p>
           <button type="button" className="btn btn-ghost" onClick={reload}>
-            Thử lại
+            {t('common.retry')}
           </button>
         </div>
       )}
-      {result?.totalElements === 0 && <p className="muted">Không có khách nào quá nhịp mua.</p>}
+      {result?.totalElements === 0 && <p className="muted">{t('segment.careEmpty')}</p>}
       {result?.totalElements > 0 && (
         <>
           <table className="table">
             <thead>
               <tr>
-                <th className="stt">STT</th>
-                <th>Khách hàng</th>
-                <th>Số đơn</th>
-                <th>Đơn gần nhất</th>
-                <th>Nhịp mua</th>
-                <th>Chưa mua</th>
+                <th className="stt">{t('common.index')}</th>
+                <th>{t('customer.customer')}</th>
+                <th>{t('segment.orderCount')}</th>
+                <th>{t('segment.lastOrder')}</th>
+                <th>{t('segment.interval')}</th>
+                <th>{t('segment.inactive')}</th>
               </tr>
             </thead>
             <tbody>
@@ -609,13 +636,25 @@ function CareList({ code }) {
                   </td>
                   <td>{formatNumber(c.orders)}</td>
                   <td>{formatDateTime(c.lastOrderAt)}</td>
-                  <td>{DECIMAL.format(c.purchaseIntervalDays)} ngày</td>
                   <td>
-                    <strong>{formatNumber(c.daysSinceLastOrder)} ngày</strong>
+                    {t('common.days', {
+                      count: c.purchaseIntervalDays,
+                      n: formatDecimal(c.purchaseIntervalDays),
+                    })}
+                  </td>
+                  <td>
+                    <strong>
+                      {t('common.days', {
+                        count: c.daysSinceLastOrder,
+                        n: formatNumber(c.daysSinceLastOrder),
+                      })}
+                    </strong>
                     <div className="muted small">
-                      gấp{' '}
-                      {DECIMAL.format(c.daysSinceLastOrder / Math.max(c.purchaseIntervalDays, 1))}{' '}
-                      lần nhịp
+                      {t('segment.overdue', {
+                        ratio: formatDecimal(
+                          c.daysSinceLastOrder / Math.max(c.purchaseIntervalDays, 1)
+                        ),
+                      })}
                     </div>
                   </td>
                 </tr>
@@ -632,12 +671,10 @@ function CareList({ code }) {
 function SegmentNotFound() {
   return (
     <div>
-      <h1>Không tìm thấy nhóm khách hàng</h1>
-      <p className="muted">
-        Nhóm này không có trong lần phân nhóm gần nhất (mô hình có thể vừa huấn luyện lại).
-      </p>
+      <h1>{t('segment.notFound')}</h1>
+      <p className="muted">{t('segment.notFoundNote')}</p>
       <Link to="/segments" className="btn btn-ghost">
-        Các nhóm khách hàng
+        {t('segment.all')}
       </Link>
     </div>
   );

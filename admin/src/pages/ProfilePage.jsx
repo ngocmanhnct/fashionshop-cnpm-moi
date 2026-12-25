@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { Trans } from 'react-i18next';
 import FormField from '../components/FormField';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
+import { t } from '../i18n';
 import { changePassword, updateProfile } from '../services/authApi';
 import { getErrorMessage, getFieldErrors } from '../services/errorMessage';
 import { shopUrl } from '../services/shopUrl';
@@ -17,7 +19,7 @@ function ProfilePage() {
   return (
     <div className="profile-page">
       <div className="page-header">
-        <h1>Hồ sơ cá nhân</h1>
+        <h1>{t('profile.title')}</h1>
       </div>
       <div className="profile-forms">
         <ProfileForm user={user} />
@@ -51,10 +53,10 @@ function ProfileForm({ user }) {
         birthdate: form.birthdate || null,
       });
       updateUser(account);
-      showToast('Đã lưu hồ sơ');
+      showToast(t('profile.saved'));
     } catch (err) {
       setStatus({
-        error: getErrorMessage(err, 'Không lưu được hồ sơ'),
+        error: getErrorMessage(err, t('profile.saveError')),
         fieldErrors: getFieldErrors(err),
       });
     } finally {
@@ -64,31 +66,31 @@ function ProfileForm({ user }) {
 
   return (
     <section className="checkout-section" aria-labelledby="ho-so-thong-tin">
-      <h2 id="ho-so-thong-tin">Thông tin cá nhân</h2>
+      <h2 id="ho-so-thong-tin">{t('profile.info')}</h2>
       <form onSubmit={handleSubmit} noValidate>
         <p className="profile-email">
-          <span className="field-label">Email đăng nhập</span>
+          <span className="field-label">{t('profile.email')}</span>
           <strong>{user.email}</strong>
         </p>
-        <FormField label="Họ và tên" error={status.fieldErrors.fullName}>
+        <FormField label={t('profile.fullName')} error={status.fieldErrors.fullName}>
           <input value={form.fullName} onChange={update('fullName')} autoComplete="name" />
         </FormField>
         <div className="field-row">
-          <FormField label="Giới tính (không bắt buộc)" error={status.fieldErrors.gender}>
+          <FormField label={t('profile.gender')} error={status.fieldErrors.gender}>
             <select value={form.gender} onChange={update('gender')}>
-              <option value="">Không chọn</option>
-              <option value="MALE">Nam</option>
-              <option value="FEMALE">Nữ</option>
-              <option value="OTHER">Khác</option>
+              <option value="">{t('profile.noGender')}</option>
+              <option value="MALE">{t('customer.gender.MALE')}</option>
+              <option value="FEMALE">{t('customer.gender.FEMALE')}</option>
+              <option value="OTHER">{t('customer.gender.OTHER')}</option>
             </select>
           </FormField>
-          <FormField label="Ngày sinh (không bắt buộc)" error={status.fieldErrors.birthdate}>
+          <FormField label={t('profile.birthdate')} error={status.fieldErrors.birthdate}>
             <input type="date" value={form.birthdate} onChange={update('birthdate')} />
           </FormField>
         </div>
         {status.error && <p className="alert alert-error">{status.error}</p>}
         <button type="submit" className="btn btn-primary" disabled={saving}>
-          {saving ? 'Đang lưu...' : 'Lưu hồ sơ'}
+          {saving ? t('common.saving') : t('profile.save')}
         </button>
       </form>
     </section>
@@ -108,7 +110,7 @@ function PasswordForm() {
     if (form.newPassword !== form.confirmPassword) {
       setStatus({
         error: '',
-        fieldErrors: { confirmPassword: 'Mật khẩu nhập lại không khớp' },
+        fieldErrors: { confirmPassword: t('profile.passwordMismatch') },
       });
       return;
     }
@@ -117,10 +119,10 @@ function PasswordForm() {
     try {
       await changePassword(form.currentPassword, form.newPassword);
       setForm(EMPTY_PASSWORDS);
-      showToast('Đã đổi mật khẩu. Lần đăng nhập sau dùng mật khẩu mới.');
+      showToast(t('profile.passwordChanged'));
     } catch (err) {
       setStatus({
-        error: getErrorMessage(err, 'Không đổi được mật khẩu'),
+        error: getErrorMessage(err, t('profile.passwordError')),
         fieldErrors: getFieldErrors(err),
       });
     } finally {
@@ -130,9 +132,9 @@ function PasswordForm() {
 
   return (
     <section className="checkout-section" aria-labelledby="ho-so-mat-khau">
-      <h2 id="ho-so-mat-khau">Đổi mật khẩu</h2>
+      <h2 id="ho-so-mat-khau">{t('profile.changePassword')}</h2>
       <form onSubmit={handleSubmit} noValidate>
-        <FormField label="Mật khẩu hiện tại" error={status.fieldErrors.currentPassword}>
+        <FormField label={t('profile.currentPassword')} error={status.fieldErrors.currentPassword}>
           <input
             type="password"
             value={form.currentPassword}
@@ -140,7 +142,7 @@ function PasswordForm() {
             autoComplete="current-password"
           />
         </FormField>
-        <FormField label="Mật khẩu mới" error={status.fieldErrors.newPassword}>
+        <FormField label={t('profile.newPassword')} error={status.fieldErrors.newPassword}>
           <input
             type="password"
             value={form.newPassword}
@@ -148,7 +150,7 @@ function PasswordForm() {
             autoComplete="new-password"
           />
         </FormField>
-        <FormField label="Nhập lại mật khẩu mới" error={status.fieldErrors.confirmPassword}>
+        <FormField label={t('profile.confirmPassword')} error={status.fieldErrors.confirmPassword}>
           <input
             type="password"
             value={form.confirmPassword}
@@ -158,10 +160,13 @@ function PasswordForm() {
         </FormField>
         {status.error && <p className="alert alert-error">{status.error}</p>}
         <button type="submit" className="btn btn-primary" disabled={saving}>
-          {saving ? 'Đang đổi...' : 'Đổi mật khẩu'}
+          {saving ? t('profile.changing') : t('profile.changePassword')}
         </button>
         <p className="muted small">
-          Quên mật khẩu hiện tại? <a href={shopUrl('/forgot-password')}>Lấy lại qua email</a>
+          <Trans
+            i18nKey="profile.forgot"
+            components={{ a: <a href={shopUrl('/forgot-password')} /> }}
+          />
         </p>
       </form>
     </section>

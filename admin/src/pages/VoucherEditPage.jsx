@@ -2,6 +2,7 @@ import { useLocation, useNavigate, useParams } from 'react-router';
 import VoucherForm from '../components/VoucherForm';
 import { useApiData } from '../hooks/useApiData';
 import { useToast } from '../hooks/useToast';
+import { t } from '../i18n';
 import { getErrorMessage } from '../services/errorMessage';
 import { getVoucher, updateVoucher } from '../services/voucherAdminApi';
 import { voucherFormOf } from '../services/voucherForm';
@@ -18,13 +19,13 @@ function VoucherEditPage() {
   const { data: voucher, error, loading, reload } = useApiData(id, getVoucher);
   const goBack = () => navigate(state?.from ?? '/vouchers');
 
-  if (loading) return <p className="muted">Đang tải mã giảm giá...</p>;
+  if (loading) return <p className="muted">{t('voucher.loading')}</p>;
   if (error) {
     return (
       <div className="alert alert-error">
-        <p>{getErrorMessage(error, 'Không tải được mã giảm giá')}</p>
+        <p>{getErrorMessage(error, t('voucher.loadError'))}</p>
         <button type="button" className="btn btn-ghost" onClick={reload}>
-          Thử lại
+          {t('common.retry')}
         </button>
       </div>
     );
@@ -32,25 +33,23 @@ function VoucherEditPage() {
 
   const handleSubmit = async (request) => {
     const saved = await updateVoucher(voucher.id, request);
-    showToast(`Đã lưu mã ${saved.code}`);
+    showToast(t('voucher.saved', { code: saved.code }));
     goBack();
   };
 
   return (
     <div>
-      <h1 className="visually-hidden">Sửa mã giảm giá</h1>
+      <h1 className="visually-hidden">{t('voucher.edit')}</h1>
       <VoucherForm
         key={voucher.id}
-        title={`Sửa mã ${voucher.code}`}
-        submitLabel="Lưu thay đổi"
+        title={t('voucher.editTitle', { code: voucher.code })}
+        submitLabel={t('voucher.save')}
         initialForm={voucherFormOf(voucher)}
         lockCode={voucher.usedCount > 0}
         onSubmit={handleSubmit}
         onCancel={goBack}
       >
-        {voucher.recipientsOnly && (
-          <p className="muted small">Mã tặng riêng: chỉ khách được tặng dùng được.</p>
-        )}
+        {voucher.recipientsOnly && <p className="muted small">{t('voucher.privateNote')}</p>}
       </VoucherForm>
     </div>
   );

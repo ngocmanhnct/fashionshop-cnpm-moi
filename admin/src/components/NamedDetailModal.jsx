@@ -1,4 +1,5 @@
 import { useApiData } from '../hooks/useApiData';
+import { t } from '../i18n';
 import { formatNumber, formatPriceRange } from '../services/format';
 import DetailModal from './DetailModal';
 
@@ -16,21 +17,21 @@ function NamedDetailModal({ item, noun, loadProducts, onEdit, onClose }) {
       onClose={onClose}
       actions={
         <button type="button" className="btn btn-primary" onClick={onEdit}>
-          Sửa {noun}
+          {t('catalog.edit', { noun })}
         </button>
       }
     >
       {products && (
         <>
           <dl className="info-grid">
-            <dt>Mã {noun}</dt>
+            <dt>{t('catalog.id', { noun })}</dt>
             <dd>{item.id}</dd>
-            <dt>Sản phẩm đang bán</dt>
+            <dt>{t('catalog.productsOnSale')}</dt>
             <dd>{formatNumber(products.totalElements)}</dd>
           </dl>
           {products.content.length > 0 && (
             <>
-              <h3>Sản phẩm phổ biến</h3>
+              <h3>{t('catalog.popularProducts')}</h3>
               <ul className="order-lines">
                 {products.content.map((p) => (
                   <li key={p.id} className="order-line">

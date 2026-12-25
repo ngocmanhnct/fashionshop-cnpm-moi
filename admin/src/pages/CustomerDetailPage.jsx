@@ -6,6 +6,7 @@ import OrderDetailModal from '../components/OrderDetailModal';
 import Pagination from '../components/Pagination';
 import SegmentBadge from '../components/SegmentBadge';
 import { useApiData } from '../hooks/useApiData';
+import { t } from '../i18n';
 import { getCustomer, getCustomerOrders } from '../services/customerAdminApi';
 import { getErrorMessage } from '../services/errorMessage';
 import { formatPrice } from '../services/format';
@@ -31,14 +32,14 @@ function CustomerDetailPage() {
 function CustomerDetail({ id }) {
   const { data: customer, error, loading, reload } = useApiData(id, getCustomer);
 
-  if (loading) return <p className="muted">Đang tải khách hàng...</p>;
+  if (loading) return <p className="muted">{t('customer.loading')}</p>;
   if (error) {
     if (error.response?.status === 404) return <CustomerNotFound />;
     return (
       <div className="alert alert-error">
-        <p>{getErrorMessage(error, 'Không tải được thông tin khách hàng')}</p>
+        <p>{getErrorMessage(error, t('customer.detailError'))}</p>
         <button type="button" className="btn btn-ghost" onClick={reload}>
-          Thử lại
+          {t('common.retry')}
         </button>
       </div>
     );
@@ -53,7 +54,7 @@ function CustomerDetail({ id }) {
       <CustomerSummary customer={customer} />
 
       <section className="checkout-section">
-        <h2>Lịch sử đơn hàng</h2>
+        <h2>{t('customer.orderHistory')}</h2>
         <CustomerOrders id={id} />
       </section>
     </div>
@@ -71,27 +72,27 @@ function CustomerOrders({ id }) {
   if (error) {
     return (
       <div className="alert alert-error">
-        <p>{getErrorMessage(error, 'Không tải được đơn hàng')}</p>
+        <p>{getErrorMessage(error, t('customer.ordersError'))}</p>
         <button type="button" className="btn btn-ghost" onClick={reload}>
-          Thử lại
+          {t('common.retry')}
         </button>
       </div>
     );
   }
-  if (!result) return loading ? <p className="muted">Đang tải...</p> : null;
-  if (result.totalElements === 0) return <p className="muted">Khách chưa đặt đơn nào.</p>;
+  if (!result) return loading ? <p className="muted">{t('common.loading')}</p> : null;
+  if (result.totalElements === 0) return <p className="muted">{t('customer.noOrders')}</p>;
 
   return (
     <>
       <table className="table">
         <thead>
           <tr>
-            <th className="stt">STT</th>
-            <th>Mã đơn</th>
-            <th>Ngày đặt</th>
-            <th>Sản phẩm</th>
-            <th>Tổng tiền</th>
-            <th>Trạng thái</th>
+            <th className="stt">{t('common.index')}</th>
+            <th>{t('order.id')}</th>
+            <th>{t('order.placedAt')}</th>
+            <th>{t('product.products')}</th>
+            <th>{t('order.amount')}</th>
+            <th>{t('order.statusTitle')}</th>
           </tr>
         </thead>
         <tbody>
@@ -107,7 +108,10 @@ function CustomerOrders({ id }) {
               <td>
                 {o.firstProductName}
                 {o.itemCount > 1 && (
-                  <span className="muted small"> và {o.itemCount - 1} sản phẩm khác</span>
+                  <span className="muted small">
+                    {' '}
+                    {t('order.moreItems', { count: o.itemCount - 1 })}
+                  </span>
                 )}
               </td>
               <td>
@@ -131,9 +135,9 @@ function CustomerOrders({ id }) {
 function CustomerNotFound() {
   return (
     <div className="empty-state">
-      <h1>Không tìm thấy khách hàng</h1>
+      <h1>{t('customer.notFound')}</h1>
       <Link to="/customers" className="btn btn-ghost">
-        Danh sách khách hàng
+        {t('customer.list')}
       </Link>
     </div>
   );

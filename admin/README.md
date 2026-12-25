@@ -1,6 +1,6 @@
 # admin: web quản trị
 
-React 19 + Vite (JavaScript), `react-router` v8, gọi backend qua axios. Là mã nguồn riêng, không import gì từ `frontend/` (cửa hàng): phần giống nhau (`apiClient`, `Icon`, `format`...) mỗi web giữ 1 bản, sửa lỗi ở phần này thì xem bản bên kia có cần sửa không.
+React 19 + Vite (JavaScript), `react-router` v8, `react-i18next` (tiếng Việt và tiếng Anh), gọi backend qua axios. Là mã nguồn riêng, không import gì từ `frontend/` (cửa hàng): phần giống nhau (`apiClient`, `Icon`, `format`...) mỗi web giữ 1 bản, sửa lỗi ở phần này thì xem bản bên kia có cần sửa không.
 
 Chỉ tài khoản vai trò `ADMIN` đăng nhập được (`src/services/accountRole.js`); backend chặn thật ở `/api/admin/*`. Tài khoản quản trị đầu tiên do backend tạo từ `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
 
@@ -12,6 +12,7 @@ Chỉ tài khoản vai trò `ADMIN` đăng nhập được (`src/services/accoun
 | `components/`        | `Layout` (thanh trên cùng), `AdminLayout` (menu trái), thành phần của các trang                                                        |
 | `context/`, `hooks/` | Đăng nhập (`useAuth`), hộp hỏi lại (`useConfirm`), thông báo nổi (`useToast`)                                                          |
 | `services/`          | Gọi API, menu quản trị (`adminMenu.js`), địa chỉ cửa hàng (`shopUrl.js`)                                                               |
+| `locales/`           | Chữ tiếng Việt (`vi/`) và tiếng Anh (`en/`) hiện trên trang, đọc qua `i18n.js`; cách thêm chữ: `docs/coding-convention.md` Mục 2.7     |
 
 ## Lệnh (trong `admin/`)
 

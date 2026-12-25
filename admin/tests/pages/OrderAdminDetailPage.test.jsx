@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { setLanguage } from '../../src/i18n';
 import OrderAdminDetailPage from '../../src/pages/OrderAdminDetailPage';
 import * as orderAdminApi from '../../src/services/orderAdminApi';
 import { answerConfirm } from '../confirmDialog';
@@ -131,6 +132,25 @@ describe('OrderAdminDetailPage', () => {
       'Đã xác nhận hoàn tiền cho đơn #55'
     );
     expect(screen.queryByRole('button', { name: /hoàn tiền thủ công/ })).not.toBeInTheDocument();
+  });
+
+  it('tiếng Anh: lý do hoàn tiền thất bại được dịch theo mã', async () => {
+    setLanguage('en');
+    const refund = {
+      status: 'FAILED',
+      amount: 430000,
+      failureReason: 'VNPay từ chối hoàn tiền (mã 94): Duplicate request',
+      failureCode: 'REFUND_REFUSED',
+      failureParams: { status: '94', message: 'Duplicate request' },
+    };
+    vi.mocked(orderAdminApi.getAdminOrder).mockResolvedValue({
+      ...DETAIL,
+      order: { ...ORDER, status: 'CANCELLED', paymentMethod: 'ONLINE', refund },
+    });
+    renderPage();
+    expect(
+      await screen.findByText('VNPay refused the refund (code 94): Duplicate request')
+    ).toBeInTheDocument();
   });
 
   it('mã đơn sai hoặc không tồn tại thì báo không tìm thấy', async () => {

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { formatNumber, formatPercent } from '../services/format';
 import { ORDER_STATUS_LABELS } from '../services/orderLabels';
 
@@ -37,21 +38,29 @@ function StatusDonut({ rows, total, tall = false }) {
                 strokeDashoffset={-row.start}
               >
                 <title>
-                  {`${ORDER_STATUS_LABELS[row.status] ?? row.status}: ${formatNumber(row.count)} đơn`}
+                  {t('dashboard.statusTitle', {
+                    count: row.count,
+                    status: ORDER_STATUS_LABELS[row.status] ?? row.status,
+                    n: formatNumber(row.count),
+                  })}
                 </title>
               </circle>
             );
           })}
         </svg>
-        <strong>{formatNumber(total)} đơn</strong>
+        <strong>{t('common.orders', { count: total, n: formatNumber(total) })}</strong>
       </div>
-      <ul aria-label="Đơn hàng theo trạng thái">
+      <ul aria-label={t('dashboard.byStatus')}>
         {rows.map((row, index) => (
           <li key={row.status} className={row.count === 0 ? 'is-empty' : undefined}>
             <span className={`status-dot donut-${row.status.toLowerCase()}`} aria-hidden="true" />
             <span>{ORDER_STATUS_LABELS[row.status] ?? row.status}</span>
             <span className="status-donut-value">
-              {formatNumber(row.count)} đơn · {formatPercent(Math.round(shares[index] * 10) / 10)}
+              {t('dashboard.statusShare', {
+                count: row.count,
+                n: formatNumber(row.count),
+                percent: formatPercent(Math.round(shares[index] * 10) / 10),
+              })}
             </span>
           </li>
         ))}

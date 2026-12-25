@@ -15,6 +15,12 @@
   --primary: #4c35d0;
   --primary-hover: #3c28ab;
   --primary-soft: #ece9ff;
+  /* Màu cờ ở nút chọn ngôn ngữ, giống nhau ở 2 giao diện */
+  --flag-vn: #da251d;
+  --flag-vn-star: #ffff00;
+  --flag-uk: #012169;
+  --flag-uk-red: #c8102e;
+  --flag-white: #ffffff;
   --on-primary: #ffffff;
   /* Nền tím có chữ trắng (nút chính, ô lớn). Tách khỏi --primary vì ở giao diện tối, chữ và biểu
      tượng tím phải sáng hơn nền nút */
@@ -521,12 +527,76 @@ textarea:disabled {
   }
 }
 
-.auth-theme-switch {
+/* Trang đăng nhập: cờ chọn ngôn ngữ và công tắc sáng/tối ở góc phải trên */
+.auth-switches {
   position: absolute;
   top: 20px;
   right: 24px;
   z-index: 2;
-  margin: 0;
+  display: flex;
+  align-items: center;
+}
+
+/* ---- Cờ chọn ngôn ngữ ---- */
+.language-switch {
+  position: relative;
+  flex: none;
+}
+
+.language-switch svg:not(.icon) {
+  display: block;
+  width: 27px;
+  height: 18px;
+  border-radius: 3px;
+}
+
+/* Bảng hẹp vừa lá cờ, mép trái trùng nút để các lá cờ thẳng hàng với cờ trên nút */
+.language-panel {
+  left: 0;
+  padding: 4px 3px;
+}
+
+.language-panel button {
+  display: block;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+
+.language-panel button:hover {
+  background: var(--primary-soft);
+}
+
+/* Ngôn ngữ không dùng thì cờ mờ đi */
+.language-panel button:not([aria-current]) svg {
+  opacity: 0.45;
+  transition: opacity var(--duration);
+}
+
+.language-panel button:not([aria-current]):is(:hover, :focus-visible) svg {
+  opacity: 1;
+}
+
+.flag-vn {
+  fill: var(--flag-vn);
+}
+
+.flag-vn-star {
+  fill: var(--flag-vn-star);
+}
+
+.flag-uk {
+  fill: var(--flag-uk);
+}
+
+.flag-uk-white {
+  stroke: var(--flag-white);
+}
+
+.flag-uk-red {
+  stroke: var(--flag-uk-red);
 }
 
 .account-menu {
@@ -546,33 +616,40 @@ textarea:disabled {
   white-space: nowrap;
 }
 
-.account-toggle.is-open {
+.account-toggle.is-open,
+.language-toggle.is-open {
   background: var(--primary-soft);
   color: var(--primary);
 }
 
-.account-chevron {
+.account-chevron,
+.language-chevron {
   transition: transform var(--duration) var(--ease-out);
 }
 
-.account-toggle.is-open .account-chevron {
+.account-toggle.is-open .account-chevron,
+.language-toggle.is-open .language-chevron {
   transform: rotate(180deg);
 }
 
-.account-panel {
+.account-panel,
+.language-panel {
   position: absolute;
   top: calc(100% + 8px);
-  right: 0;
   z-index: 45;
-  min-width: 200px;
   margin: 0;
-  padding: 8px;
   list-style: none;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
   animation: panel-in 0.22s var(--ease-out);
+}
+
+.account-panel {
+  right: 0;
+  min-width: 200px;
+  padding: 8px;
 }
 
 .account-panel a,
@@ -2507,6 +2584,11 @@ body:has(.auth-layout) .toast {
   margin: 12px 0;
 }
 
+/* Màn hình hẹp hơn chữ trên nút thì chữ xuống dòng, không bị cắt */
+.next-action-buttons .btn {
+  white-space: normal;
+}
+
 .next-action .voucher-editor {
   margin-top: 12px;
   background: var(--surface);
@@ -3258,4 +3340,9 @@ body:has(.auth-layout) .toast {
 /* Lãi tăng thêm âm (chiến dịch lỗ) ở bảng kết quả tặng mã. */
 .text-danger {
   color: var(--danger);
+}
+
+/* Số tiền âm trong bảng: dấu trừ không đứng riêng 1 dòng */
+.table .text-danger {
+  white-space: nowrap;
 }

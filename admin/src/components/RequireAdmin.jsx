@@ -1,5 +1,6 @@
 import { Navigate, useLocation } from 'react-router';
 import { useAuth } from '../hooks/useAuth';
+import { t } from '../i18n';
 
 /**
  * Chặn mọi trang trừ trang đăng nhập: chưa đăng nhập thì đưa tới /login và quay lại đúng trang này
@@ -10,7 +11,7 @@ function RequireAdmin({ children }) {
   const location = useLocation();
 
   if (loading) {
-    return <p className="muted">Đang tải...</p>;
+    return <p className="muted">{t('common.loading')}</p>;
   }
   if (!user) {
     return (

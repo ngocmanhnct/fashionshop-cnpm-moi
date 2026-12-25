@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from '../i18n';
 import { formatDay, formatNumber, formatPrice, formatShortMoney } from '../services/format';
 
 /** Biểu đồ có tối đa chừng này ngày thì mỗi ngày nhận được Tab (dài hơn thì xem dạng bảng). */
@@ -61,7 +62,7 @@ function RevenueChart({ days }) {
           </svg>
           <ol
             className={`dash-days${count > MAX_DOTS ? ' is-dense' : ''}`}
-            aria-label="Doanh thu theo ngày"
+            aria-label={t('dashboard.revenueByDay')}
             onMouseLeave={() => setActive(null)}
           >
             {days.map((day, index) => {
@@ -96,8 +97,10 @@ function RevenueChart({ days }) {
               <strong>{formatDay(hovered.date)}</strong>
               <span>{formatPrice(hovered.revenue)}</span>
               <span className="muted">
-                {formatNumber(hovered.deliveredOrders)} đơn đã giao · {formatNumber(hovered.orders)}{' '}
-                đơn đặt
+                {t('dashboard.dayOrders', {
+                  deliveredOrders: formatNumber(hovered.deliveredOrders),
+                  orders: formatNumber(hovered.orders),
+                })}
               </span>
             </div>
           )}
@@ -114,15 +117,15 @@ function RevenueChart({ days }) {
         </div>
       </div>
       <details className="dash-table-view">
-        <summary>Xem dạng bảng</summary>
+        <summary>{t('dashboard.viewTable')}</summary>
         <div className="table-scroll">
           <table className="table">
             <thead>
               <tr>
-                <th>Ngày</th>
-                <th>Doanh thu</th>
-                <th>Đơn đã giao</th>
-                <th>Đơn đặt</th>
+                <th>{t('dashboard.day')}</th>
+                <th>{t('common.revenue')}</th>
+                <th>{t('dashboard.delivered')}</th>
+                <th>{t('dashboard.placed')}</th>
               </tr>
             </thead>
             <tbody>

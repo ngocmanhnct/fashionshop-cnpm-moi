@@ -1,3 +1,4 @@
+import { coded } from '../../core/http/error-codes.js';
 import { InvalidRequestError } from '../../core/http/errors.js';
 import { now } from '../../core/time/clock.js';
 import { addDays, startOfVnDay, vnToday } from '../../core/time/vn.js';
@@ -36,10 +37,15 @@ export const dashboardService = {
     const end = to ?? vnToday(now());
     const start = from ?? addDays(end, -(DEFAULT_DAYS - 1));
     if (start > end) {
-      throw new InvalidRequestError('Ngày bắt đầu phải trước hoặc bằng ngày kết thúc');
+      throw new InvalidRequestError(
+        coded('RANGE_REVERSED', 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc')
+      );
     }
     if (addDays(start, MAX_DAYS) <= end) {
-      throw new InvalidRequestError(`Chỉ xem được tối đa ${MAX_DAYS} ngày mỗi lần`);
+      throw new InvalidRequestError(`Chỉ xem được tối đa ${MAX_DAYS} ngày mỗi lần`, {
+        code: 'RANGE_TOO_LONG',
+        params: { max: MAX_DAYS },
+      });
     }
     const startAt = startOfVnDay(start);
     const endAt = startOfVnDay(addDays(end, 1));

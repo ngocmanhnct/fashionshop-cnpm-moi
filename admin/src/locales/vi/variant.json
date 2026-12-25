@@ -1,0 +1,19 @@
+{
+  "sku": "Mã SKU",
+  "titleCount": "Biến thể ({{variants}})",
+  "add": "Thêm biến thể",
+  "edit": "Sửa biến thể",
+  "skuOptional": "Mã SKU (không bắt buộc)",
+  "price": "Giá (VNĐ)",
+  "addNew": "+ Thêm biến thể",
+  "title": "Biến thể",
+  "deleted": "Đã xóa biến thể",
+  "deleteQuestion": "Xóa biến thể {{variant}}?",
+  "saved": "Đã lưu biến thể",
+  "added": "Đã thêm biến thể",
+  "addRow": "+ Thêm dòng biến thể",
+  "removeRow": "Bỏ dòng",
+  "rowNote": "Mỗi dòng là một tổ hợp giá trị phân loại, có giá và tồn kho riêng.",
+  "single": "Sản phẩm không có phân loại nên có đúng 1 biến thể.",
+  "errorAt": "Biến thể {{value}}: {{msg}}"
+}

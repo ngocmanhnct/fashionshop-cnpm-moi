@@ -1,0 +1,19 @@
+{
+  "sku": "SKU",
+  "titleCount": "Variants ({{variants}})",
+  "add": "Add variant",
+  "edit": "Edit variant",
+  "skuOptional": "SKU (optional)",
+  "price": "Price (VND)",
+  "addNew": "+ Add variant",
+  "title": "Variants",
+  "deleted": "Variant deleted",
+  "deleteQuestion": "Delete variant {{variant}}?",
+  "saved": "Variant saved",
+  "added": "Variant added",
+  "addRow": "+ Add variant row",
+  "removeRow": "Remove row",
+  "rowNote": "Each row is one combination of options with its own price and stock.",
+  "single": "A product without options has exactly 1 variant.",
+  "errorAt": "Variant {{value}}: {{msg}}"
+}

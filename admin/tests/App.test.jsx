@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
@@ -67,5 +68,15 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Đăng nhập quản trị' })).toBeVisible();
     expect(screen.queryByRole('complementary', { name: 'Menu quản trị' })).toBeNull();
     expect(api.requests).toHaveLength(0);
+  });
+
+  it('chọn cờ Anh thì cả trang đổi sang tiếng Anh, chữ đang gõ giữ nguyên', async () => {
+    renderApp('/products/new');
+    await userEvent.type(screen.getByLabelText('Tên sản phẩm'), 'Áo thun');
+    await userEvent.click(screen.getByRole('button', { name: 'Ngôn ngữ: Tiếng Việt' }));
+    await userEvent.click(screen.getByRole('button', { name: 'English' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Add product' })).toBeInTheDocument();
+    expect(screen.getByRole('complementary', { name: 'Admin menu' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Product name')).toHaveValue('Áo thun');
   });
 });

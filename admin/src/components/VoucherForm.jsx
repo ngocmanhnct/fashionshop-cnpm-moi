@@ -1,4 +1,5 @@
 import { cloneElement, useState } from 'react';
+import { t } from '../i18n';
 import { getErrorMessage, getFieldErrors } from '../services/errorMessage';
 import { voucherRequestOf } from '../services/voucherForm';
 
@@ -43,7 +44,7 @@ function VoucherForm({
         message,
       ]);
       setFieldErrors(Object.fromEntries(errors));
-      setError(getErrorMessage(err, 'Không lưu được mã'));
+      setError(getErrorMessage(err, t('voucher.saveError')));
       setSaving(false);
     }
   };
@@ -73,33 +74,31 @@ function VoucherForm({
       <div className="field-row">
         {field(
           'code',
-          'Mã',
+          t('voucher.code'),
           <input
             value={form.code}
             onChange={set('code')}
             maxLength={50}
             required
             disabled={locked}
-            placeholder="VD: CHAOBAN10"
+            placeholder={t('voucher.codeExample')}
             className="voucher-code-input"
           />,
-          locked
-            ? 'Mã đã có người dùng nên không đổi được chuỗi mã.'
-            : 'Chữ không dấu, số, "-" hoặc "_", 3 đến 50 ký tự.'
+          locked ? t('voucher.codeLocked') : t('voucher.codeRule')
         )}
         {field(
           'discountType',
-          'Kiểu giảm',
+          t('voucher.type'),
           <select value={form.discountType} onChange={set('discountType')}>
-            <option value="PERCENT">Giảm theo phần trăm</option>
-            <option value="FIXED">Giảm số tiền cố định</option>
+            <option value="PERCENT">{t('voucher.typePercent')}</option>
+            <option value="FIXED">{t('voucher.typeFixed')}</option>
           </select>
         )}
       </div>
       <div className="field-row">
         {field(
           'discountValue',
-          percent ? 'Phần trăm giảm' : 'Số tiền giảm (đ)',
+          percent ? t('voucher.percentValue') : t('voucher.fixedValue'),
           <input
             type="number"
             min={1}
@@ -112,31 +111,31 @@ function VoucherForm({
         {percent &&
           field(
             'maxDiscountAmount',
-            'Giảm tối đa (đ)',
+            t('voucher.maxDiscount'),
             <input
               type="number"
               min={1}
               value={form.maxDiscountAmount}
               onChange={set('maxDiscountAmount')}
             />,
-            'Để trống nếu không giới hạn.'
+            t('voucher.emptyUnlimited')
           )}
         {field(
           'minOrderAmount',
-          'Đơn tối thiểu (đ)',
+          t('voucher.minOrderValue'),
           <input
             type="number"
             min={0}
             value={form.minOrderAmount}
             onChange={set('minOrderAmount')}
           />,
-          'Tính trên tiền hàng, chưa gồm phí vận chuyển.'
+          t('voucher.minOrderNote')
         )}
       </div>
       <div className="field-row">
         {field(
           'validFrom',
-          'Áp dụng từ',
+          t('voucher.validFrom'),
           <input
             type="datetime-local"
             value={form.validFrom}
@@ -146,7 +145,7 @@ function VoucherForm({
         )}
         {field(
           'validUntil',
-          'Hết hạn lúc',
+          t('voucher.validUntil'),
           <input
             type="datetime-local"
             value={form.validUntil}
@@ -158,25 +157,25 @@ function VoucherForm({
       <div className="field-row">
         {field(
           'usageLimitTotal',
-          'Tổng số lượt',
+          t('voucher.usageLimit'),
           <input
             type="number"
             min={1}
             value={form.usageLimitTotal}
             onChange={set('usageLimitTotal')}
           />,
-          'Để trống nếu không giới hạn.'
+          t('voucher.emptyUnlimited')
         )}
         {field(
           'usageLimitPerAccount',
-          'Số lượt mỗi khách',
+          t('voucher.usagePerCustomer'),
           <input
             type="number"
             min={1}
             value={form.usageLimitPerAccount}
             onChange={set('usageLimitPerAccount')}
           />,
-          'Để trống nếu không giới hạn.'
+          t('voucher.emptyUnlimited')
         )}
       </div>
       {error && (
@@ -186,10 +185,10 @@ function VoucherForm({
       )}
       <div className="form-actions">
         <button type="submit" className="btn btn-primary" disabled={saving}>
-          {saving ? 'Đang lưu...' : submitLabel}
+          {saving ? t('common.saving') : submitLabel}
         </button>
         <button type="button" className="btn btn-ghost" onClick={onCancel}>
-          Hủy
+          {t('common.cancel')}
         </button>
       </div>
     </form>

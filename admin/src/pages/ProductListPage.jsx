@@ -7,6 +7,7 @@ import RowAction from '../components/RowAction';
 import SearchForm from '../components/SearchForm';
 import { useConfirm } from '../hooks/useConfirm';
 import { useToast } from '../hooks/useToast';
+import { t } from '../i18n';
 import { getBrands, getCategories } from '../services/catalogApi';
 import { getErrorMessage } from '../services/errorMessage';
 import { formatPriceRange } from '../services/format';
@@ -71,16 +72,16 @@ function ProductListPage() {
 
   const handleDelete = async (product) => {
     const accepted = await confirm({
-      title: `Ngừng bán sản phẩm "${product.name}"?`,
-      message: 'Mã SKU của nó sẽ được giải phóng.',
-      confirmLabel: 'Ngừng bán',
+      title: t('product.stopQuestion', { name: product.name }),
+      message: t('product.stopNote'),
+      confirmLabel: t('product.discontinued'),
       danger: true,
     });
     if (!accepted) return;
     setError('');
     try {
       await deleteProduct(product.id);
-      showToast(`Đã ngừng bán "${product.name}"`);
+      showToast(t('product.stopped', { name: product.name }));
       load();
     } catch (err) {
       setError(getErrorMessage(err));
@@ -89,30 +90,34 @@ function ProductListPage() {
 
   return (
     <div>
-      <h1 className="visually-hidden">Sản phẩm</h1>
+      <h1 className="visually-hidden">{t('product.products')}</h1>
 
       <div className="list-toolbar">
         <SearchForm onSubmit={handleSearch} onReset={handleReset}>
           <input
             name="keyword"
-            aria-label="Tìm sản phẩm theo tên"
-            placeholder="Tìm theo tên"
+            aria-label={t('product.search')}
+            placeholder={t('common.searchByName')}
             defaultValue={filters.keyword}
           />
           <select
             name="categoryId"
-            aria-label="Lọc theo danh mục"
+            aria-label={t('product.filterCategory')}
             defaultValue={filters.categoryId}
           >
-            <option value="">Tất cả danh mục</option>
+            <option value="">{t('product.allCategories')}</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
           </select>
-          <select name="brandId" aria-label="Lọc theo thương hiệu" defaultValue={filters.brandId}>
-            <option value="">Tất cả thương hiệu</option>
+          <select
+            name="brandId"
+            aria-label={t('product.filterBrand')}
+            defaultValue={filters.brandId}
+          >
+            <option value="">{t('product.allBrands')}</option>
             {brands.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.name}
@@ -121,15 +126,15 @@ function ProductListPage() {
           </select>
           <select
             name="includeDeleted"
-            aria-label="Lọc theo tình trạng bán"
+            aria-label={t('product.filterSale')}
             defaultValue={String(filters.includeDeleted)}
           >
-            <option value="false">Đang bán</option>
-            <option value="true">Gồm cả ngừng bán</option>
+            <option value="false">{t('product.onSale')}</option>
+            <option value="true">{t('product.withDiscontinued')}</option>
           </select>
         </SearchForm>
         <Link to="/products/new" className="btn btn-primary">
-          + Thêm sản phẩm
+          {t('product.addNew')}
         </Link>
       </div>
 
@@ -140,14 +145,14 @@ function ProductListPage() {
           <table className="table">
             <thead>
               <tr>
-                <th className="stt">STT</th>
-                <th>Ảnh</th>
-                <th>Tên</th>
-                <th>Danh mục</th>
-                <th>Thương hiệu</th>
-                <th>Giá</th>
-                <th>Tồn kho</th>
-                <th className="actions">Thao tác</th>
+                <th className="stt">{t('common.index')}</th>
+                <th>{t('product.image')}</th>
+                <th>{t('common.name')}</th>
+                <th>{t('product.category')}</th>
+                <th>{t('product.brand')}</th>
+                <th>{t('product.price')}</th>
+                <th>{t('product.stock')}</th>
+                <th className="actions">{t('common.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -165,21 +170,25 @@ function ProductListPage() {
                     <DetailTrigger detail={ProductDetailModal} id={p.id}>
                       {p.name}
                     </DetailTrigger>
-                    {p.deleted && <span className="badge">Ngừng bán</span>}
+                    {p.deleted && <span className="badge">{t('product.discontinued')}</span>}
                   </td>
                   <td>{p.categoryName}</td>
                   <td>{p.brandName || '—'}</td>
                   <td>{formatPriceRange(p.minPrice, p.maxPrice)}</td>
                   <td>
-                    {p.totalStock} ({p.variantCount} biến thể)
+                    {t('product.stockCount', { count: p.variantCount, totalStock: p.totalStock })}
                   </td>
                   <td className="actions">
                     {!p.deleted && (
                       <>
-                        <RowAction icon="pencil" label="Sửa" to={`/products/${p.id}`} />
+                        <RowAction
+                          icon="pencil"
+                          label={t('common.edit')}
+                          to={`/products/${p.id}`}
+                        />
                         <RowAction
                           icon="trash"
-                          label="Xóa"
+                          label={t('common.delete')}
                           danger
                           onClick={() => handleDelete(p)}
                         />
@@ -191,7 +200,7 @@ function ProductListPage() {
               {result.content.length === 0 && (
                 <tr>
                   <td colSpan={8} className="muted">
-                    Không có sản phẩm nào.
+                    {t('product.empty')}
                   </td>
                 </tr>
               )}

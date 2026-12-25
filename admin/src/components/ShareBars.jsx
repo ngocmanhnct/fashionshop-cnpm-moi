@@ -1,10 +1,10 @@
-import { formatNumber } from '../services/format';
-
-const DECIMAL = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
+import { t } from '../i18n';
+import { formatDecimal, formatNumber } from '../services/format';
 
 /**
  * Thanh tỷ lệ nằm ngang: nhãn, thanh dài theo %, số lượng kèm %. Mỗi dòng của rows là
- * { key, label, count, unit, share } với share tính theo phần trăm (0–100).
+ * { key, label, count, unit, share } với unit là khóa từ điển có số lượng (vd 'common.customers'), share
+ * tính theo phần trăm (0–100).
  */
 function ShareBars({ label, rows }) {
   return (
@@ -16,7 +16,8 @@ function ShareBars({ label, rows }) {
             <span className="share-bar-fill" style={{ width: `${row.share}%` }} />
           </span>
           <span className="share-bar-value">
-            {formatNumber(row.count)} {row.unit} · {DECIMAL.format(row.share)}%
+            {t(row.unit, { count: row.count, n: formatNumber(row.count) })} ·{' '}
+            {formatDecimal(row.share)}%
           </span>
         </li>
       ))}

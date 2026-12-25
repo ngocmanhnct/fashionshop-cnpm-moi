@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
+import { t } from '../i18n';
 import Icon from './Icon';
 
 const MIN_DURATION = 5000;
@@ -48,7 +49,7 @@ function Toast({ message, link, onClose }) {
       </p>
       <button type="button" className="icon-btn" onClick={onClose}>
         <Icon name="close" size={16} />
-        <span className="visually-hidden">Tắt thông báo</span>
+        <span className="visually-hidden">{t('common.closeToast')}</span>
       </button>
     </div>,
     document.body

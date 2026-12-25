@@ -12,7 +12,7 @@ Monorepo 4 service (API, 2 web, học máy) + 1 CSDL, chạy bằng Docker Compo
 
 **React không bao giờ gọi thẳng FastAPI**: mọi request qua `api/`, `api/` gọi ml-service nội bộ (`clients/ml-service.client.ts`, chờ tối đa 500 ms, lỗi thì dùng quy tắc dự phòng). Vì vậy ml-service cố ý không cấu hình CORS.
 
-Đặc tả nghiệp vụ (US-01 đến US-26, BR-01 đến BR-49, BR-46 đã bỏ): `docs/dac-ta-yeu-cau.md`. Từ điển dữ liệu ở Mục 3, sơ đồ (Mermaid) ở Mục 8–11 của tài liệu đó; đổi model `api/src/modules/*/*.model.ts` thì sửa cả Mục 3. Khác nhau thì code đúng.
+Đặc tả nghiệp vụ (US-01 đến US-27, BR-01 đến BR-49, BR-46 đã bỏ): `docs/dac-ta-yeu-cau.md`. Từ điển dữ liệu ở Mục 3, sơ đồ (Mermaid) ở Mục 8–11 của tài liệu đó; đổi model `api/src/modules/*/*.model.ts` thì sửa cả Mục 3. Khác nhau thì code đúng.
 
 ## CSDL: quy ước và chỗ dễ sai
 
@@ -30,6 +30,7 @@ Monorepo 4 service (API, 2 web, học máy) + 1 CSDL, chạy bằng Docker Compo
 ## Backend (`api/`)
 
 - Lỗi trả theo ProblemDetail (RFC 9457): ném lớp lỗi trong `core/http/errors.ts`; lỗi kiểm tra dữ liệu vào (Zod) có thêm `errors` (tên trường → thông báo).
+- Lỗi mà trang quản trị có thể gặp phải kèm mã để dịch sang tiếng Anh: câu cố định bọc bằng `coded('MÃ', 'câu')` (`core/http/error-codes.ts`), câu có số liệu truyền `{ code, params }` vào lớp lỗi. Thêm mã thì thêm câu vào `admin/src/locales/en/server.json`, thiếu thì test của `admin/` đỏ.
 - Mọi `/api/admin/*` nằm sau `requireRole('ADMIN')` trong `app.ts`; route mới khai trong `routes.ts`.
 - JWT HS256, hết hạn 24 giờ. `JWT_SECRET` trống thì sinh khóa ngẫu nhiên mỗi lần khởi động (phải đăng nhập lại); đặt thì tối thiểu 32 ký tự. Admin tạo từ `ADMIN_EMAIL`, `ADMIN_PASSWORD` lúc khởi động, không đăng ký được qua API.
 - Bộ đếm đăng nhập sai nằm trong bộ nhớ: chỉ đúng khi chạy 1 bản backend.
@@ -51,6 +52,7 @@ Monorepo 4 service (API, 2 web, học máy) + 1 CSDL, chạy bằng Docker Compo
 - `VITE_API_BASE_URL`, `VITE_SHOP_URL` (chỉ `admin/`) đóng cứng vào JS lúc build: đổi địa chỉ thì build lại image.
 - Ảnh sản phẩm (`/anh-hm/...`, `/anh-myntra/...`) nằm trong `frontend/public/`; trang quản trị lấy từ cửa hàng qua `VITE_SHOP_URL` (`admin/src/services/shopUrl.js`), nên cửa hàng không chạy thì trang quản trị thiếu ảnh.
 - Giao diện tông tím (`docs/he-thong-giao-dien.md`): dùng biến ở `:root` của `index.css`, không viết mã màu trực tiếp. Ở cửa hàng, chữ trong ngăn kéo, chân trang không được trùng chữ trên thanh trên cùng (test E2E tìm theo chữ).
+- Trang quản trị có tiếng Việt và tiếng Anh (US-27, cách viết: `docs/coding-convention.md` Mục 2.7): chữ đặt ở `admin/src/locales/{vi,en}/`, code gọi `t()` của `admin/src/i18n.js` lúc vẽ; ESLint báo lỗi nếu viết thẳng chữ Việt trong `admin/src/`. Cửa hàng chỉ có tiếng Việt.
 - Gợi ý luôn hiện qua `components/RecommendationGrid.jsx` để ghi lượt hiện, lượt bấm.
 - Chưa dùng `eslint-plugin-react` (chưa hỗ trợ ESLint 10); không ép cài bằng `--legacy-peer-deps`.
 - "Network Error" có thể là lỗi CORS hoặc backend không chạy: xem Console của trình duyệt. Origin được phép: `CORS_ALLOWED_ORIGINS`.

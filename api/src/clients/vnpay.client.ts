@@ -1,9 +1,19 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { env } from '../config/env.js';
+import { coded, codeOf } from '../core/http/error-codes.js';
 import { VN_OFFSET_MS } from '../core/time/vn.js';
 
 const VERSION = '2.1.0';
 const SECURE_HASH = 'vnp_SecureHash';
+
+// Lý do hoàn tiền thất bại được lưu trong đơn, trang quản trị đọc lại rồi dịch theo mã. Mã tra theo câu nên câu
+// phải khai ở đầu file: backend khởi động lại thì lý do của đơn cũ vẫn tra được.
+const NOT_CONFIGURED = coded('REFUND_NOT_CONFIGURED', 'Cửa hàng chưa cấu hình VNPay');
+const NO_DATA = coded('REFUND_NO_DATA', 'VNPay không trả về dữ liệu');
+const BAD_SIGNATURE = coded(
+  'REFUND_BAD_SIGNATURE',
+  'Chữ ký phản hồi hoàn tiền của VNPay không hợp lệ'
+);
 
 /** Thời gian dạng VNPay (yyyyMMddHHmmss, giờ Việt Nam). */
 export function vnpayTime(date: Date): string {
@@ -59,6 +69,21 @@ export interface RefundResult {
   failureReason: string | null;
 }
 
+/** Mã và số liệu xen trong câu của lý do hoàn tiền thất bại đã lưu, để trang quản trị dịch. */
+export function refundReasonCode(reason: string | null): {
+  code?: string;
+  params?: Record<string, string>;
+} {
+  if (reason === null) return {};
+  const refused = /^VNPay từ chối hoàn tiền \(mã (.*?)\): (.*)$/s.exec(reason);
+  if (refused) {
+    return { code: 'REFUND_REFUSED', params: { status: refused[1], message: refused[2] } };
+  }
+  const unreachable = /^Không gọi được VNPay: (.*)$/s.exec(reason);
+  if (unreachable) return { code: 'REFUND_UNREACHABLE', params: { message: unreachable[1] } };
+  return { code: codeOf(reason) };
+}
+
 /** Test: thay hàm gọi API hoàn tiền. */
 let refundOverride: ((r: RefundRequest) => Promise<RefundResult>) | null = null;
 export function setRefundOverride(fn: ((r: RefundRequest) => Promise<RefundResult>) | null) {
@@ -107,8 +132,7 @@ export const vnPayClient = {
   /** Gọi API hoàn tiền toàn phần (thứ tự trường ký do VNPay quy định). */
   async refund(r: RefundRequest): Promise<RefundResult> {
     if (refundOverride) return refundOverride(r);
-    if (!this.configured())
-      return { succeeded: false, failureReason: 'Cửa hàng chưa cấu hình VNPay' };
+    if (!this.configured()) return { succeeded: false, failureReason: NOT_CONFIGURED };
     const requestId = randomUUID().replace(/-/g, '');
     const createDate = vnpayTime(r.createdAt);
     const amount = String(r.amount * 100);
@@ -156,7 +180,7 @@ export const vnPayClient = {
     } catch (err) {
       return { succeeded: false, failureReason: `Không gọi được VNPay: ${(err as Error).message}` };
     }
-    if (!response) return { succeeded: false, failureReason: 'VNPay không trả về dữ liệu' };
+    if (!response) return { succeeded: false, failureReason: NO_DATA };
     const text = (k: string) => (response[k] == null ? '' : String(response[k]));
     if (text('vnp_ResponseCode') !== '00') {
       return {
@@ -184,7 +208,7 @@ export const vnPayClient = {
     if (!constantTimeEquals(hmac(check), text(SECURE_HASH).toLowerCase())) {
       return {
         succeeded: false,
-        failureReason: 'Chữ ký phản hồi hoàn tiền của VNPay không hợp lệ',
+        failureReason: BAD_SIGNATURE,
       };
     }
     return { succeeded: true, failureReason: null };

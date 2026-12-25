@@ -1,5 +1,6 @@
 import { nextId } from '../../core/db/counters.js';
 import { withTransaction } from '../../core/db/transaction.js';
+import { coded } from '../../core/http/error-codes.js';
 import { ConflictError, InvalidRequestError, NotFoundError } from '../../core/http/errors.js';
 import { type Page, pageOf } from '../../core/http/page.js';
 import { escapeRegex, fold, nfc, searchText } from '../../core/text/normalize.js';
@@ -15,10 +16,22 @@ import type {
 import { labelOf, toProductResponse, toSummary, toVariantResponse } from './product.mapper.js';
 import { taxonomyService } from './taxonomy.service.js';
 
-const SKU_TAKEN = (sku: string) => `Mã SKU ${sku} đã được dùng cho biến thể khác`;
-const SKU_IN_USE = 'Mã SKU đã được dùng cho biến thể khác';
-const OPTIONS_IN_USE = 'Sản phẩm đã có biến thể cùng giá trị phân loại';
-const SINGLE_VARIANT = 'Sản phẩm không có phân loại chỉ có đúng 1 biến thể';
+const skuTaken = (sku: string) =>
+  new ConflictError(`Mã SKU ${sku} đã được dùng cho biến thể khác`, {
+    code: 'SKU_TAKEN',
+    params: { sku },
+  });
+const optionRequired = (tier: string | null) =>
+  new InvalidRequestError(`Phải nhập giá trị cho tầng phân loại "${tier}"`, {
+    code: 'OPTION_REQUIRED',
+    params: { tier },
+  });
+const SKU_IN_USE = coded('SKU_IN_USE', 'Mã SKU đã được dùng cho biến thể khác');
+const OPTIONS_IN_USE = coded('OPTIONS_IN_USE', 'Sản phẩm đã có biến thể cùng giá trị phân loại');
+const SINGLE_VARIANT = coded(
+  'SINGLE_VARIANT',
+  'Sản phẩm không có phân loại chỉ có đúng 1 biến thể'
+);
 
 const blankToNull = (text: string | null | undefined): string | null =>
   text == null || text.trim() === '' ? null : text.trim();
@@ -38,10 +51,14 @@ export function variationNames(first?: string | null, second?: string | null): V
   const a = blankToNull(first);
   const b = blankToNull(second);
   if (b !== null && a === null) {
-    throw new InvalidRequestError('Có tầng phân loại 2 thì phải có tầng phân loại 1');
+    throw new InvalidRequestError(
+      coded('FIRST_VARIATION_MISSING', 'Có tầng phân loại 2 thì phải có tầng phân loại 1')
+    );
   }
   if (b !== null && optionKeyOf(a) === optionKeyOf(b)) {
-    throw new InvalidRequestError('Hai tầng phân loại phải có tên khác nhau');
+    throw new InvalidRequestError(
+      coded('VARIATION_NAMES_SAME', 'Hai tầng phân loại phải có tên khác nhau')
+    );
   }
   return { first: a, second: b, count: a === null ? 0 : b === null ? 1 : 2 };
 }
@@ -57,21 +74,27 @@ export function checkedOptions(v: VariantRequest, names: VariationNames) {
   if (names.count === 0) {
     if (first !== null || second !== null) {
       throw new InvalidRequestError(
-        'Sản phẩm không có phân loại, biến thể không có giá trị phân loại'
+        coded(
+          'OPTION_NOT_ALLOWED',
+          'Sản phẩm không có phân loại, biến thể không có giá trị phân loại'
+        )
       );
     }
     return { first, second };
   }
   if (first === null) {
-    throw new InvalidRequestError(`Phải nhập giá trị cho tầng phân loại "${names.first}"`);
+    throw optionRequired(names.first);
   }
   if (names.count === 1 && second !== null) {
     throw new InvalidRequestError(
-      'Sản phẩm chỉ có 1 tầng phân loại, không nhập giá trị cho tầng 2'
+      coded(
+        'SECOND_OPTION_NOT_ALLOWED',
+        'Sản phẩm chỉ có 1 tầng phân loại, không nhập giá trị cho tầng 2'
+      )
     );
   }
   if (names.count === 2 && second === null) {
-    throw new InvalidRequestError(`Phải nhập giá trị cho tầng phân loại "${names.second}"`);
+    throw optionRequired(names.second);
   }
   return { first: nfc(first), second: nfc(second) };
 }
@@ -100,13 +123,14 @@ export function summaryOf(variants: Pick<ProductVariant, 'price' | 'stock'>[]) {
 
 async function getEntity(id: number): Promise<Product> {
   const p = await productRepository.findById(id);
-  if (!p) throw new NotFoundError('Không tìm thấy sản phẩm');
+  if (!p) throw new NotFoundError(coded('PRODUCT_NOT_FOUND', 'Không tìm thấy sản phẩm'));
   return p;
 }
 
 async function getActive(id: number): Promise<Product> {
   const p = await getEntity(id);
-  if (p.deletedAt) throw new ConflictError('Sản phẩm đã ngừng bán, không sửa được');
+  if (p.deletedAt)
+    throw new ConflictError(coded('PRODUCT_DISCONTINUED', 'Sản phẩm đã ngừng bán, không sửa được'));
   return p;
 }
 
@@ -169,17 +193,23 @@ export const productService = {
     const skus = new Set<string>();
     request.variants.forEach((v, i) => {
       if (keys.has(comboKey(options[i].first, options[i].second))) {
-        throw new ConflictError(`Trùng biến thể ${labelOf(options[i].first, options[i].second)}`);
+        const label = labelOf(options[i].first, options[i].second);
+        throw new ConflictError(`Trùng biến thể ${label}`, {
+          code: 'VARIANT_REPEATED',
+          params: { label },
+        });
       }
       keys.add(comboKey(options[i].first, options[i].second));
       const sku = normalizeSku(v.skuCode);
       if (sku !== null) {
-        if (skus.has(sku)) throw new ConflictError(`Trùng mã SKU ${sku}`);
+        if (skus.has(sku)) {
+          throw new ConflictError(`Trùng mã SKU ${sku}`, { code: 'SKU_REPEATED', params: { sku } });
+        }
         skus.add(sku);
       }
     });
     for (const sku of skus) {
-      if (await variantRepository.skuTaken(sku)) throw new ConflictError(SKU_TAKEN(sku));
+      if (await variantRepository.skuTaken(sku)) throw skuTaken(sku);
     }
     const id = await nextId('product');
     const firstVariantId = await nextId('product_variant', request.variants.length);
@@ -235,7 +265,8 @@ export const productService = {
     if (names.count !== current) {
       throw new ConflictError(
         `Không đổi được số tầng phân loại của sản phẩm đã tạo (đang có ${current} tầng). ` +
-          'Muốn phân loại khác thì tạo sản phẩm mới'
+          'Muốn phân loại khác thì tạo sản phẩm mới',
+        { code: 'VARIATION_COUNT_LOCKED', params: { count: current } }
       );
     }
     const name = nfc(request.name.trim());
@@ -276,8 +307,7 @@ export const productService = {
     const options = checkedOptions(request, names);
     await checkOptionFree(productId, options, null);
     const sku = normalizeSku(request.skuCode);
-    if (sku !== null && (await variantRepository.skuTaken(sku)))
-      throw new ConflictError(SKU_TAKEN(sku));
+    if (sku !== null && (await variantRepository.skuTaken(sku))) throw skuTaken(sku);
     const at = now();
     const variant = {
       _id: await nextId('product_variant'),
@@ -309,7 +339,7 @@ export const productService = {
     await checkOptionFree(productId, options, variantId);
     const sku = normalizeSku(request.skuCode);
     if (sku !== null && (await variantRepository.skuTaken(sku, variantId))) {
-      throw new ConflictError(SKU_TAKEN(sku));
+      throw skuTaken(sku);
     }
     try {
       const updated = await withTransaction(async () => {
@@ -335,10 +365,14 @@ export const productService = {
     await getActive(productId);
     await findVariant(productId, variantId);
     const variants = await variantRepository.findByProduct(productId);
-    if (variants.length === 1) throw new ConflictError('Sản phẩm phải còn ít nhất 1 biến thể');
+    if (variants.length === 1)
+      throw new ConflictError(coded('LAST_VARIANT', 'Sản phẩm phải còn ít nhất 1 biến thể'));
     if (await variantInUse(variantId)) {
       throw new ConflictError(
-        'Biến thể đã có trong giỏ hàng hoặc đơn hàng, không xóa được. Hãy đặt tồn kho về 0'
+        coded(
+          'VARIANT_IN_USE',
+          'Biến thể đã có trong giỏ hàng hoặc đơn hàng, không xóa được. Hãy đặt tồn kho về 0'
+        )
       );
     }
     await withTransaction(async () => {
@@ -351,7 +385,7 @@ export const productService = {
 async function findVariant(productId: number, variantId: number): Promise<ProductVariant> {
   const v = await variantRepository.findById(variantId);
   if (!v || v.productId !== productId) {
-    throw new NotFoundError('Không tìm thấy biến thể của sản phẩm');
+    throw new NotFoundError(coded('VARIANT_NOT_FOUND', 'Không tìm thấy biến thể của sản phẩm'));
   }
   return v;
 }
@@ -366,7 +400,11 @@ async function checkOptionFree(
     (v) => v._id !== exceptId && v.optionKey === key
   );
   if (taken) {
-    throw new ConflictError(`Sản phẩm đã có biến thể ${labelOf(options.first, options.second)}`);
+    const label = labelOf(options.first, options.second);
+    throw new ConflictError(`Sản phẩm đã có biến thể ${label}`, {
+      code: 'VARIANT_EXISTS',
+      params: { label },
+    });
   }
 }
 

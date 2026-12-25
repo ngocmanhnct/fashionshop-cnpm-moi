@@ -1,16 +1,13 @@
+import { Trans } from 'react-i18next';
 import { Link } from 'react-router';
 import SegmentBadge from '../components/SegmentBadge';
 import { useApiData } from '../hooks/useApiData';
+import { t } from '../i18n';
 import { getSegments, UNSEGMENTED } from '../services/customerAdminApi';
+import { segmentText } from '../services/customerLabels';
 import { getErrorMessage } from '../services/errorMessage';
-import { formatNumber, formatPrice } from '../services/format';
+import { formatDecimal, formatNumber, formatPrice } from '../services/format';
 import { formatDateTime } from '../services/orderLabels';
-
-const DECIMAL = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
-const SILHOUETTE = new Intl.NumberFormat('vi-VN', {
-  minimumFractionDigits: 3,
-  maximumFractionDigits: 3,
-});
 
 /**
  * Trang quản trị /segments (US-19): các nhóm khách hàng do K-Means trên R, F, M tạo ra,
@@ -20,13 +17,13 @@ const SILHOUETTE = new Intl.NumberFormat('vi-VN', {
 function SegmentPage() {
   const { data, error, loading, reload } = useApiData('segments', getSegments);
 
-  if (loading) return <p className="muted">Đang tải kết quả phân nhóm...</p>;
+  if (loading) return <p className="muted">{t('segment.listLoading')}</p>;
   if (error) {
     return (
       <div className="alert alert-error">
-        <p>{getErrorMessage(error, 'Không tải được kết quả phân nhóm')}</p>
+        <p>{getErrorMessage(error, t('segment.listError'))}</p>
         <button type="button" className="btn btn-ghost" onClick={reload}>
-          Thử lại
+          {t('common.retry')}
         </button>
       </div>
     );
@@ -37,25 +34,26 @@ function SegmentPage() {
   return (
     <div>
       <div className="page-header">
-        <h1 className="visually-hidden">Các nhóm khách hàng</h1>
+        <h1 className="visually-hidden">{t('segment.all')}</h1>
         <Link to="/customers" className="btn btn-ghost">
-          Danh sách khách hàng
+          {t('customer.list')}
         </Link>
       </div>
 
       {model ? (
         <p className="muted small">
-          Huấn luyện lúc {formatDateTime(model.trainedAt)} trên {formatNumber(model.customerCount)}{' '}
-          khách · {model.clusterCount} nhóm (điểm gãy Elbow ở {model.elbowClusterCount} nhóm) ·
-          Silhouette {SILHOUETTE.format(model.silhouette)} · {formatNumber(segmentedCount)} khách đã
-          phân nhóm
+          {t('segment.model', {
+            trainedAt: formatDateTime(model.trainedAt),
+            customerCount: formatNumber(model.customerCount),
+            clusterCount: model.clusterCount,
+            elbowClusterCount: model.elbowClusterCount,
+            silhouette: formatDecimal(model.silhouette, 3, 3),
+            segmentedCount: formatNumber(segmentedCount),
+          })}
         </p>
       ) : (
         <div className="alert alert-warning">
-          <p>
-            Chưa có mô hình phân nhóm. Mô hình cần ít nhất 20 khách có đơn Đã giao; khi đủ, hệ thống
-            tự huấn luyện ở lần chạy đêm (02:00) hoặc ngay khi có đơn chuyển sang Đã giao.
-          </p>
+          <p>{t('segment.noModel')}</p>
         </div>
       )}
 
@@ -64,40 +62,57 @@ function SegmentPage() {
           <article key={s.code} className="segment-card">
             <div className="segment-card-head">
               <SegmentBadge segment={s} />
-              <span className="muted small">{DECIMAL.format(s.share)}% khách</span>
+              <span className="muted small">
+                {t('segment.share', { share: formatDecimal(s.share) })}
+              </span>
             </div>
-            <p className="segment-count">{formatNumber(s.customerCount)} khách</p>
-            <p className="small">
-              Doanh thu <strong>{formatPrice(s.revenue)}</strong>{' '}
-              <span className="muted">({DECIMAL.format(s.revenueShare)}% tổng)</span>
+            <p className="segment-count">
+              {t('common.customers', { count: s.customerCount, n: formatNumber(s.customerCount) })}
             </p>
-            <p className="muted small">Trung bình mỗi khách trong nhóm:</p>
+            <p className="small">
+              <Trans
+                i18nKey="segment.revenue"
+                values={{
+                  revenue: formatPrice(s.revenue),
+                  revenueShare: formatDecimal(s.revenueShare),
+                }}
+                components={{ b: <strong />, s: <span className="muted" /> }}
+              />
+            </p>
+            <p className="muted small">{t('segment.average')}</p>
             <div className="rfm-grid">
               <div className="rfm-cell">
-                <span className="muted small">R · gần nhất</span>
-                <strong>{DECIMAL.format(s.avgRecency)} ngày</strong>
+                <span className="muted small">{t('segment.recency')}</span>
+                <strong>
+                  {t('common.days', { count: s.avgRecency, n: formatDecimal(s.avgRecency) })}
+                </strong>
               </div>
               <div className="rfm-cell">
-                <span className="muted small">F · số đơn</span>
-                <strong>{DECIMAL.format(s.avgFrequency)} đơn</strong>
+                <span className="muted small">{t('segment.frequency')}</span>
+                <strong>
+                  {t('common.orders', { count: s.avgFrequency, n: formatDecimal(s.avgFrequency) })}
+                </strong>
               </div>
               <div className="rfm-cell">
-                <span className="muted small">M · chi tiêu</span>
+                <span className="muted small">{t('segment.monetary')}</span>
                 <strong>{formatPrice(s.avgMonetary)}</strong>
               </div>
             </div>
-            {s.description && <p className="small">{s.description}</p>}
+            {s.description && (
+              <p className="small">{segmentText(s.code, 'description', s.description)}</p>
+            )}
             {s.goal && (
               <p className="segment-goal small">
-                <span className="muted">Nên làm:</span> <strong>{s.goal}</strong>
+                <span className="muted">{t('segment.goal')}</span>{' '}
+                <strong>{segmentText(s.code, 'goal', s.goal)}</strong>
               </p>
             )}
             <div className="segment-card-links">
               <Link to={`/segments/${s.code}`} className="btn btn-primary">
-                Hồ sơ nhóm
+                {t('segment.profile')}
               </Link>
               <Link to={`/customers?segment=${s.code}`} className="small">
-                Xem khách trong nhóm ›
+                {t('segment.viewCustomersLink')}
               </Link>
             </div>
           </article>
@@ -107,41 +122,26 @@ function SegmentPage() {
           <div className="segment-card-head">
             <SegmentBadge segment={null} />
           </div>
-          <p className="segment-count">{formatNumber(unsegmentedCount)} khách</p>
-          <p className="small">
-            Khách chưa có đơn Đã giao nào không được đưa vào phân cụm, để không kéo lệch tâm các
-            nhóm (BR-24).
+          <p className="segment-count">
+            {t('common.customers', { count: unsegmentedCount, n: formatNumber(unsegmentedCount) })}
           </p>
+          <p className="small">{t('segment.unsegmentedNote')}</p>
           <Link to={`/customers?segment=${UNSEGMENTED}`} className="small">
-            Xem danh sách ›
+            {t('segment.viewList')}
           </Link>
         </article>
       </div>
 
       <section className="checkout-section segment-explain">
-        <h2>Cách hệ thống phân nhóm</h2>
+        <h2>{t('segment.howTitle')}</h2>
         <ol>
           <li>
-            Với mỗi khách có đơn Đã giao, tính 3 chỉ số: <strong>R</strong> (số ngày từ đơn Đã giao
-            gần nhất), <strong>F</strong> (số đơn Đã giao), <strong>M</strong> (tổng tiền các đơn Đã
-            giao).
+            <Trans i18nKey="segment.how1" components={{ b: <strong /> }} />
           </li>
-          <li>
-            Lấy ln(1 + x) rồi chuẩn hóa từng chỉ số về trung bình 0, độ lệch chuẩn 1, để vài khách
-            chi tiêu rất lớn không lấn át và 3 chỉ số có trọng lượng ngang nhau.
-          </li>
-          <li>
-            Chạy K-Means với K từ 3 đến 6; chọn K theo điểm gãy Elbow và chỉ số Silhouette (càng gần
-            1 các nhóm càng tách bạch, mục tiêu từ 0,3).
-          </li>
-          <li>
-            Đặt tên nhóm bằng cách ghép tâm mỗi nhóm với kiểu khách mẫu gần nhất (VIP, thân thiết,
-            tiết kiệm, mới, nguy cơ rời bỏ, lâu không mua).
-          </li>
-          <li>
-            Mô hình huấn luyện lại hằng tuần; giữa 2 lần, khách có đơn mới Đã giao được xếp ngay vào
-            nhóm có tâm gần nhất (BR-23).
-          </li>
+          <li>{t('segment.how2')}</li>
+          <li>{t('segment.how3')}</li>
+          <li>{t('segment.how4')}</li>
+          <li>{t('segment.how5')}</li>
         </ol>
       </section>
     </div>

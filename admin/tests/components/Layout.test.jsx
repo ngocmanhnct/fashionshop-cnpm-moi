@@ -2,8 +2,9 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import Layout from '../../src/components/Layout';
+import { setLanguage } from '../../src/i18n';
 import { answerConfirm } from '../confirmDialog';
-import { renderWithContext } from '../renderWithContext';
+import { ADMIN, authValue, renderWithContext } from '../renderWithContext';
 
 const header = () => screen.getByRole('navigation', { name: 'Tài khoản' });
 const accountButton = () => within(header()).getByRole('button', { name: 'Quản Trị' });
@@ -34,6 +35,16 @@ describe('Layout', () => {
     await userEvent.click(accountButton());
     await userEvent.click(profile());
     expect(screen.getByTestId('location')).toHaveTextContent('/profile');
+  });
+
+  it('tiếng Anh: tên mặc định của tài khoản quản trị được dịch, tên đã đổi thì giữ nguyên', () => {
+    setLanguage('en');
+    const named = (fullName) => ({ auth: authValue({ user: { ...ADMIN, fullName } }) });
+    const { unmount } = renderWithContext(<Layout />, named('Quản trị viên'));
+    expect(screen.getByRole('button', { name: 'Administrator' })).toBeInTheDocument();
+    unmount();
+    renderWithContext(<Layout />, named('Nguyễn Lan'));
+    expect(screen.getByRole('button', { name: 'Nguyễn Lan' })).toBeInTheDocument();
   });
 
   it('đăng xuất phải hỏi lại trước', async () => {

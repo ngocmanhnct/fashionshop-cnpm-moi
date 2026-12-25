@@ -1,0 +1,38 @@
+{
+  "placement": {
+    "HOME": "Trang chủ: Gợi ý cho bạn",
+    "HOME_RECENT": "Trang chủ: Vì bạn vừa xem",
+    "PRODUCT_DETAIL": "Chi tiết sản phẩm: sản phẩm liên quan",
+    "SURVEY_RESULT": "Kết quả khảo sát",
+    "CART": "Giỏ hàng: thường được mua cùng"
+  },
+  "source": {
+    "BEHAVIOR": "Học máy, theo hành vi",
+    "SURVEY": "Học máy, theo khảo sát",
+    "RELATED": "Học máy, sản phẩm tương tự",
+    "RULE": "Theo quy tắc (dự phòng)",
+    "POPULAR": "Bán chạy"
+  },
+  "rateShort": "Tỷ lệ",
+  "clickedShort": "Bấm",
+  "shownShort": "Hiện",
+  "revenueNote": "Doanh thu từ gợi ý: tiền hàng của sản phẩm khách đã bấm trong một khối gợi ý trong 7 ngày trước khi đặt đơn (chỉ đơn đã giao).",
+  "sourceTitle": "Nguồn",
+  "bySource": "Theo nguồn",
+  "placementTitle": "Vị trí",
+  "byPlacement": "Theo vị trí",
+  "empty": "Chưa có lượt hiện gợi ý nào trong khoảng này.",
+  "revenueShare": "{{percent}} tiền hàng đã giao",
+  "noRevenue": "Chưa có tiền hàng đã giao",
+  "revenue": "Doanh thu từ gợi ý",
+  "ctrNote": "Lượt bấm chia lượt hiện",
+  "ctr": "Tỷ lệ bấm",
+  "clicks": "Lượt bấm",
+  "shownTitle": "Lượt hiện gợi ý",
+  "title": "Hiệu quả gợi ý",
+  "impressions": "Lượt hiện",
+  "loadError": "Không tải được tỷ lệ bấm",
+  "shownNote": "Mọi khách, kể cả khách chưa đăng nhập. Mỗi lần một khối gợi ý hiện trên màn hình, mỗi sản phẩm trong khối tính 1 lượt hiện.",
+  "lastDays": "{{n}} ngày gần nhất",
+  "ctrByPlacement": "Tỷ lệ bấm theo vị trí"
+}

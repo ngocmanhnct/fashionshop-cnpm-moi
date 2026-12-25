@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react';
+import { t } from '../i18n';
 import RowAction from './RowAction';
 
 /**
@@ -18,8 +19,8 @@ function SearchForm({ onSubmit, onReset, children }) {
     <form className="inline-form" onSubmit={onSubmit}>
       <Fragment key={resetCount}>{children}</Fragment>
       <div className="search-actions">
-        <RowAction type="submit" icon="search" label="Tìm kiếm" />
-        <RowAction icon="broom" label="Đặt lại bộ lọc" onClick={handleReset} />
+        <RowAction type="submit" icon="search" label={t('common.search')} />
+        <RowAction icon="broom" label={t('common.resetFilters')} onClick={handleReset} />
       </div>
     </form>
   );

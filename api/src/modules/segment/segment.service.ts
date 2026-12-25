@@ -1,3 +1,4 @@
+import { coded } from '../../core/http/error-codes.js';
 import { NotFoundError } from '../../core/http/errors.js';
 import { pageOf } from '../../core/http/page.js';
 import { now } from '../../core/time/clock.js';
@@ -86,7 +87,8 @@ export const segmentService = {
   /** Nhóm theo mã; không có thì 404. */
   async require(code: string): Promise<CustomerSegment> {
     const segment = await segmentRepository.findByCode(code);
-    if (!segment) throw new NotFoundError('Không tìm thấy nhóm khách hàng');
+    if (!segment)
+      throw new NotFoundError(coded('SEGMENT_NOT_FOUND', 'Không tìm thấy nhóm khách hàng'));
     return segment;
   },
 

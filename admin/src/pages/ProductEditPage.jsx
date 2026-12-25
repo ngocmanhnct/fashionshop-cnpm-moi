@@ -3,6 +3,7 @@ import { useParams } from 'react-router';
 import ProductInfoFields from '../components/ProductInfoFields';
 import VariantManager from '../components/VariantManager';
 import { useToast } from '../hooks/useToast';
+import { t } from '../i18n';
 import { getBrands, getCategories } from '../services/catalogApi';
 import { getErrorMessage, getFieldErrors } from '../services/errorMessage';
 import { getProduct, updateProduct } from '../services/productAdminApi';
@@ -35,7 +36,7 @@ function ProductEditPage() {
         // Tải lại sau khi sửa biến thể: giữ phần thông tin đang gõ mà chưa lưu.
         setInfo((current) => current ?? toProductInfoForm(p));
       })
-      .catch((err) => setError(getErrorMessage(err, 'Không tải được sản phẩm')));
+      .catch((err) => setError(getErrorMessage(err, t('product.loadError'))));
   }, [id]);
 
   useEffect(loadProduct, [loadProduct]);
@@ -49,7 +50,7 @@ function ProductEditPage() {
       const updated = await updateProduct(id, toProductInfoPayload(info));
       setProduct(updated);
       setInfo(toProductInfoForm(updated));
-      showToast('Đã lưu thông tin sản phẩm');
+      showToast(t('product.saved'));
     } catch (err) {
       setError(getErrorMessage(err));
       setFieldErrors(getFieldErrors(err));
@@ -62,7 +63,7 @@ function ProductEditPage() {
     return error ? (
       <p className="alert alert-error">{error}</p>
     ) : (
-      <p className="muted">Đang tải...</p>
+      <p className="muted">{t('common.loading')}</p>
     );
   }
 
@@ -72,9 +73,7 @@ function ProductEditPage() {
   return (
     <div>
       <h1 className="visually-hidden">{product.name}</h1>
-      {deleted && (
-        <p className="alert alert-warning">Sản phẩm đã ngừng bán, chỉ xem được, không sửa được.</p>
-      )}
+      {deleted && <p className="alert alert-warning">{t('product.readOnly')}</p>}
 
       <form onSubmit={handleSubmit} noValidate className="form-wide">
         <ProductInfoFields
@@ -90,7 +89,7 @@ function ProductEditPage() {
         {!deleted && (
           <div className="form-actions">
             <button type="submit" className="btn btn-primary" disabled={saving}>
-              {saving ? 'Đang lưu...' : 'Lưu thông tin'}
+              {saving ? t('common.saving') : t('product.save')}
             </button>
           </div>
         )}

@@ -1,6 +1,7 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import { STATUS_CODES } from 'node:http';
 import { logger } from '../logger.js';
+import { coded, codeOf } from './error-codes.js';
 import { AppError } from './errors.js';
 
 /** Phản hồi lỗi theo RFC 9457, cùng dạng ProblemDetail của Spring. */
@@ -20,12 +21,14 @@ export function problem(
   instance: string,
   extra: Record<string, unknown> = {}
 ): ProblemDetail {
+  const code = detail === undefined ? undefined : codeOf(detail);
   return {
     type: 'about:blank',
     title: STATUS_CODES[status] ?? 'Error',
     status,
     ...(detail === undefined ? {} : { detail }),
     instance,
+    ...(code === undefined ? {} : { code }),
     ...extra,
   };
 }
@@ -35,7 +38,7 @@ export const notFoundHandler: RequestHandler = (req, res) => {
   res
     .status(404)
     .type('application/problem+json')
-    .json(problem(404, 'Không tìm thấy đường dẫn', req.path));
+    .json(problem(404, coded('PATH_NOT_FOUND', 'Không tìm thấy đường dẫn'), req.path));
 };
 
 /** Bắt mọi lỗi, trả ProblemDetail; lỗi không lường trước trả 500 và ghi log. */
@@ -53,7 +56,7 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (status && status >= 400 && status < 500) {
     const detail =
       err.type === 'entity.parse.failed'
-        ? 'Dữ liệu gửi lên sai định dạng, hãy kiểm tra lại các ô đã nhập'
+        ? coded('MALFORMED_BODY', 'Dữ liệu gửi lên sai định dạng, hãy kiểm tra lại các ô đã nhập')
         : err.message;
     res
       .status(status)

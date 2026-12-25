@@ -1,6 +1,13 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
+import { useClickOutside } from '../hooks/useClickOutside';
+import { t } from '../i18n';
+import vietnamese from '../locales/vi/auth.json';
 import Icon from './Icon';
+
+// Tài khoản quản trị backend tạo sẵn mang tên mặc định này: chưa ai đổi thì dịch, đã đổi thì hiện đúng tên đã đặt.
+const nameOf = (user) =>
+  user.fullName === vietnamese.defaultName ? t('auth.defaultName') : user.fullName;
 
 /**
  * Tên tài khoản trên thanh trên cùng, bấm vào thì mở bảng nhỏ: hồ sơ, đăng xuất. Esc, bấm ra ngoài
@@ -16,14 +23,7 @@ function AccountMenu({ user, onLogout }) {
   const buttonRef = useRef(null);
   const close = () => setOpenedFor(null);
 
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    const handlePointer = (event) => {
-      if (!rootRef.current?.contains(event.target)) setOpenedFor(null);
-    };
-    document.addEventListener('pointerdown', handlePointer);
-    return () => document.removeEventListener('pointerdown', handlePointer);
-  }, [isOpen]);
+  useClickOutside(rootRef, isOpen, close);
 
   const handleKeyDown = (event) => {
     if (event.key === 'Escape' && isOpen) {
@@ -50,20 +50,20 @@ function AccountMenu({ user, onLogout }) {
         ref={buttonRef}
       >
         <Icon name="user" />
-        <span className="account-name">{user.fullName}</span>
+        <span className="account-name">{nameOf(user)}</span>
         <Icon name="chevron" size={14} className="account-chevron" />
       </button>
       <ul id={panelId} className="account-panel" hidden={!isOpen}>
         <li>
           <Link to="/profile" onClick={close}>
             <Icon name="user" size={18} />
-            Hồ sơ
+            {t('auth.profile')}
           </Link>
         </li>
         <li>
           <button type="button" onClick={handleLogout}>
             <Icon name="logout" size={18} />
-            Đăng xuất
+            {t('auth.logout')}
           </button>
         </li>
       </ul>
