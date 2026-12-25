@@ -105,6 +105,9 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
 - **Trang tài khoản** (`components/AccountLayout.jsx`): hồ sơ, đơn hàng, địa chỉ, yêu thích, ưu đãi dùng
   chung menu bên trái, dưới menu là khối mời mua sắm; dưới 960px menu thành 1 hàng vuốt ngang, khối mời ẩn đi.
   Tên mục cố ý khác các liên kết trên thanh trên cùng.
+- **Hồ sơ cá nhân** (`pages/ProfilePage.jsx`): thẻ thông tin mặc định chỉ xem, bấm "Chỉnh sửa thông tin" mới hiện
+  ô nhập; thẻ đổi mật khẩu bên cạnh, dải nhắc bảo mật ở dưới; dưới 1160px xếp 1 cột. Ô nhập dùng chung với
+  trang đăng ký (`AuthField`, `BirthdateField`, `GenderField`).
 - **Đơn hàng của tôi** (`pages/OrdersPage.jsx`): ô tiêu đề có hình vẽ (`OrderArt.jsx`), hàng thẻ lọc kèm số đơn
   (`services/orderTabs.js`, lưu ở `?tab=`), danh sách đơn (`OrderCard.jsx`: bấm vào hàng để mở, đóng ảnh sản
   phẩm đã mua; đơn đầu trang mở sẵn), chuyển trang bằng nút số (`PageNumbers.jsx`). Thẻ có số lượng bằng 0 thì

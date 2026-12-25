@@ -1,166 +1,253 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import FormField from '../components/FormField';
+import AuthField from '../components/AuthField';
+import BirthdateField from '../components/BirthdateField';
+import GenderField from '../components/GenderField';
+import Icon from '../components/Icon';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
 import { changePassword, updateProfile } from '../services/authApi';
 import { getErrorMessage, getFieldErrors } from '../services/errorMessage';
+import { nameInitial } from '../services/format';
+import {
+  birthdateError,
+  birthdateFromIso,
+  birthdateToIso,
+  GENDERS,
+  passwordError,
+} from '../services/registerForm';
 
 const EMPTY_PASSWORDS = { currentPassword: '', newPassword: '', confirmPassword: '' };
 
 /**
- * Trang /profile (chức năng 21): sửa họ tên, giới tính, ngày sinh và đổi mật khẩu; email không đổi
- * được.
+ * Trang /profile (chức năng 21): xem thông tin, bấm "Chỉnh sửa thông tin" để sửa họ tên, giới tính,
+ * ngày sinh; đổi mật khẩu ở khối bên cạnh. Email không đổi được.
  */
 function ProfilePage() {
   const { user } = useAuth();
+  const [editing, setEditing] = useState(false);
   return (
     <div className="profile-page">
-      <div className="page-header">
+      <header className="profile-heading">
         <h1>Hồ sơ cá nhân</h1>
-      </div>
-      <div className="profile-forms">
-        <ProfileForm user={user} />
+        <p>Quản lý thông tin tài khoản và bảo mật của bạn</p>
+      </header>
+      <div className="profile-grid">
+        <section className="profile-card" aria-labelledby="ho-so-thong-tin">
+          <div className="profile-who">
+            <span className="account-avatar" aria-hidden="true">
+              {nameInitial(user.fullName)}
+            </span>
+            <div>
+              <strong>{user.fullName}</strong>
+              <span className="muted">{user.email}</span>
+            </div>
+          </div>
+          <h2 id="ho-so-thong-tin">
+            <Icon name="user" size={22} />
+            Thông tin chi tiết
+          </h2>
+          {editing ? (
+            <ProfileForm user={user} onClose={() => setEditing(false)} />
+          ) : (
+            <ProfileInfo user={user} onEdit={() => setEditing(true)} />
+          )}
+        </section>
         <PasswordForm />
       </div>
+      <aside className="profile-tip">
+        <Icon name="shield" size={36} />
+        <div>
+          <strong>Bảo mật tài khoản của bạn</strong>
+          <p>Sử dụng mật khẩu mạnh và không chia sẻ thông tin tài khoản cho người khác.</p>
+        </div>
+      </aside>
     </div>
   );
 }
 
-function ProfileForm({ user }) {
+function ProfileInfo({ user, onEdit }) {
+  const rows = [
+    ['Họ và tên', user.fullName],
+    ['Ngày sinh', birthdateFromIso(user.birthdate)],
+    ['Giới tính', GENDERS.find((gender) => gender.value === user.gender)?.label],
+    ['Email đăng nhập', user.email],
+  ];
+  return (
+    <>
+      <dl className="profile-info">
+        {rows.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd className={value ? undefined : 'is-empty'}>{value || 'Chưa cập nhật'}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="profile-actions">
+        <button type="button" className="btn btn-ghost" onClick={onEdit}>
+          <Icon name="pencil" size={18} />
+          Chỉnh sửa thông tin
+        </button>
+      </div>
+    </>
+  );
+}
+
+function ProfileForm({ user, onClose }) {
   const { updateUser } = useAuth();
   const showToast = useToast();
   const [form, setForm] = useState({
     fullName: user.fullName,
     gender: user.gender ?? '',
-    birthdate: user.birthdate ?? '',
+    birthdate: birthdateFromIso(user.birthdate),
   });
-  const [status, setStatus] = useState({ error: '', fieldErrors: {} });
+  const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [birthdateDone, setBirthdateDone] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const update = (field) => (e) => setForm({ ...form, [field]: e.target.value });
+  const setField = (field, value) => {
+    setForm({ ...form, [field]: value });
+    setFieldErrors({ ...fieldErrors, [field]: undefined });
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setStatus({ error: '', fieldErrors: {} });
+    setError('');
+    setFieldErrors({});
+    setBirthdateDone(true);
+    if (birthdateError(form.birthdate, true)) return;
     setSaving(true);
     try {
       const account = await updateProfile({
         fullName: form.fullName.trim(),
         gender: form.gender || null,
-        birthdate: form.birthdate || null,
+        birthdate: birthdateToIso(form.birthdate),
       });
       updateUser(account);
       showToast('Đã lưu hồ sơ');
+      onClose();
     } catch (err) {
-      setStatus({
-        error: getErrorMessage(err, 'Không lưu được hồ sơ'),
-        fieldErrors: getFieldErrors(err),
-      });
-    } finally {
+      setError(getErrorMessage(err, 'Không lưu được hồ sơ'));
+      setFieldErrors(getFieldErrors(err));
       setSaving(false);
     }
   };
 
   return (
-    <section className="checkout-section" aria-labelledby="ho-so-thong-tin">
-      <h2 id="ho-so-thong-tin">Thông tin cá nhân</h2>
-      <form onSubmit={handleSubmit} noValidate>
-        <p className="profile-email">
-          <span className="field-label">Email đăng nhập</span>
-          <strong>{user.email}</strong>
-        </p>
-        <FormField label="Họ và tên" error={status.fieldErrors.fullName}>
-          <input value={form.fullName} onChange={update('fullName')} autoComplete="name" />
-        </FormField>
-        <div className="field-row">
-          <FormField label="Giới tính (không bắt buộc)" error={status.fieldErrors.gender}>
-            <select value={form.gender} onChange={update('gender')}>
-              <option value="">Không chọn</option>
-              <option value="MALE">Nam</option>
-              <option value="FEMALE">Nữ</option>
-              <option value="OTHER">Khác</option>
-            </select>
-          </FormField>
-          <FormField label="Ngày sinh (không bắt buộc)" error={status.fieldErrors.birthdate}>
-            <input type="date" value={form.birthdate} onChange={update('birthdate')} />
-          </FormField>
-        </div>
-        {status.error && <p className="alert alert-error">{status.error}</p>}
+    <form onSubmit={handleSubmit} noValidate>
+      <AuthField
+        icon="user"
+        label="Họ và tên"
+        error={fieldErrors.fullName}
+        value={form.fullName}
+        onChange={(e) => setField('fullName', e.target.value)}
+        autoComplete="name"
+        autoFocus
+      />
+      <BirthdateField
+        label="Ngày sinh (không bắt buộc)"
+        error={birthdateError(form.birthdate, birthdateDone) || fieldErrors.birthdate}
+        value={form.birthdate}
+        onChange={(value) => setField('birthdate', value)}
+        onFocus={() => setBirthdateDone(false)}
+        onBlur={() => setBirthdateDone(true)}
+      />
+      <GenderField
+        value={form.gender}
+        onChange={(value) => setField('gender', value)}
+        error={fieldErrors.gender}
+      />
+      {error && <p className="alert alert-error">{error}</p>}
+      <div className="profile-actions">
+        <button type="button" className="btn btn-ghost" onClick={onClose} disabled={saving}>
+          Hủy
+        </button>
         <button type="submit" className="btn btn-primary" disabled={saving}>
           {saving ? 'Đang lưu...' : 'Lưu hồ sơ'}
         </button>
-      </form>
-    </section>
+      </div>
+    </form>
   );
 }
 
 function PasswordForm() {
   const showToast = useToast();
   const [form, setForm] = useState(EMPTY_PASSWORDS);
-  const [status, setStatus] = useState({ error: '', fieldErrors: {} });
+  const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
-  const update = (field) => (e) => setForm({ ...form, [field]: e.target.value });
+  // Lỗi thấy được ngay khi gõ, giống form đăng ký.
+  const liveErrors = {
+    newPassword: passwordError(form.newPassword),
+    confirmPassword:
+      form.confirmPassword && form.confirmPassword !== form.newPassword
+        ? 'Mật khẩu nhập lại không khớp'
+        : '',
+  };
+
+  const fieldProps = (field) => ({
+    icon: 'lock',
+    type: 'password',
+    value: form[field],
+    error: liveErrors[field] || fieldErrors[field],
+    onChange: (e) => {
+      setForm({ ...form, [field]: e.target.value });
+      setFieldErrors({ ...fieldErrors, [field]: undefined });
+    },
+  });
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    setError('');
     if (form.newPassword !== form.confirmPassword) {
-      setStatus({
-        error: '',
-        fieldErrors: { confirmPassword: 'Mật khẩu nhập lại không khớp' },
-      });
+      setFieldErrors({ confirmPassword: 'Mật khẩu nhập lại không khớp' });
       return;
     }
-    setStatus({ error: '', fieldErrors: {} });
+    setFieldErrors({});
+    if (liveErrors.newPassword) return;
     setSaving(true);
     try {
       await changePassword(form.currentPassword, form.newPassword);
       setForm(EMPTY_PASSWORDS);
       showToast('Đã đổi mật khẩu. Lần đăng nhập sau dùng mật khẩu mới.');
     } catch (err) {
-      setStatus({
-        error: getErrorMessage(err, 'Không đổi được mật khẩu'),
-        fieldErrors: getFieldErrors(err),
-      });
+      setError(getErrorMessage(err, 'Không đổi được mật khẩu'));
+      setFieldErrors(getFieldErrors(err));
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <section className="checkout-section" aria-labelledby="ho-so-mat-khau">
-      <h2 id="ho-so-mat-khau">Đổi mật khẩu</h2>
+    <section className="profile-card" aria-labelledby="ho-so-mat-khau">
+      <h2 id="ho-so-mat-khau">
+        <Icon name="lock" size={22} />
+        Đổi mật khẩu
+      </h2>
+      <p className="profile-hint">Từ 8 ký tự, có ít nhất 1 chữ cái và 1 chữ số.</p>
       <form onSubmit={handleSubmit} noValidate>
-        <FormField label="Mật khẩu hiện tại" error={status.fieldErrors.currentPassword}>
-          <input
-            type="password"
-            value={form.currentPassword}
-            onChange={update('currentPassword')}
-            autoComplete="current-password"
-          />
-        </FormField>
-        <FormField label="Mật khẩu mới" error={status.fieldErrors.newPassword}>
-          <input
-            type="password"
-            value={form.newPassword}
-            onChange={update('newPassword')}
-            autoComplete="new-password"
-          />
-        </FormField>
-        <FormField label="Nhập lại mật khẩu mới" error={status.fieldErrors.confirmPassword}>
-          <input
-            type="password"
-            value={form.confirmPassword}
-            onChange={update('confirmPassword')}
-            autoComplete="new-password"
-          />
-        </FormField>
-        {status.error && <p className="alert alert-error">{status.error}</p>}
-        <button type="submit" className="btn btn-primary" disabled={saving}>
+        <AuthField
+          label="Mật khẩu hiện tại"
+          autoComplete="current-password"
+          {...fieldProps('currentPassword')}
+        />
+        <AuthField
+          label="Mật khẩu mới"
+          autoComplete="new-password"
+          {...fieldProps('newPassword')}
+        />
+        <AuthField
+          label="Nhập lại mật khẩu mới"
+          autoComplete="new-password"
+          {...fieldProps('confirmPassword')}
+        />
+        {error && <p className="alert alert-error">{error}</p>}
+        <button type="submit" className="btn btn-primary btn-block" disabled={saving}>
           {saving ? 'Đang đổi...' : 'Đổi mật khẩu'}
         </button>
-        <p className="muted small">
+        <p className="profile-forgot">
           Quên mật khẩu hiện tại? <Link to="/forgot-password">Lấy lại qua email</Link>
         </p>
       </form>

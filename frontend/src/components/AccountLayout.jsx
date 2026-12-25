@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet } from 'react-router';
 import { useAuth } from '../hooks/useAuth';
 import Icon from './Icon';
 import { BagArt } from './OrderArt';
+import { nameInitial } from '../services/format';
 
 // Tên ở đây cố ý khác các liên kết trên thanh trên cùng: test E2E tìm liên kết theo tên.
 const LINKS = [
@@ -25,7 +26,7 @@ function AccountLayout() {
         <div className="account-side">
           <div className="account-who">
             <span className="account-avatar" aria-hidden="true">
-              {user.fullName.trim().split(/\s+/).at(-1).charAt(0).toUpperCase()}
+              {nameInitial(user.fullName)}
             </span>
             <div>
               <strong>{user.fullName}</strong>

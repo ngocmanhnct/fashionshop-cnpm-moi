@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { birthdateToIso, typeBirthdate } from '../services/registerForm';
+import { birthdateFromIso, birthdateToIso, typeBirthdate } from '../services/registerForm';
 import AuthField from './AuthField';
 import Icon from './Icon';
 
@@ -26,7 +26,7 @@ function BirthdateField({ value, onChange, ...fieldProps }) {
         tabIndex={-1}
         aria-hidden="true"
         value={birthdateToIso(value) ?? ''}
-        onChange={(e) => onChange(e.target.value.split('-').reverse().join('/'))}
+        onChange={(e) => onChange(birthdateFromIso(e.target.value))}
       />
       <button
         type="button"
