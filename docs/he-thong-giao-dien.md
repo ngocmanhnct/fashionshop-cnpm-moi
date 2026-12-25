@@ -108,6 +108,9 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
 - **Hồ sơ cá nhân** (`pages/ProfilePage.jsx`): thẻ thông tin mặc định chỉ xem, bấm "Chỉnh sửa thông tin" mới hiện
   ô nhập; thẻ đổi mật khẩu bên cạnh, dải nhắc bảo mật ở dưới; dưới 1160px xếp 1 cột. Ô nhập dùng chung với
   trang đăng ký (`AuthField`, `BirthdateField`, `GenderField`).
+- **Sổ địa chỉ** (`pages/AddressesPage.jsx`): mỗi địa chỉ 1 thẻ (`AddressCard.jsx`), địa chỉ mặc định có viền
+  tím, nhãn và hình vẽ (`MapPinArt.jsx`); thêm, sửa trong hộp thoại (`AddressDialog.jsx`). Chưa có địa chỉ thì
+  chỉ còn khối mời thêm; dưới 640px ẩn hình vẽ, nút xuống dưới địa chỉ.
 - **Đơn hàng của tôi** (`pages/OrdersPage.jsx`): ô tiêu đề có hình vẽ (`OrderArt.jsx`), hàng thẻ lọc kèm số đơn
   (`services/orderTabs.js`, lưu ở `?tab=`), danh sách đơn (`OrderCard.jsx`: bấm vào hàng để mở, đóng ảnh sản
   phẩm đã mua; đơn đầu trang mở sẵn), chuyển trang bằng nút số (`PageNumbers.jsx`). Thẻ có số lượng bằng 0 thì

@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import AddressForm from '../components/AddressForm';
-import AddressText from '../components/AddressText';
+import AddressCard from '../components/AddressCard';
+import AddressDialog from '../components/AddressDialog';
+import Icon from '../components/Icon';
 import { useApiData } from '../hooks/useApiData';
 import { useConfirm } from '../hooks/useConfirm';
 import { useToast } from '../hooks/useToast';
@@ -13,16 +14,18 @@ import { getErrorMessage } from '../services/errorMessage';
  */
 function AddressesPage() {
   const { data, lastData, error, reload } = useApiData('addresses', listAddresses);
-  // null: không mở form; 'new': thêm mới; số: đang sửa địa chỉ có mã đó.
+  // null: không mở hộp thoại; 'new': thêm mới; đối tượng địa chỉ: đang sửa địa chỉ đó.
   const [editing, setEditing] = useState(null);
   const confirm = useConfirm();
   const showToast = useToast();
   const [actionError, setActionError] = useState('');
   const addresses = data ?? lastData;
 
-  const handleSaved = (message) => {
+  const handleSubmit = async (values) => {
+    const isNew = editing === 'new';
+    await (isNew ? createAddress(values) : updateAddress(editing.id, values));
     setEditing(null);
-    showToast(message);
+    showToast(isNew ? 'Đã thêm địa chỉ' : 'Đã lưu địa chỉ');
     reload();
   };
 
@@ -51,8 +54,22 @@ function AddressesPage() {
   };
 
   return (
-    <div className="narrow-page">
-      <h1>Sổ địa chỉ</h1>
+    <div className="address-page">
+      <header className="address-heading">
+        <span className="address-heading-icon">
+          <Icon name="pin" size={28} />
+        </span>
+        <div>
+          <h1>Địa chỉ nhận hàng</h1>
+          <p>Quản lý địa chỉ nhận hàng của bạn một cách dễ dàng</p>
+        </div>
+        {addresses?.length > 0 && (
+          <button type="button" className="btn btn-primary" onClick={() => setEditing('new')}>
+            <Icon name="plus" size={18} />
+            Thêm địa chỉ
+          </button>
+        )}
+      </header>
       {error && !addresses && (
         <div className="alert alert-error">
           <p>{getErrorMessage(error, 'Không tải được sổ địa chỉ')}</p>
@@ -67,71 +84,42 @@ function AddressesPage() {
           {actionError}
         </p>
       )}
-      {addresses && (
-        <ul className="address-list">
-          {addresses.length === 0 && <li className="muted">Bạn chưa lưu địa chỉ nào.</li>}
-          {addresses.map((address) =>
-            editing === address.id ? (
-              <li key={address.id} className="address-card">
-                <AddressForm
-                  initial={address}
-                  submitLabel="Lưu thay đổi"
-                  onSubmit={(values) =>
-                    updateAddress(address.id, values).then(() => handleSaved('Đã lưu địa chỉ'))
-                  }
-                  onCancel={() => setEditing(null)}
-                />
-              </li>
-            ) : (
-              <li key={address.id} className="address-card">
-                <AddressText address={address} />
-                <div className="address-actions">
-                  <button
-                    type="button"
-                    className="btn-link small"
-                    onClick={() => setEditing(address.id)}
-                  >
-                    Sửa
-                  </button>
-                  {!address.isDefault && (
-                    <button
-                      type="button"
-                      className="btn-link small"
-                      onClick={() => handleSetDefault(address)}
-                    >
-                      Đặt làm mặc định
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="btn-link small"
-                    onClick={() => handleDelete(address)}
-                  >
-                    Xóa
-                  </button>
-                </div>
-              </li>
-            )
-          )}
+      {addresses?.length > 0 && (
+        <ul className="address-cards">
+          {addresses.map((address) => (
+            <AddressCard
+              key={address.id}
+              address={address}
+              onEdit={() => setEditing(address)}
+              onSetDefault={() => handleSetDefault(address)}
+              onDelete={() => handleDelete(address)}
+            />
+          ))}
         </ul>
       )}
-      {addresses &&
-        (editing === 'new' ? (
-          <div className="address-card">
-            <h2>Thêm địa chỉ</h2>
-            <AddressForm
-              submitLabel="Thêm địa chỉ"
-              onSubmit={(values) =>
-                createAddress(values).then(() => handleSaved('Đã thêm địa chỉ'))
-              }
-              onCancel={() => setEditing(null)}
-            />
+      {addresses && (
+        <section className="address-new" aria-labelledby="them-dia-chi-moi">
+          <span className="address-new-icon">
+            <Icon name="plus" size={32} />
+          </span>
+          <div>
+            <h2 id="them-dia-chi-moi">
+              {addresses.length > 0 ? 'Thêm địa chỉ mới' : 'Bạn chưa lưu địa chỉ nào'}
+            </h2>
+            <p>Lưu địa chỉ của bạn để việc giao hàng nhanh chóng và thuận tiện hơn</p>
           </div>
-        ) : (
           <button type="button" className="btn btn-ghost" onClick={() => setEditing('new')}>
-            + Thêm địa chỉ
+            Thêm địa chỉ
           </button>
-        ))}
+        </section>
+      )}
+      {editing && (
+        <AddressDialog
+          address={editing === 'new' ? undefined : editing}
+          onSubmit={handleSubmit}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </div>
   );
 }
