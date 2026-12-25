@@ -7,6 +7,7 @@ import { usePressRipple } from '../hooks/usePressRipple';
 import { t } from '../i18n';
 import { isSidebarCompact, saveSidebarCompact } from '../services/sidebarState';
 import AccountMenu from './AccountMenu';
+import HeaderArt from './HeaderArt';
 import Icon from './Icon';
 import PageBackdrop from './PageBackdrop';
 import Sidebar from './Sidebar';
@@ -70,6 +71,7 @@ function Layout() {
       <PageBackdrop />
       <div className="app-main" inert={isDrawerOpen}>
         <header className="site-header">
+          <HeaderArt />
           <div className="masthead">
             {isNarrow && (
               <button
