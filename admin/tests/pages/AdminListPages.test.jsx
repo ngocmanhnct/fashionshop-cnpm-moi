@@ -106,15 +106,15 @@ describe('trang danh sách quản trị (issue #104)', () => {
       totalElements: 21,
     }));
     renderWithContext(<ProductListPage />);
-    await screen.findByRole('option', { name: 'Giày' });
-    await screen.findByRole('option', { name: 'Nike' });
     const keyword = () => screen.getByLabelText('Tìm sản phẩm theo tên');
     const category = () => screen.getByLabelText('Lọc theo danh mục');
     const brand = () => screen.getByLabelText('Lọc theo thương hiệu');
     const selling = () => screen.getByLabelText('Lọc theo tình trạng bán');
     await userEvent.type(keyword(), 'giày');
-    await userEvent.selectOptions(category(), 'Giày');
-    await userEvent.selectOptions(brand(), 'Nike');
+    await userEvent.click(category());
+    await userEvent.click(await screen.findByRole('option', { name: 'Giày' }));
+    await userEvent.click(brand());
+    await userEvent.click(await screen.findByRole('option', { name: 'Nike' }));
     await userEvent.selectOptions(selling(), 'Gồm cả ngừng bán');
     await userEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Trang sau' }));
@@ -140,8 +140,8 @@ describe('trang danh sách quản trị (issue #104)', () => {
       })
     );
     expect(keyword()).toHaveValue('');
-    expect(category()).toHaveValue('');
-    expect(brand()).toHaveValue('');
+    expect(category()).toHaveValue('Tất cả danh mục');
+    expect(brand()).toHaveValue('Tất cả thương hiệu');
     expect(selling()).toHaveValue('false');
     expect(reset).toHaveFocus();
 

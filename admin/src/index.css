@@ -169,6 +169,7 @@ body * {
 /* Giữ lại ở bảng rộng (kéo ngang bằng chuột) và ô nhập nhiều dòng */
 .admin-content,
 .table-scroll,
+.search-select-list,
 select,
 textarea {
   scrollbar-width: auto;
@@ -1179,6 +1180,72 @@ textarea:disabled {
   font-size: 0.9rem;
 }
 
+/* Ô chọn có tìm nhanh (components/SearchSelect.jsx): cùng cỡ với các ô lọc khác */
+.search-select {
+  position: relative;
+  flex: 1 1 auto;
+  width: 165px;
+  max-width: 200px;
+}
+
+/* Lề trái 16px cho chữ thẳng với chữ trong <select> bên cạnh, lề phải chừa chỗ mũi tên */
+.search-select input {
+  width: 100%;
+  max-width: none;
+  padding: 7px 30px 7px 16px;
+  text-overflow: ellipsis;
+}
+
+.search-select-chevron {
+  position: absolute;
+  top: 12px;
+  right: 10px;
+  pointer-events: none;
+}
+
+/* Cao vừa 8 dòng (mỗi dòng 26px, cộng viền), dài hơn thì cuộn */
+.search-select-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  z-index: 20;
+  max-height: calc(8 * 26px + 2px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  font-size: 0.9rem;
+  line-height: 20px;
+}
+
+.search-select-list li,
+.search-select-empty {
+  padding: 3px 12px 3px 16px;
+}
+
+.search-select-list li {
+  cursor: pointer;
+}
+
+.search-select-list li[aria-selected='true'] {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.search-select-list li.is-active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.search-select-empty {
+  color: var(--muted);
+}
+
 /* Nút tìm và nút đặt lại đi thành cụm: hết chỗ thì cùng xuống hàng */
 .search-actions {
   display: flex;
@@ -1188,7 +1255,8 @@ textarea:disabled {
 @media (max-width: 520px) {
   .inline-form,
   .inline-form input,
-  .inline-form select {
+  .inline-form select,
+  .search-select {
     width: 100%;
     max-width: none;
   }
@@ -1478,6 +1546,11 @@ textarea:disabled {
   margin: -16px;
   padding: 16px;
   overflow-x: auto;
+}
+
+/* overflow-x cũng cắt phần tràn xuống dưới: chừa đủ cao để bảng ít dòng không che mất danh sách sổ ra */
+.admin-content:has(.search-select) {
+  min-height: 420px;
 }
 
 .admin-content .narrow-page {

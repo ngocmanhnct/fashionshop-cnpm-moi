@@ -5,6 +5,7 @@ import Pagination from '../components/Pagination';
 import ProductDetailModal from '../components/ProductDetailModal';
 import RowAction from '../components/RowAction';
 import SearchForm from '../components/SearchForm';
+import SearchSelect from '../components/SearchSelect';
 import { useConfirm } from '../hooks/useConfirm';
 import { useToast } from '../hooks/useToast';
 import { t } from '../i18n';
@@ -100,30 +101,20 @@ function ProductListPage() {
             placeholder={t('common.searchByName')}
             defaultValue={filters.keyword}
           />
-          <select
+          <SearchSelect
             name="categoryId"
-            aria-label={t('product.filterCategory')}
+            label={t('product.filterCategory')}
+            allLabel={t('product.allCategories')}
+            options={categories}
             defaultValue={filters.categoryId}
-          >
-            <option value="">{t('product.allCategories')}</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-          <select
+          />
+          <SearchSelect
             name="brandId"
-            aria-label={t('product.filterBrand')}
+            label={t('product.filterBrand')}
+            allLabel={t('product.allBrands')}
+            options={brands}
             defaultValue={filters.brandId}
-          >
-            <option value="">{t('product.allBrands')}</option>
-            {brands.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
-              </option>
-            ))}
-          </select>
+          />
           <select
             name="includeDeleted"
             aria-label={t('product.filterSale')}
