@@ -199,7 +199,7 @@ Cài đặt (31/10/2026): trang quản trị "Mã giảm giá" (nhóm Bán hàng
 
 - Mỗi nhóm có mục tiêu chăm sóc (hiện ở trang tổng quan phân nhóm) và ưu đãi gợi ý tính theo thói quen của chính nhóm (vd đơn tối thiểu theo giá trị đơn trung bình của nhóm), kèm đối tượng gợi ý: cả nhóm hoặc khách cần chăm sóc (BR-44)
 - Admin tặng mã bằng biểu mẫu mã giảm giá đã điền sẵn ưu đãi gợi ý, sửa được trước khi tặng; danh sách khách được tặng chốt lúc tặng
-- Mã tặng là mã riêng: chỉ khách được tặng dùng được (BR-43); khách thấy mã ở trang "Ưu đãi của bạn" và chọn mã bằng 1 lần bấm ở trang thanh toán
+- Mã tặng là mã riêng: chỉ khách được tặng dùng được (BR-43); khách thấy mã ở trang "Mã của tôi" và chọn mã bằng 1 lần bấm ở trang thanh toán
 - Kết quả mỗi lần tặng: số khách được tặng, số khách đã đặt đơn với mã và tỷ lệ, số đơn, doanh thu, tổng tiền đã giảm, doanh thu trên mỗi đồng giảm (chỉ tính đơn chưa hủy)
 - Admin chọn tỷ lệ khách giữ lại làm đối chứng (mặc định 10%) và nhập lãi gộp nếu biết; kết quả so tỷ lệ mua của khách nhận mã với khách giữ lại và tính lãi tăng thêm, âm là tặng mã lỗ (BR-43c, bổ sung 27/11/2026)
 
@@ -207,7 +207,7 @@ Cài đặt (31/10/2026): trang quản trị "Mã giảm giá" (nhóm Bán hàng
 
 - Admin bật chương trình ở hồ sơ nhóm bằng biểu mẫu mã giảm giá điền sẵn ưu đãi gợi ý, kèm số ngày mỗi khách được dùng mã kể từ lúc nhận; thời hạn của mã là thời gian chạy chương trình
 - Chỉ khách vào nhóm **sau** lúc bật mới nhận mã (khách đang ở trong nhóm lúc bật thì dùng "Tặng mã cho cả nhóm"); mỗi khách nhận tối đa 1 lần cho mỗi chương trình (BR-43)
-- Khách nhận mã chậm nhất khoảng 1 phút sau khi được xếp vào nhóm; mã hiện ở "Ưu đãi của bạn", ở trang thanh toán và ở dải báo trên trang chủ
+- Khách nhận mã chậm nhất khoảng 1 phút sau khi được xếp vào nhóm; mã hiện ở "Mã của tôi", ở trang thanh toán và ở dải báo trên trang chủ
 - Mỗi nhóm có tối đa 1 chương trình đang chạy; admin dừng được, khách đã nhận vẫn dùng được đến hạn riêng
 - Kết quả của chương trình hiện cùng bảng kết quả các lần tặng mã, số khách được tặng tăng dần theo thời gian
 - Admin đặt được số khách tối đa và tỷ lệ giữ lại; khách đổi nhóm chỉ vì huấn luyện lại mô hình không nhận mã (BR-43b, bổ sung 27/11/2026)

@@ -101,7 +101,7 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
   `public/anh-trang-chu/`, nguồn và cách dựng ở `data/anh-trang-chu/`.
 - **Khối nội dung ở mọi trang**: nền trắng, đổ bóng nhẹ `--shadow-soft`, không viền; viền mảnh chỉ dùng
   cho ô nhập, ô chọn và bảng nằm trong khối khác. Khối cần nổi nhất trang dùng `--deep-gradient` (tím than
-  sang tím chàm): ô mở đầu, lời mời khảo sát, đầu thẻ khảo sát, trang 404, đầu vé ưu đãi, ô doanh thu.
+  sang tím chàm): ô mở đầu, lời mời khảo sát, đầu thẻ khảo sát, trang 404, ô doanh thu.
 - **Trang tài khoản** (`components/AccountLayout.jsx`): hồ sơ, đơn hàng, địa chỉ, yêu thích, ưu đãi dùng
   chung menu bên trái, dưới menu là khối mời mua sắm; dưới 960px menu thành 1 hàng vuốt ngang, khối mời ẩn đi.
   Tên mục cố ý khác các liên kết trên thanh trên cùng.
@@ -111,6 +111,9 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
 - **Sổ địa chỉ** (`pages/AddressesPage.jsx`): mỗi địa chỉ 1 thẻ (`AddressCard.jsx`), địa chỉ mặc định có viền
   tím, nhãn và hình vẽ (`MapPinArt.jsx`); thêm, sửa trong hộp thoại (`AddressDialog.jsx`). Chưa có địa chỉ thì
   chỉ còn khối mời thêm; dưới 640px ẩn hình vẽ, nút xuống dưới địa chỉ.
+- **Mã của tôi** (`pages/OffersPage.jsx`): mỗi mã 1 tấm vé (`VoucherTicket.jsx`) có nút sao chép; dưới
+  cùng là khối mời theo dõi khuyến mãi có hình mèo (`VoucherArt.jsx`), rộng và cao bằng 1 vé. Dưới 720px nửa phải
+  của vé xuống dưới.
 - **Đơn hàng của tôi** (`pages/OrdersPage.jsx`): ô tiêu đề có hình vẽ (`OrderArt.jsx`), hàng thẻ lọc kèm số đơn
   (`services/orderTabs.js`, lưu ở `?tab=`), danh sách đơn (`OrderCard.jsx`: bấm vào hàng để mở, đóng ảnh sản
   phẩm đã mua; đơn đầu trang mở sẵn), chuyển trang bằng nút số (`PageNumbers.jsx`). Thẻ có số lượng bằng 0 thì

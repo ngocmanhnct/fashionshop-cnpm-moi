@@ -45,6 +45,7 @@ const PATHS = {
   phone:
     'M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5',
+  copy: 'M9 8h11v12H9V8Zm-3 8H4V4h11v2',
   calendar: 'M4 6h16v14H4V6Zm0 4h16M8 3v5m8-5v5',
 };
 
