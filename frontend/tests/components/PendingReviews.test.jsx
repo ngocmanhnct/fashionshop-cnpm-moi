@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -26,16 +27,27 @@ const ITEMS = [
   },
 ];
 
-function renderList(path = '/orders') {
-  return renderWithContext(<PendingReviews />, {
+// Trang giữ danh sách sản phẩm vừa đánh giá.
+function Host({ data }) {
+  const [doneIds, setDoneIds] = useState([]);
+  return (
+    <PendingReviews
+      data={data}
+      doneIds={doneIds}
+      onReviewed={(id) => setDoneIds((ids) => [...ids, id])}
+    />
+  );
+}
+
+function renderList(total = 2) {
+  return renderWithContext(<Host data={{ total, items: ITEMS }} />, {
     auth: authValue({ user: users.CUSTOMER }),
-    path,
+    path: '/orders',
   });
 }
 
 describe('PendingReviews', () => {
   beforeEach(() => {
-    vi.mocked(reviewApi.getPendingReviews).mockResolvedValue({ total: 2, items: ITEMS });
     vi.mocked(reviewApi.saveMyReview).mockResolvedValue({ rating: 4 });
   });
 
@@ -66,19 +78,8 @@ describe('PendingReviews', () => {
     expect(screen.queryByRole('button', { name: 'Gửi đánh giá' })).not.toBeInTheDocument();
   });
 
-  it('còn nhiều hơn số hiện thì báo số còn lại; không có gì chờ thì không hiện', async () => {
-    vi.mocked(reviewApi.getPendingReviews).mockResolvedValueOnce({ total: 25, items: ITEMS });
-    const scrollIntoView = vi.fn();
-    Element.prototype.scrollIntoView = scrollIntoView;
-    const { unmount } = renderList('/orders#cho-danh-gia');
-    expect(await screen.findByText(/Còn 23 sản phẩm khác/)).toBeInTheDocument();
-    expect(scrollIntoView).toHaveBeenCalledTimes(1);
-    delete Element.prototype.scrollIntoView;
-    unmount();
-
-    vi.mocked(reviewApi.getPendingReviews).mockResolvedValueOnce({ total: 0, items: [] });
-    renderList();
-    await vi.waitFor(() => expect(reviewApi.getPendingReviews).toHaveBeenCalledTimes(2));
-    expect(screen.queryByRole('heading', { name: /Chờ đánh giá/ })).not.toBeInTheDocument();
+  it('còn nhiều hơn số hiện thì báo số còn lại', () => {
+    renderList(25);
+    expect(screen.getByText(/Còn 23 sản phẩm khác/)).toBeInTheDocument();
   });
 });

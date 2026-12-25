@@ -63,6 +63,7 @@ const CALLS = [
   [() => healthApi.getHealth(), 'get', '/actuator/health'],
   [() => orderApi.getCheckoutPreview(), 'get', '/api/orders/preview'],
   [() => orderApi.getOrder(4), 'get', '/api/orders/4'],
+  [() => orderApi.getOrderCounts(), 'get', '/api/orders/counts'],
   [() => orderApi.cancelOrder(4), 'post', '/api/orders/4/cancel'],
   [() => orderApi.createPaymentUrl(4), 'post', '/api/orders/4/payment-url'],
   [
@@ -96,6 +97,11 @@ const CALLS = [
 // Các hàm có tham số truy vấn: kiểm tra tham số rỗng bị bỏ.
 const QUERIES = [
   [() => orderApi.listOrders(), '/api/orders', { page: 0, size: 10 }],
+  [
+    () => orderApi.listOrders(1, 10, ['PENDING', 'SHIPPING']),
+    '/api/orders',
+    { page: 1, size: 10, status: 'PENDING,SHIPPING' },
+  ],
   [() => orderApi.getCheckoutPreview(), '/api/orders/preview', {}],
   [() => orderApi.getCheckoutPreview('CHAOBAN'), '/api/orders/preview', { voucherCode: 'CHAOBAN' }],
   [() => productApi.searchProducts({ page: 0 }), '/api/products', { page: 0 }],

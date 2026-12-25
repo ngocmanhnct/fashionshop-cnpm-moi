@@ -3,18 +3,13 @@ import { Link, Navigate, useLocation } from 'react-router';
 import AuthCard from '../components/AuthCard';
 import AuthField from '../components/AuthField';
 import BirthdateField from '../components/BirthdateField';
+import GenderField from '../components/GenderField';
 import Icon from '../components/Icon';
 import SocialLogin from '../components/SocialLogin';
 import { useAuth } from '../hooks/useAuth';
 import { getErrorMessage, getFieldErrors } from '../services/errorMessage';
 import { birthdateError, birthdateToIso, passwordError } from '../services/registerForm';
 import { landingPath, returnState } from '../services/returnPath';
-
-const GENDERS = [
-  { value: 'MALE', label: 'Nam' },
-  { value: 'FEMALE', label: 'Nữ' },
-  { value: 'OTHER', label: 'Khác' },
-];
 
 const EMPTY_FORM = {
   fullName: '',
@@ -130,24 +125,11 @@ function RegisterPage() {
           onFocus={() => setBirthdateDone(false)}
           onBlur={() => setBirthdateDone(true)}
         />
-        <fieldset className="auth-radios">
-          <legend>Giới tính (không bắt buộc)</legend>
-          {/* Không bắt buộc: bấm lại vào mục đang chọn để bỏ chọn */}
-          {GENDERS.map(({ value, label }) => (
-            <label key={label}>
-              <input
-                type="radio"
-                name="gender"
-                value={value}
-                checked={form.gender === value}
-                onChange={update('gender')}
-                onClick={() => form.gender === value && setField('gender', '')}
-              />
-              {label}
-            </label>
-          ))}
-          {fieldErrors.gender && <span className="field-error">{fieldErrors.gender}</span>}
-        </fieldset>
+        <GenderField
+          value={form.gender}
+          onChange={(value) => setField('gender', value)}
+          error={fieldErrors.gender}
+        />
         {error && <p className="alert alert-error">{error}</p>}
         <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
           <Icon name="userPlus" size={22} />

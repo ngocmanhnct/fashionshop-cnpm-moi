@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import Pagination from '../../src/components/Pagination';
+import PageNumbers from '../../src/components/PageNumbers';
 import ProductArt from '../../src/components/ProductArt';
 import ProductCard from '../../src/components/ProductCard';
 import ProductImage from '../../src/components/ProductImage';
@@ -19,6 +19,7 @@ const PRODUCT = {
   maxPrice: 300000,
   inStock: true,
   ratingAverage: 4.5,
+  reviewCount: 12,
   soldCount: 1200,
 };
 
@@ -34,7 +35,7 @@ describe('ProductCard', () => {
     expect(link).toHaveTextContent('Giày thể thao nam');
     expect(link).toHaveTextContent(/250\.000/);
     expect(link).toHaveTextContent(/300\.000/);
-    expect(link).toHaveTextContent('4,5 trên 5 sao');
+    expect(link).toHaveTextContent('4,5 trên 5 sao (12 đánh giá)');
     expect(link).toHaveTextContent('Đã bán 1.200');
     expect(link).toHaveTextContent('Cùng thương hiệu');
     expect(screen.queryByText('Hết hàng')).not.toBeInTheDocument();
@@ -184,17 +185,18 @@ describe('ProductArt', () => {
   });
 });
 
-describe('Pagination', () => {
-  it('ẩn khi chỉ 1 trang, chuyển trang bằng nút Trước/Sau', async () => {
+describe('PageNumbers', () => {
+  it('ẩn khi chỉ 1 trang, chuyển trang bằng nút số và nút trước/sau', async () => {
     const onChange = vi.fn();
     const { container, rerender } = render(
-      <Pagination page={0} totalPages={1} onChange={onChange} />
+      <PageNumbers page={0} totalPages={1} onChange={onChange} />
     );
     expect(container).toBeEmptyDOMElement();
-    rerender(<Pagination page={0} totalPages={3} onChange={onChange} />);
-    expect(screen.getByRole('button', { name: '‹ Trước' })).toBeDisabled();
-    await userEvent.click(screen.getByRole('button', { name: 'Sau ›' }));
-    expect(onChange).toHaveBeenCalledWith(1);
-    expect(screen.getByText('Trang 1/3')).toBeInTheDocument();
+    rerender(<PageNumbers page={0} totalPages={9} onChange={onChange} />);
+    expect(screen.getByRole('button', { name: 'Trang trước' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Trang sau' }));
+    expect(onChange).toHaveBeenLastCalledWith(1);
+    await userEvent.click(screen.getByRole('button', { name: 'Trang 9' }));
+    expect(onChange).toHaveBeenLastCalledWith(8);
   });
 });

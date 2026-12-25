@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import EmptyState from '../components/EmptyState';
+import Icon from '../components/Icon';
+import { BagArt } from '../components/OrderArt';
 import OrderContent from '../components/OrderContent';
 import OrderItemReview from '../components/OrderItemReview';
-import PaymentInfo from '../components/PaymentInfo';
+import OrderTimeline from '../components/OrderTimeline';
 import { useApiData } from '../hooks/useApiData';
 import { useAuth } from '../hooks/useAuth';
 import { useConfirm } from '../hooks/useConfirm';
@@ -12,16 +14,12 @@ import { getErrorMessage } from '../services/errorMessage';
 import { cancelOrder, getOrder } from '../services/orderApi';
 import { getPendingReviews } from '../services/reviewApi';
 import { goToVnPay } from '../services/vnpayRedirect';
-import {
-  formatDateTime,
-  ORDER_STATUS_LABELS,
-  PAYMENT_METHOD_LABELS,
-} from '../services/orderLabels';
+import { formatDateTime, ORDER_STATUS_ICONS, ORDER_STATUS_LABELS } from '../services/orderLabels';
 
 const ORDER_ID_PATTERN = /^\d{1,18}$/;
 
 /**
- * Trang chi tiết đơn hàng /orders/:id (US-11, US-20): sản phẩm và giá như lúc mua (BR-15), người
+ * Trang chi tiết đơn hàng /orders/:id (US-11, US-20): tiến trình đơn, sản phẩm và giá như lúc mua (BR-15), người
  * nhận và địa chỉ lúc đặt (BR-29), nút tự hủy khi đơn còn Chờ xử lý hoặc Đang xử lý (BR-13). Đơn
  * Đã giao: đánh giá từng sản phẩm ngay dưới dòng đơn (US-15).
  */
@@ -84,36 +82,38 @@ function OrderDetail({ id }) {
   };
 
   return (
-    <div className="narrow-page">
-      <p className="small">
-        <Link to="/orders">‹ Đơn hàng của tôi</Link>
-      </p>
-      <div className="order-card-head">
-        <h1>Đơn #{order.id}</h1>
+    <div className="order-page">
+      <Link to="/orders" className="order-back">
+        <Icon name="arrow" size={16} />
+        Quay lại danh sách
+      </Link>
+      <header className="order-head">
+        <BagArt className="order-head-bag" sparkle={false} />
+        <div>
+          <h1>Chi tiết đơn hàng #{order.id}</h1>
+          <p className="order-head-times">
+            <span>
+              <Icon name="calendar" size={16} />
+              Đặt lúc: {formatDateTime(order.createdAt).replace(' ', ' • ')}
+            </span>
+            {order.updatedAt && order.updatedAt !== order.createdAt && (
+              <span>
+                <Icon name="refresh" size={16} />
+                Cập nhật: {formatDateTime(order.updatedAt).replace(' ', ' • ')}
+              </span>
+            )}
+          </p>
+        </div>
         <span className={`status status-${order.status.toLowerCase()}`}>
+          <Icon name={ORDER_STATUS_ICONS[order.status]} size={18} />
           {ORDER_STATUS_LABELS[order.status]}
         </span>
-      </div>
-      <p className="muted small">
-        Đặt lúc {formatDateTime(order.createdAt)} · {PAYMENT_METHOD_LABELS[order.paymentMethod]}
-      </p>
+      </header>
 
-      <PaymentInfo order={order}>
-        {location.state?.paymentError && !paying && (
-          <p className="alert alert-error small" role="alert">
-            {location.state.paymentError}
-          </p>
-        )}
-        {order.paymentDeadline && (
-          <button type="button" className="btn btn-primary" disabled={paying} onClick={handlePay}>
-            {paying ? 'Đang mở VNPay...' : 'Thanh toán qua VNPay'}
-          </button>
-        )}
-      </PaymentInfo>
+      <OrderTimeline order={order} />
 
       <OrderContent
         order={order}
-        productHref={(item) => `/products/${item.productId}`}
         itemAction={
           delivered
             ? reviewAction(order.items, pending.data, reviewedIds, setReviewedIds)
@@ -121,26 +121,45 @@ function OrderDetail({ id }) {
         }
       />
 
+      {location.state?.paymentError && !paying && (
+        <p className="alert alert-error" role="alert">
+          {location.state.paymentError}
+        </p>
+      )}
       {cancelError && (
         <p className="alert alert-error" role="alert">
           {cancelError}
         </p>
       )}
-      {order.cancellable ? (
-        <button
-          type="button"
-          className="btn btn-ghost"
-          disabled={cancelling}
-          onClick={handleCancel}
-        >
-          {cancelling ? 'Đang hủy...' : 'Hủy đơn hàng'}
-        </button>
-      ) : (
-        (order.status === 'SHIPPING' || order.status === 'DELIVERED') && (
-          <p className="muted small">
-            Đơn hàng đã rời kho nên không thể tự hủy. Hãy liên hệ cửa hàng nếu cần hỗ trợ.
-          </p>
-        )
+      {(order.cancellable || order.paymentDeadline) && (
+        <div className="order-actions">
+          {order.cancellable && (
+            <button
+              type="button"
+              className="btn btn-danger btn-lg"
+              disabled={cancelling}
+              onClick={handleCancel}
+            >
+              {cancelling ? 'Đang hủy...' : 'Hủy đơn hàng'}
+            </button>
+          )}
+          {order.paymentDeadline && (
+            <button
+              type="button"
+              className="btn btn-primary btn-lg"
+              disabled={paying}
+              onClick={handlePay}
+            >
+              <Icon name="card" />
+              {paying ? 'Đang mở VNPay...' : 'Thanh toán qua VNPay'}
+            </button>
+          )}
+        </div>
+      )}
+      {(order.status === 'SHIPPING' || order.status === 'DELIVERED') && (
+        <p className="muted small">
+          Đơn hàng đã rời kho nên không thể tự hủy. Hãy liên hệ cửa hàng nếu cần hỗ trợ.
+        </p>
       )}
     </div>
   );

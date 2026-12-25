@@ -1,6 +1,12 @@
 // Kiểm tra form đăng ký ngay khi gõ. Quy tắc và câu báo giống backend (api/src/modules/auth/auth.schemas.ts):
 // backend vẫn kiểm tra lại, ở đây chỉ để khách biết sớm.
 
+export const GENDERS = [
+  { value: 'MALE', label: 'Nam' },
+  { value: 'FEMALE', label: 'Nữ' },
+  { value: 'OTHER', label: 'Khác' },
+];
+
 /** Lỗi của mật khẩu đang gõ; chuỗi rỗng là hợp lệ hoặc chưa gõ gì. */
 export function passwordError(password) {
   if (!password) return '';
@@ -31,6 +37,11 @@ export function birthdateToIso(text) {
   // Date tự cộng dồn ngày thừa (31/02 thành 03/03): khác ngày đã gõ là ngày không có thật.
   if (date.getDate() !== day || date.getMonth() !== month - 1 || year < 1900) return null;
   return `${match[3]}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`;
+}
+
+/** "2003-08-25" của backend thành "25/08/2003" để hiện và sửa; chuỗi rỗng nếu chưa có. */
+export function birthdateFromIso(iso) {
+  return iso ? iso.split('-').reverse().join('/') : '';
 }
 
 /** Lỗi của ngày sinh. done: đã gõ xong (rời ô hoặc bấm đăng ký) nên gõ thiếu cũng là lỗi. */

@@ -1,39 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router';
-import { useApiData } from '../hooks/useApiData';
-import { useAuth } from '../hooks/useAuth';
+import { useState } from 'react';
+import { Link } from 'react-router';
 import { formatDateTime } from '../services/orderLabels';
-import { getPendingReviews } from '../services/reviewApi';
 import ProductImage from './ProductImage';
 import ReviewForm from './ReviewForm';
 
 /**
- * Mục "Chờ đánh giá" ở trang Đơn hàng của tôi (US-15): các sản phẩm đã nhận mà chưa đánh giá, bấm
- * "Đánh giá" là chấm sao ngay tại chỗ, không phải mở lại trang sản phẩm. Sản phẩm vừa đánh giá hiện
- * dấu "Đã đánh giá" đến lần tải trang sau. Không có sản phẩm nào chờ thì không hiện. Mở trang với
- * #cho-danh-gia (dải nhắc ở trang chủ) thì cuộn tới mục này.
+ * Thẻ "Chờ đánh giá" ở trang Đơn hàng của tôi (US-15): các sản phẩm đã nhận mà chưa đánh giá, bấm
+ * "Đánh giá" là chấm sao ngay tại chỗ, không phải mở lại trang sản phẩm. data là kết quả của
+ * getPendingReviews; doneIds là sản phẩm vừa đánh giá (trang giữ), hiện dấu "Đã đánh giá" đến lần
+ * tải trang sau.
  */
-function PendingReviews() {
-  const { user } = useAuth();
-  const { data } = useApiData(`pending-reviews:${user.id}`, getPendingReviews);
+function PendingReviews({ data, doneIds, onReviewed }) {
   const [openId, setOpenId] = useState(null);
-  const [doneIds, setDoneIds] = useState([]);
-  const location = useLocation();
-  const sectionRef = useRef(null);
-  const scrolledRef = useRef(false);
-  const hasItems = Boolean(data?.items.length);
-
-  useEffect(() => {
-    if (location.hash !== '#cho-danh-gia' || !hasItems || scrolledRef.current) return;
-    scrolledRef.current = true;
-    sectionRef.current?.scrollIntoView?.({ block: 'start' });
-  }, [location.hash, hasItems]);
-
-  if (!hasItems) return null;
   const remaining = data.total - doneIds.length;
 
   return (
-    <section className="pending-reviews" id="cho-danh-gia" ref={sectionRef}>
+    <section className="pending-reviews">
       <h2>Chờ đánh giá {remaining > 0 && <span className="muted">({remaining})</span>}</h2>
       <p className="muted small">
         Sản phẩm bạn đã nhận. Chấm sao ngay ở đây để giúp người mua sau chọn đúng.
@@ -76,7 +58,7 @@ function PendingReviews() {
                   productId={item.productId}
                   review={null}
                   onSaved={() => {
-                    setDoneIds((ids) => [...ids, item.productId]);
+                    onReviewed(item.productId);
                     setOpenId(null);
                   }}
                 />

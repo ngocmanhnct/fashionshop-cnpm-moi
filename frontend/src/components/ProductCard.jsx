@@ -45,6 +45,12 @@ function ProductCard({ product, reason, onClick, isNew = false }) {
                   </span>
                   {formatRating(product.ratingAverage)}
                   <span className="visually-hidden"> trên 5 sao</span>
+                  {product.reviewCount > 0 && (
+                    <span className="product-card-reviews">
+                      {' '}
+                      ({formatNumber(product.reviewCount)} đánh giá)
+                    </span>
+                  )}
                 </span>
               )}
               {hasSold && <span>Đã bán {formatNumber(product.soldCount)}</span>}

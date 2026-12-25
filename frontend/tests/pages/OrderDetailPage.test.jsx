@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import OrderDetailPage from '../../src/pages/OrderDetailPage';
@@ -16,7 +16,7 @@ const ORDER = {
   id: 55,
   status: 'PENDING',
   paymentMethod: 'COD',
-  paymentStatus: 'UNPAID',
+  paymentStatus: null,
   createdAt: '2026-10-29T09:00:00',
   recipientName: 'Mạnh',
   phone: '0901234567',
@@ -68,6 +68,42 @@ describe('OrderDetailPage', () => {
     expect(orderApi.cancelOrder).toHaveBeenCalledWith(55);
     expect(await screen.findByRole('status')).toHaveTextContent('Đã hủy đơn #55');
     expect(screen.queryByRole('button', { name: 'Hủy đơn hàng' })).not.toBeInTheDocument();
+  });
+
+  it('tiến trình đơn: chỉ mốc đặt hàng và mốc hiện tại có giờ', async () => {
+    vi.mocked(orderApi.getOrder).mockResolvedValue({
+      ...ORDER,
+      status: 'PROCESSING',
+      updatedAt: '2026-10-30T10:15:00',
+    });
+    renderPage();
+    const steps = within(await screen.findByRole('list', { name: 'Tiến trình đơn hàng' }));
+    expect(steps.getAllByRole('listitem').map((step) => step.textContent)).toEqual([
+      'Đơn hàng đã được đặt09:00 • 29/10',
+      'Đang xử lý10:15 • 30/10',
+      'Đang giao',
+      'Đã giao',
+    ]);
+    expect(steps.getAllByRole('listitem')[1]).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByText('Chưa thanh toán')).toBeInTheDocument();
+  });
+
+  it('đơn COD: đã giao là đã thanh toán, đã hủy thì chỉ còn 2 mốc và không có trạng thái', async () => {
+    vi.mocked(reviewApi.getPendingReviews).mockResolvedValue({ total: 0, items: [] });
+    vi.mocked(orderApi.getOrder).mockResolvedValue({ ...ORDER, status: 'DELIVERED' });
+    const { unmount } = renderPage();
+    expect(await screen.findByText('Đã thanh toán')).toBeInTheDocument();
+    unmount();
+
+    vi.mocked(orderApi.getOrder).mockResolvedValue({
+      ...ORDER,
+      status: 'CANCELLED',
+      cancellable: false,
+    });
+    renderPage();
+    const steps = within(await screen.findByRole('list', { name: 'Tiến trình đơn hàng' }));
+    expect(steps.getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.queryByText('Trạng thái thanh toán')).not.toBeInTheDocument();
   });
 
   it('đơn có mã giảm giá thì hiện dòng giảm giá kèm mã', async () => {
@@ -128,7 +164,9 @@ describe('OrderDetailPage', () => {
     vi.mocked(orderApi.getOrder).mockRejectedValueOnce({ response: { status: 500 } });
     renderPage();
     await userEvent.click(await screen.findByRole('button', { name: 'Thử lại' }));
-    expect(await screen.findByRole('heading', { name: 'Đơn #55' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Chi tiết đơn hàng #55' })
+    ).toBeInTheDocument();
   });
 
   it('đơn Đã giao: đánh giá ngay dưới dòng đơn, sản phẩm đã đánh giá thì sửa', async () => {

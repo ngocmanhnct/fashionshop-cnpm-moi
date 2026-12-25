@@ -14,22 +14,53 @@ function renderPage(user = USER) {
   return renderWithContext(<ProfilePage />, { auth: authValue({ user }), path: '/profile' });
 }
 
+const openEdit = () => userEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa thông tin' }));
+
 describe('ProfilePage', () => {
   beforeEach(() => {
     authApi.updateProfile.mockImplementation((profile) => Promise.resolve({ ...USER, ...profile }));
     authApi.changePassword.mockResolvedValue({});
   });
 
+  it('mặc định chỉ xem: hiện ngày sinh dd/mm/yyyy, mục trống ghi "Chưa cập nhật"', () => {
+    renderPage({ ...USER, gender: null });
+    expect(screen.getByText('03/02/2001')).toBeInTheDocument();
+    expect(screen.getByText('Chưa cập nhật')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Họ và tên')).toBeNull();
+  });
+
+  it('bấm Hủy thì bỏ thay đổi, không gửi', async () => {
+    renderPage();
+    await openEdit();
+    await userEvent.type(screen.getByLabelText('Họ và tên'), ' sửa');
+    await userEvent.click(screen.getByRole('button', { name: 'Hủy' }));
+    expect(authApi.updateProfile).not.toHaveBeenCalled();
+    await openEdit();
+    expect(screen.getByLabelText('Họ và tên')).toHaveValue(USER.fullName);
+  });
+
+  it('ngày sinh gõ thiếu thì báo lỗi, không gửi', async () => {
+    renderPage();
+    await openEdit();
+    const birthdate = screen.getByLabelText('Ngày sinh (không bắt buộc)');
+    await userEvent.clear(birthdate);
+    await userEvent.type(birthdate, '0302');
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu hồ sơ' }));
+    expect(screen.getByText(/Nhập đủ ngày/)).toBeInTheDocument();
+    expect(authApi.updateProfile).not.toHaveBeenCalled();
+  });
+
   it('điền sẵn hồ sơ, lưu thì gửi họ tên đã bỏ khoảng trắng và cập nhật tài khoản đang hiện', async () => {
     const { auth } = renderPage();
-    expect(screen.getByText('khach@example.com')).toBeInTheDocument();
-    expect(screen.getByLabelText('Giới tính (không bắt buộc)')).toHaveValue('FEMALE');
-    expect(screen.getByLabelText('Ngày sinh (không bắt buộc)')).toHaveValue('2001-02-03');
+    expect(screen.getAllByText('khach@example.com')).not.toHaveLength(0);
+    await openEdit();
+    expect(screen.getByLabelText('Nữ')).toBeChecked();
+    expect(screen.getByLabelText('Ngày sinh (không bắt buộc)')).toHaveValue('03/02/2001');
 
     const name = screen.getByLabelText('Họ và tên');
     await userEvent.clear(name);
     await userEvent.type(name, '  Trần Thị B ');
-    await userEvent.selectOptions(screen.getByLabelText('Giới tính (không bắt buộc)'), '');
+    await userEvent.click(screen.getByLabelText('Nữ'));
     await userEvent.click(screen.getByRole('button', { name: 'Lưu hồ sơ' }));
 
     expect(authApi.updateProfile).toHaveBeenCalledWith({
@@ -41,6 +72,7 @@ describe('ProfilePage', () => {
     expect(auth.updateUser).toHaveBeenCalledWith(
       expect.objectContaining({ fullName: 'Trần Thị B' })
     );
+    expect(screen.getByRole('button', { name: 'Chỉnh sửa thông tin' })).toBeInTheDocument();
   });
 
   it('lỗi từng trường của hồ sơ hiện dưới ô tương ứng', async () => {
@@ -48,6 +80,7 @@ describe('ProfilePage', () => {
       badRequest('Dữ liệu không hợp lệ', { fullName: 'Họ và tên không được để trống' })
     );
     renderPage({ ...users.CUSTOMER, gender: null, birthdate: null });
+    await openEdit();
     await userEvent.clear(screen.getByLabelText('Họ và tên'));
     await userEvent.click(screen.getByRole('button', { name: 'Lưu hồ sơ' }));
     expect(await screen.findByText('Họ và tên không được để trống')).toBeInTheDocument();

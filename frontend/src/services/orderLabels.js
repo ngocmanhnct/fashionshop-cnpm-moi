@@ -8,6 +8,15 @@ export const ORDER_STATUS_LABELS = {
   CANCELLED: 'Đã hủy',
 };
 
+/** Biểu tượng (components/Icon.jsx) của từng trạng thái đơn. */
+export const ORDER_STATUS_ICONS = {
+  PENDING: 'clock',
+  PROCESSING: 'box',
+  SHIPPING: 'truck',
+  DELIVERED: 'checkCircle',
+  CANCELLED: 'close',
+};
+
 export const PAYMENT_METHOD_LABELS = {
   COD: 'Thanh toán khi nhận hàng',
   ONLINE: 'Thanh toán online',
@@ -25,6 +34,12 @@ export function formatDateTime(value) {
   if (!value) return '—';
   const date = new Date(value);
   return `${DATE.format(date)} ${TIME.format(date)}`;
+}
+
+/** Thời điểm viết gọn cho tiến trình đơn: "14:05 • 21/10". */
+export function formatShortTime(value) {
+  const date = new Date(value);
+  return `${TIME.format(date)} • ${DATE.format(date).slice(0, 5)}`;
 }
 
 export const PAYMENT_STATUS_LABELS = {

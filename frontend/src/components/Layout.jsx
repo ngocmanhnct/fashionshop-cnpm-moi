@@ -12,7 +12,6 @@ import { productsPath } from '../services/productQuery';
 import { returnState } from '../services/returnPath';
 import { FREE_SHIPPING_FROM } from '../services/shipping';
 import AccountMenu from './AccountMenu';
-import CategoryMenu from './CategoryMenu';
 import Icon from './Icon';
 import PromoBar from './PromoBar';
 import SearchBox from './SearchBox';
@@ -36,8 +35,8 @@ function isPromoHidden() {
 
 /**
  * Khung chung của mọi trang: dải thông báo ẩn được, thanh chính (logo, ô tìm, lối tắt tài
- * khoản, giỏ hàng), hàng menu danh mục (chỉ ở trang danh sách sản phẩm), nội dung trang (hiện dần mỗi lần chuyển trang) và chân
- * trang. Màn hình hẹp thì menu thu vào ngăn kéo mở bằng nút ☰.
+ * khoản, giỏ hàng), nội dung trang (hiện dần mỗi lần chuyển trang) và chân trang. Màn hình hẹp thì
+ * danh mục và lối tắt tài khoản nằm trong ngăn kéo mở bằng nút ☰.
  */
 function Layout() {
   const { user, logout } = useAuth();
@@ -101,7 +100,6 @@ function Layout() {
           <HeaderActions user={user} onLogout={handleLogout} />
         </div>
       </header>
-      {pathname === '/products' && <CategoryMenu />}
 
       <MobileDrawer
         id={drawerId}

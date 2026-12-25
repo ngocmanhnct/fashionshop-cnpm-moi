@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ProductsPage from '../../src/pages/ProductsPage';
@@ -38,18 +38,26 @@ describe('ProductsPage', () => {
   it('tìm theo điều kiện trên URL và hiện kết quả', async () => {
     renderPage('/products?keyword=balo&sort=NEWEST');
     expect(screen.getByRole('heading', { name: 'Kết quả tìm kiếm cho “balo”' })).toBeTruthy();
-    expect(await screen.findByText('50 sản phẩm')).toBeInTheDocument();
+    expect(await screen.findByText('Hiển thị 1–2 trong 50 sản phẩm')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Balo nữ/ })).toBeInTheDocument();
     expect(lastSearch()).toMatchObject({ keyword: 'balo', sort: 'NEWEST' });
     expect(screen.getByText(/Không tải được danh sách thương hiệu/)).toBeInTheDocument();
   });
 
-  it('đổi bộ lọc, khoảng giá, đánh giá, trang thì ghi lên URL và tải lại', async () => {
-    renderPage();
-    await screen.findByText('50 sản phẩm');
-    await screen.findByRole('option', { name: 'Balo' });
+  it('có lối vào khảo sát sở thích, kể cả khi không có kết quả', async () => {
+    vi.mocked(productApi.searchProducts).mockResolvedValue(page([]));
+    renderPage('/products?keyword=xyz');
+    await screen.findByRole('heading', { name: /Không tìm thấy kết quả/ });
+    expect(screen.getByRole('link', { name: 'Khảo sát sở thích' })).toHaveAttribute(
+      'href',
+      '/survey'
+    );
+  });
 
-    await userEvent.selectOptions(screen.getByLabelText('Danh mục'), '2');
+  it('đổi danh mục, khoảng giá thì ghi lên URL và tải lại', async () => {
+    renderPage();
+    await screen.findByText('Hiển thị 1–2 trong 50 sản phẩm');
+    await userEvent.click(await screen.findByRole('button', { name: 'Balo & vali' }));
     await waitFor(() => expect(lastSearch()).toMatchObject({ categoryId: '2' }));
     expect(screen.getByRole('button', { name: 'Bộ lọc (1)' })).toBeInTheDocument();
 
@@ -61,15 +69,37 @@ describe('ProductsPage', () => {
     await userEvent.type(screen.getByLabelText('Giá cao nhất'), '900');
     await userEvent.click(screen.getByRole('button', { name: 'Áp dụng' }));
     await waitFor(() => expect(lastSearch()).toMatchObject({ minPrice: '300', maxPrice: '900' }));
+  });
 
-    await userEvent.click(screen.getByRole('radio', { name: 'Từ 4 sao' }));
+  it('đổi đánh giá, sắp xếp, trang thì ghi lên URL và tải lại', async () => {
+    renderPage();
+    await screen.findByText('Hiển thị 1–2 trong 50 sản phẩm');
+    await userEvent.click(screen.getByRole('radio', { name: 'Từ 4 sao trở lên' }));
     await waitFor(() => expect(lastSearch()).toMatchObject({ minRating: '4' }));
 
-    await userEvent.selectOptions(screen.getByLabelText('Sắp xếp'), 'PRICE_ASC');
+    await userEvent.click(screen.getByRole('button', { name: 'Sắp xếp: Phổ biến' }));
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('button', { name: 'Giá tăng dần' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Sắp xếp: Phổ biến' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Giá tăng dần' }));
     await waitFor(() => expect(lastSearch()).toMatchObject({ sort: 'PRICE_ASC' }));
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Sau ›' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Trang sau' }));
     await waitFor(() => expect(lastSearch()).toMatchObject({ page: '1' }));
+  });
+
+  it('kéo thanh giá thì điền vào ô, kéo tới đầu mút là không giới hạn', async () => {
+    renderPage('/products?minPrice=100000&maxPrice=900000');
+    const low = screen.getByLabelText('Kéo chọn giá thấp nhất');
+    const high = screen.getByLabelText('Kéo chọn giá cao nhất');
+    fireEvent.change(low, { target: { value: '2000000' } });
+    expect(screen.getByLabelText('Giá thấp nhất')).toHaveValue(900000);
+    fireEvent.change(low, { target: { value: '300000' } });
+    fireEvent.change(high, { target: { value: '5000000' } });
+    expect(screen.getByLabelText('Giá cao nhất')).toHaveValue(null);
+    await userEvent.click(screen.getByRole('button', { name: 'Áp dụng' }));
+    await waitFor(() => expect(lastSearch()).toMatchObject({ minPrice: '300000' }));
+    expect(lastSearch()).not.toHaveProperty('maxPrice');
   });
 
   it('lọc được cả nhóm danh mục', async () => {
@@ -79,9 +109,20 @@ describe('ProductsPage', () => {
       { id: 2, name: 'Balo' },
     ]);
     renderPage('/products?categoryId=12,3');
-    expect(await screen.findByRole('option', { name: 'Tất cả áo' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Danh mục')).toHaveValue('3,12');
+    const group = await screen.findByRole('button', { name: 'Áo' });
+    expect(group).toHaveAttribute('aria-pressed', 'true');
     expect(lastSearch()).toMatchObject({ categoryId: '3,12' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Áo thun nữ' }));
+    await waitFor(() => expect(lastSearch()).toMatchObject({ categoryId: '3' }));
+    expect(group).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(screen.getByRole('button', { name: 'Áo thun nữ' }));
+    await waitFor(() => expect(lastSearch()).not.toHaveProperty('categoryId'));
+  });
+
+  it('mã danh mục không còn thì vẫn báo là đang lọc', async () => {
+    renderPage('/products?categoryId=99');
+    expect(await screen.findByText(/danh mục không còn: mã 99/)).toBeInTheDocument();
   });
 
   it('không có kết quả thì gợi ý cách thoát và sản phẩm liên quan', async () => {
@@ -108,6 +149,6 @@ describe('ProductsPage', () => {
     renderPage();
     expect(await screen.findByText('Máy chủ lỗi')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
-    expect(await screen.findByText('50 sản phẩm')).toBeInTheDocument();
+    expect(await screen.findByText('Hiển thị 1–2 trong 50 sản phẩm')).toBeInTheDocument();
   });
 });

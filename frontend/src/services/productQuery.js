@@ -21,10 +21,10 @@ export const SORT_OPTIONS = [
 // value rỗng = không lọc theo đánh giá.
 export const RATING_OPTIONS = [
   { value: '', label: 'Tất cả' },
-  { value: '4', label: 'Từ 4 sao' },
-  { value: '3', label: 'Từ 3 sao' },
-  { value: '2', label: 'Từ 2 sao' },
-  { value: '1', label: 'Từ 1 sao' },
+  { value: '4', label: 'Từ 4 sao trở lên' },
+  { value: '3', label: 'Từ 3 sao trở lên' },
+  { value: '2', label: 'Từ 2 sao trở lên' },
+  { value: '1', label: 'Từ 1 sao trở lên' },
 ];
 
 // Mã danh mục, thương hiệu giữ ở dạng chuỗi: tối đa 18 chữ số luôn vừa kiểu Long của backend.

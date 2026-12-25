@@ -91,6 +91,15 @@ export function enumParam<T extends string>(
   return raw as T;
 }
 
+/** Đọc tham số danh sách enum ("A,B"), bỏ trùng; có giá trị lạ thì 400. */
+export function enumList<T extends string>(req: Request, name: string, values: readonly T[]): T[] {
+  const list = (optionalString(req, name) ?? '').split(',').filter(Boolean);
+  if (list.some((v) => !values.includes(v as T))) {
+    throw new InvalidParamError(name);
+  }
+  return [...new Set(list as T[])];
+}
+
 /** Đọc tham số ngày ISO (YYYY-MM-DD) tùy chọn; sai định dạng hay ngày không có thật thì 400. */
 export function dateParam(req: Request, name: string): string | null {
   const raw = req.query[name];

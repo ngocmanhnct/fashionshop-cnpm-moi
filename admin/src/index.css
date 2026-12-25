@@ -160,9 +160,9 @@
   color-scheme: dark;
 }
 
-/* Ẩn thanh cuộn của mọi khối cuộn bên trong trang (hộp thoại, menu, danh sách...): thanh cuộn vuông
-   che mất góc bo. Vẫn cuộn được bằng chuột, cảm ứng, bàn phím. Thanh cuộn của cả trang giữ nguyên. */
-body * {
+/* Ẩn thanh cuộn của cả trang và mọi khối cuộn bên trong (hộp thoại, menu, danh sách...). Vẫn cuộn
+   được bằng chuột, cảm ứng, bàn phím. */
+* {
   scrollbar-width: none;
 }
 

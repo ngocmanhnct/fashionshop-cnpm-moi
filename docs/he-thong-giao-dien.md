@@ -84,12 +84,9 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
   nhập thấy Giỏ hàng, Đăng nhập, Đăng ký). Vạch dọc `.header-divider` ngăn ô tìm, Đơn hàng, Giỏ hàng. Bấm lời chào thì mở bảng
   Hồ sơ, Yêu thích, Ưu đãi, Sổ địa chỉ, Đăng xuất (`AccountMenu.jsx`); đăng xuất thì hỏi lại trước. Từ 961 đến 1160px, khi đã đăng nhập, các
   lối tắt chỉ còn biểu tượng. Ẩn dải thông báo thì `--header-height` giảm 36px (`.is-promo-hidden`).
-- **Menu danh mục** (`components/CategoryMenu.jsx`): chỉ có ở trang danh sách sản phẩm `/products`, nằm
-  dưới thanh trên cùng và cuộn theo trang (không dính); danh mục gom thành 9 nhóm theo từ đầu tên
-  (`services/categoryGroups.js`); nhóm đồ lót, đồ bơi, đồ ngủ nằm trong nút "Thêm",
-  liên kết "Khảo sát sở thích" luôn hiện ở cuối hàng. Rê chuột hoặc bấm nhóm để mở bảng danh mục con; Esc, bấm ra ngoài, chuyển trang thì đóng.
-  Thêm danh mục có từ đầu mới thì thêm vào `CATEGORY_GROUPS`, không thì vào nhóm Phụ kiện.
-- **Màn hình dưới 960px**: menu danh mục và lối tắt tài khoản thu vào ngăn kéo trượt từ trái, mở
+- **Danh mục** gom thành 9 nhóm theo từ đầu tên (`services/categoryGroups.js`), dùng ở bảng lọc trang sản
+  phẩm và ngăn kéo. Thêm danh mục có từ đầu mới thì thêm vào `CATEGORY_GROUPS`, không thì vào nhóm Phụ kiện.
+- **Màn hình dưới 960px**: danh mục và lối tắt tài khoản nằm trong ngăn kéo trượt từ trái, mở
   bằng nút ☰; ô tìm xuống dòng riêng; trên thanh chỉ còn biểu tượng giỏ hàng.
 - **Chân trang**: tím than, bo 2 góc trên, mảng cong tím ở góc phải, 4 cột (giới thiệu, mua sắm, giao
   hàng và thanh toán, dự án) và dòng bản quyền. Tên liên kết ở đây cố ý khác các liên kết trên thanh
@@ -105,10 +102,26 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
   `public/anh-trang-chu/`, nguồn và cách dựng ở `data/anh-trang-chu/`.
 - **Khối nội dung ở mọi trang**: nền trắng, đổ bóng nhẹ `--shadow-soft`, không viền; viền mảnh chỉ dùng
   cho ô nhập, ô chọn và bảng nằm trong khối khác. Khối cần nổi nhất trang dùng `--deep-gradient` (tím than
-  sang tím chàm): ô mở đầu, lời mời khảo sát, đầu thẻ khảo sát, trang 404, đầu vé ưu đãi, ô doanh thu.
+  sang tím chàm): ô mở đầu, lời mời khảo sát, đầu thẻ khảo sát, trang 404, ô doanh thu.
 - **Trang tài khoản** (`components/AccountLayout.jsx`): hồ sơ, đơn hàng, địa chỉ, yêu thích, ưu đãi dùng
-  chung menu bên trái; dưới 960px menu thành 1 hàng vuốt ngang. Tên mục cố ý khác các liên kết trên thanh
-  trên cùng.
+  chung menu bên trái, dưới menu là khối mời mua sắm; dưới 960px menu thành 1 hàng vuốt ngang, khối mời ẩn đi.
+  Tên mục cố ý khác các liên kết trên thanh trên cùng.
+- **Hồ sơ cá nhân** (`pages/ProfilePage.jsx`): thẻ thông tin mặc định chỉ xem, bấm "Chỉnh sửa thông tin" mới hiện
+  ô nhập; thẻ đổi mật khẩu bên cạnh, dải nhắc bảo mật ở dưới; dưới 1160px xếp 1 cột. Ô nhập dùng chung với
+  trang đăng ký (`AuthField`, `BirthdateField`, `GenderField`).
+- **Sổ địa chỉ** (`pages/AddressesPage.jsx`): mỗi địa chỉ 1 thẻ (`AddressCard.jsx`), địa chỉ mặc định có viền
+  tím, nhãn và hình vẽ (`MapPinArt.jsx`); thêm, sửa trong hộp thoại (`AddressDialog.jsx`). Chưa có địa chỉ thì
+  chỉ còn khối mời thêm; dưới 640px ẩn hình vẽ, nút xuống dưới địa chỉ.
+- **Mã của tôi** (`pages/OffersPage.jsx`): mỗi mã 1 tấm vé (`VoucherTicket.jsx`) có nút sao chép; dưới
+  cùng là khối mời theo dõi khuyến mãi có hình mèo (`VoucherArt.jsx`), rộng và cao bằng 1 vé. Dưới 720px nửa phải
+  của vé xuống dưới.
+- **Đơn hàng của tôi** (`pages/OrdersPage.jsx`): ô tiêu đề có hình vẽ (`OrderArt.jsx`), hàng thẻ lọc kèm số đơn
+  (`services/orderTabs.js`, lưu ở `?tab=`), danh sách đơn (`OrderCard.jsx`: bấm vào hàng để mở, đóng ảnh sản
+  phẩm đã mua; đơn đầu trang mở sẵn), chuyển trang bằng nút số (`PageNumbers.jsx`). Thẻ có số lượng bằng 0 thì
+  ẩn, trừ "Tất cả" và thẻ đang xem. "Chờ đánh giá" đếm theo sản phẩm, không theo đơn.
+- **Chi tiết đơn hàng** (`pages/OrderDetailPage.jsx`): tiến trình đơn (`OrderTimeline.jsx`; chỉ mốc đặt hàng và
+  mốc hiện tại có giờ vì CSDL không lưu giờ từng lần đổi trạng thái), sản phẩm bên trái, giao hàng, thanh toán,
+  tổng chi phí bên phải (`OrderContent.jsx`), thanh nút hủy đơn, thanh toán ở cuối; dưới 1160px xếp 1 cột.
 - **Đăng nhập, đăng ký, quên mật khẩu** (`components/AuthLayout.jsx`): trọn màn hình, không có
   đầu trang và chân trang (bấm tên cửa hàng để về trang chủ); ảnh người mẫu (`public/anh-dang-nhap/`), khẩu hiệu bên trái, thẻ form bên phải; dưới 1200px chỉ
   còn thẻ form. Ô nhập `AuthField.jsx` có biểu tượng, nhãn nằm trong ô và thu nhỏ lên trên khi có chữ, nút
@@ -118,7 +131,13 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
   chọn nơi lưu token: `localStorage` hoặc `sessionStorage` (mất khi đóng tab).
 - **Trạng thái trống, không tìm thấy** (`components/EmptyState.jsx`): biểu tượng trong vòng tròn tím nhạt,
   lời giải thích và 1 nút dẫn đi tiếp.
-- **Danh sách sản phẩm, chi tiết, giỏ hàng**: bảng lọc, ảnh sản phẩm và khối tạm tính đứng yên khi
+- **Danh sách sản phẩm** (`pages/ProductsPage.jsx`): ô mở đầu có hình túi mua sắm (`ShopBanner.jsx`; đang tìm theo
+  từ khóa thì thu gọn còn tiêu đề kết quả), bảng lọc bên trái (`ProductFilters.jsx`) cuộn theo trang vì dài hơn màn
+  hình, dưới là khối mời xem ưu đãi. Bấm nhóm danh mục thì lọc cả nhóm và mở danh mục con, bấm lại thì bỏ
+  (`CategoryFilter.jsx`). Thanh kéo giá tới 5 triệu, kéo hết bên phải là không giới hạn (`PriceRangeForm.jsx`). Số
+  sản phẩm đang hiện, nút "Khảo sát sở thích" và nút sắp xếp (`SortMenu.jsx`) nằm trên danh sách; chuyển trang bằng nút số. Dưới 960px
+  bảng lọc thu sau nút "Bộ lọc".
+- **Chi tiết sản phẩm, giỏ hàng**: ảnh sản phẩm và khối tạm tính đứng yên khi
   cuộn trên màn hình rộng (`position: sticky`, cách đầu trang `--header-height`).
 - **Đăng nhập quản trị** (`admin/src/pages/LoginPage.jsx`): trọn màn hình, logo và tên cửa hàng ở trên, thẻ form
   ở giữa, nền là các hình tròn tím mờ ở 4 góc (`AuthBackdrop.jsx`), nút đăng nhập dùng `--button-gradient`.
@@ -161,11 +180,10 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
 | Hiệu ứng | Ở đâu |
 | --- | --- |
 | Nội dung trang hiện dần, trượt nhẹ lên khi chuyển trang | `.page-transition` trong `Layout` (theo đường dẫn); web quản trị làm ở `AdminLayout`, chỉ cho phần nội dung, menu đứng yên |
-| Gợn sóng tại điểm bấm | `hooks/usePressRipple.js`: 1 bộ lắng nghe chung cho `.btn`, `.chip`, `.icon-link`, `.product-card-link`, `.category-menu-link` |
+| Gợn sóng tại điểm bấm | `hooks/usePressRipple.js`: 1 bộ lắng nghe chung cho `.btn`, `.chip`, `.icon-link`, `.product-card-link` |
 | Nút lún nhẹ khi bấm, mũi tên trong nút chính nhích sang phải khi rê chuột | `.btn:active`, `.btn-primary .icon` |
 | Thẻ sản phẩm nhấc lên, ảnh phóng nhẹ khi rê chuột; thẻ trong lưới hiện lần lượt | `.product-card`, `.product-grid > li` |
 | Khối trang chủ hiện dần khi cuộn tới | `components/Reveal.jsx` (IntersectionObserver; không có thì hiện ngay) |
-| Bảng danh mục trượt xuống, mục menu hiện nền viên thuốc tím nhạt | `.category-panel`, `.category-menu-link` |
 | Số trên giỏ hàng nảy lên khi thêm hàng, trái tim "Yêu thích" đập 1 nhịp | `.cart-badge` (vẽ lại theo `key`), `.wishlist-btn.is-liked` |
 
 Người dùng bật "giảm chuyển động" trong hệ điều hành (`prefers-reduced-motion`) thì mọi hiệu ứng
@@ -190,7 +208,7 @@ chung ảnh `frontend/public/favicon.png`.
 - Hỏi lại trước khi xóa, hủy, đăng xuất: `useConfirm()` (`components/ConfirmDialog.jsx`), không dùng
   `window.confirm`, `alert`. Thao tác xóa, hủy, dừng thì đặt `danger: true`. Hộp thoại có nội dung khác
   thì bọc trong `components/Modal.jsx` (khóa trang phía sau, Esc, bấm nền tối để đóng).
-- Thanh cuộn của khối bên trong trang ẩn sẵn bằng quy tắc `body *` đầu `index.css`; chỉ bảng rộng ở trang
+- Thanh cuộn của cả trang và khối bên trong ẩn sẵn bằng quy tắc `*` đầu `index.css`; chỉ bảng rộng ở trang
   quản trị, ô chọn, ô nhập nhiều dòng còn hiện. Không tự đặt `scrollbar-width` ở từng khối.
 - Nhãn trạng thái (`.status`): 2 trạng thái khác nhau không dùng chung màu. Đơn hàng: chờ xử lý vàng, đang xử lý
   tím, đang giao xanh dương, đã giao xanh lá, đã hủy đỏ. Mã giảm giá: đang áp dụng xanh lá, chưa tới ngày

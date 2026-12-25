@@ -45,14 +45,32 @@ describe('OffersPage', () => {
     expect(cards[0]).toHaveTextContent('AT_RISK-3110');
     expect(cards[0]).toHaveTextContent('Hết hạn 07/11/2026 09:00');
     expect(cards[1].textContent.replace(/\s/g, ' ')).toContain('Cho đơn từ 250.000 ₫');
-    expect(screen.getByRole('link', { name: 'Mua sắm ngay' })).toHaveAttribute('href', '/products');
+    expect(screen.getByText('Bạn chưa có mã nào khác')).toBeInTheDocument();
+  });
+
+  it('sao chép mã trên từng vé; bị chặn thì hiện lỗi', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+    renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Sao chép mã LOYAL-3110' }));
+    expect(writeText).toHaveBeenLastCalledWith('LOYAL-3110');
+    expect(await screen.findByRole('status')).toHaveTextContent('Đã sao chép mã LOYAL-3110');
+
+    writeText.mockRejectedValue(new Error('NotAllowedError'));
+    await user.click(screen.getByRole('button', { name: 'Sao chép mã AT_RISK-3110' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('hãy tự chép mã AT_RISK-3110');
   });
 
   it('chưa có ưu đãi; tải lỗi thì cho thử lại', async () => {
     getMyVouchers.mockRejectedValueOnce({ response: { status: 500 } }).mockResolvedValueOnce([]);
     renderPage();
-    expect(await screen.findByText('Không tải được ưu đãi')).toBeInTheDocument();
+    expect(await screen.findByText('Không tải được mã giảm giá')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
-    expect(await screen.findByText('Hiện bạn chưa có ưu đãi nào.')).toBeInTheDocument();
+    expect(await screen.findByText('Bạn chưa có mã nào')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Xem khuyến mãi' })).toHaveAttribute(
+      'href',
+      '/products'
+    );
+    expect(screen.queryByRole('button', { name: /Sao chép/ })).not.toBeInTheDocument();
   });
 });
