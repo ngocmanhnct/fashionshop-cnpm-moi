@@ -203,7 +203,7 @@ chung ảnh `frontend/public/favicon.png`.
 - Hỏi lại trước khi xóa, hủy, đăng xuất: `useConfirm()` (`components/ConfirmDialog.jsx`), không dùng
   `window.confirm`, `alert`. Thao tác xóa, hủy, dừng thì đặt `danger: true`. Hộp thoại có nội dung khác
   thì bọc trong `components/Modal.jsx` (khóa trang phía sau, Esc, bấm nền tối để đóng).
-- Thanh cuộn của khối bên trong trang ẩn sẵn bằng quy tắc `body *` đầu `index.css`; chỉ bảng rộng ở trang
+- Thanh cuộn của cả trang và khối bên trong ẩn sẵn bằng quy tắc `*` đầu `index.css`; chỉ bảng rộng ở trang
   quản trị, ô chọn, ô nhập nhiều dòng còn hiện. Không tự đặt `scrollbar-width` ở từng khối.
 - Nhãn trạng thái (`.status`): 2 trạng thái khác nhau không dùng chung màu. Đơn hàng: chờ xử lý vàng, đang xử lý
   tím, đang giao xanh dương, đã giao xanh lá, đã hủy đỏ. Mã giảm giá: đang áp dụng xanh lá, chưa tới ngày
