@@ -50,8 +50,8 @@ File `staging.env` chứa secret của staging (mật khẩu, JWT, VNPay, Gmail)
 
 3. Azure Portal → **Stop** máy ảo (nhớ Pause 2 monitor UptimeRobot nếu đang chạy).
 
-Nếu Azure đã hết credit, không lấy được bản này: A và B vẫn chạy, chỉ là CSDL mới (tự nạp 4.212
-sản phẩm H&M) và cần sinh lại dữ liệu mô phỏng (mục A.4).
+Nếu Azure đã hết credit, không lấy được bản này: A và B vẫn chạy, chỉ là CSDL mới (tự nạp 8.712
+sản phẩm mẫu) và cần sinh lại dữ liệu mô phỏng (mục A.4).
 
 ---
 
@@ -132,7 +132,7 @@ nap-sao-luu.bat D:\fashionshop-sao-luu\fashionshop-20261224-023000.archive.gz
 
 ### A.4 Không có bản sao lưu: sinh lại dữ liệu mô phỏng
 
-CSDL mới chỉ có sản phẩm H&M và tài khoản admin. Sinh 300 khách mô phỏng + 6 tài khoản demo
+CSDL mới chỉ có sản phẩm mẫu và tài khoản admin. Sinh 300 khách mô phỏng + 6 tài khoản demo
 (`demo.vip@mophong.test`...) sau khi `chay-demo.bat` đã chạy xong (cmd):
 
 ```bat

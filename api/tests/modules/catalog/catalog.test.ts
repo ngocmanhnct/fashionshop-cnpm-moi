@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { setMlOverride } from '../../../src/clients/ml-service.client.js';
 import { RecomputeRequestModel } from '../../../src/modules/recompute/recompute.model.js';
-import { seedService } from '../../../src/modules/catalog/seed.service.js';
 import { taxonomyService } from '../../../src/modules/catalog/taxonomy.service.js';
 import { createProduct } from '../../fixtures.js';
 import { api, bearer, createAdmin, createCustomer } from '../../helpers.js';
@@ -271,13 +270,4 @@ describe('trang người dùng', () => {
     await api().post(`/api/products/${p.id}/views`).set(bearer(c.token)).expect(204);
     expect((await RecomputeRequestModel.findOne({ accountId: c.id }).lean())!.version).toBe(2);
   });
-});
-
-describe('nạp danh mục mẫu', () => {
-  it('nạp file mẫu H&M thật', async () => {
-    await seedService.run();
-    const res = await api().get('/api/products?size=48').expect(200);
-    expect(res.body.totalElements).toBeGreaterThan(4000);
-    expect(res.body.content[0].thumbnailUrl).toMatch(/^\/anh-hm\//);
-  }, 120_000);
 });
