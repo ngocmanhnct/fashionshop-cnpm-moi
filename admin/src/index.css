@@ -1761,6 +1761,42 @@ textarea:disabled {
   margin-left: 6px;
 }
 
+/* Danh sách sản phẩm: cột rộng cố định để không xê dịch khi sắp xếp, chuyển trang. Cột tên lấy phần
+   còn lại; màn hình hẹp thì cuộn ngang trong .table-scroll. */
+.product-table {
+  table-layout: fixed;
+  min-width: 980px;
+  overflow-wrap: break-word;
+}
+
+.product-table .col-stt {
+  width: 56px;
+}
+
+.product-table .col-image {
+  width: 72px;
+}
+
+.product-table .col-category {
+  width: 165px;
+}
+
+.product-table .col-brand {
+  width: 140px;
+}
+
+.product-table .col-price {
+  width: 125px;
+}
+
+.product-table .col-stock {
+  width: 165px;
+}
+
+.product-table .col-actions {
+  width: 110px;
+}
+
 .table-inputs td {
   padding: 6px 8px;
 }
