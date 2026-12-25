@@ -94,7 +94,7 @@ function Layout() {
           </button>
           <Link to="/" className="brand">
             <img className="brand-mark" src="/favicon.png" alt="" width={40} height={40} />
-            Fashion Shop
+            Aura Boutique
           </Link>
           <SearchBox />
           <HeaderActions user={user} onLogout={handleLogout} />
@@ -290,7 +290,7 @@ function SiteFooter() {
         <div className="footer-brand">
           <p className="brand">
             <img className="brand-mark" src="/favicon.png" alt="" width={40} height={40} />
-            Fashion Shop
+            Aura Boutique
           </p>
           <p>Thời trang cho mọi phong cách</p>
         </div>
@@ -325,7 +325,7 @@ function SiteFooter() {
           </ul>
         </div>
       </div>
-      <p className="container footer-copyright">© 2026 Fashion Shop</p>
+      <p className="container footer-copyright">© 2026 Aura Boutique</p>
     </footer>
   );
 }

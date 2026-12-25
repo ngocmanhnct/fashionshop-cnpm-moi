@@ -52,7 +52,7 @@ function LoginPage() {
       <AuthBackdrop />
       <p className="auth-brand">
         <img src="/favicon.png" alt="" width={68} height={68} />
-        Fashion Shop
+        Aura Boutique
       </p>
       <div className="auth-switches">
         <LanguageSwitch />

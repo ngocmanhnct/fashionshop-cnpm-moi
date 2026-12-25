@@ -28,7 +28,7 @@ function AuthLayout() {
       <div className="auth-intro">
         <Link to="/" className="auth-brand">
           <img src="/favicon.png" alt="" width={56} height={56} />
-          Fashion Shop
+          Aura Boutique
         </Link>
         <p className="auth-slogan">
           {title[0]}
