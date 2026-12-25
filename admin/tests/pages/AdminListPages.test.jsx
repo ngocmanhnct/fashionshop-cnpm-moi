@@ -128,6 +128,7 @@ describe('trang danh sách quản trị (issue #104)', () => {
         categoryId: '5',
         brandId: '4',
         includeDeleted: true,
+        sort: '',
         page: 1,
       })
     );
@@ -140,6 +141,7 @@ describe('trang danh sách quản trị (issue #104)', () => {
         categoryId: '',
         brandId: '',
         includeDeleted: false,
+        sort: '',
         page: 0,
       })
     );
@@ -152,6 +154,54 @@ describe('trang danh sách quản trị (issue #104)', () => {
     await userEvent.type(keyword(), 'gõ dở');
     await userEvent.click(reset);
     expect(keyword()).toHaveValue('');
+  });
+
+  it('sản phẩm: bấm tiêu đề Giá, Tồn kho để xếp tăng, giảm rồi về mặc định', async () => {
+    vi.mocked(productAdminApi.searchProducts).mockImplementation(async ({ page }) => ({
+      content: [product(1, 'Giày mới')],
+      page,
+      totalPages: 2,
+      totalElements: 21,
+    }));
+    renderWithContext(<ProductListPage />);
+    const header = (name) => screen.getByRole('columnheader', { name });
+    const press = (name) => userEvent.click(screen.getByRole('button', { name }));
+    const expectLoaded = (params) =>
+      waitFor(() =>
+        expect(productAdminApi.searchProducts).toHaveBeenLastCalledWith(
+          expect.objectContaining(params)
+        )
+      );
+    await screen.findByText('Giày mới');
+    expect(header('Giá')).toHaveAttribute('aria-sort', 'none');
+
+    await userEvent.type(screen.getByLabelText('Tìm sản phẩm theo tên'), 'giày');
+    await press('Tìm kiếm');
+    await press('Trang sau');
+    await expectLoaded({ page: 1, sort: '' });
+
+    // Đổi cách xếp: về trang 1, giữ bộ lọc.
+    await press('Giá');
+    await expectLoaded({ keyword: 'giày', page: 0, sort: 'PRICE_ASC' });
+    expect(header('Giá')).toHaveAttribute('aria-sort', 'ascending');
+    await press('Giá');
+    await expectLoaded({ sort: 'PRICE_DESC' });
+    expect(header('Giá')).toHaveAttribute('aria-sort', 'descending');
+
+    // Mỗi lúc 1 cột; tìm lại vẫn giữ cách xếp.
+    await press('Tồn kho');
+    await expectLoaded({ sort: 'STOCK_ASC' });
+    expect(header('Giá')).toHaveAttribute('aria-sort', 'none');
+    await press('Tìm kiếm');
+    await expectLoaded({ keyword: 'giày', sort: 'STOCK_ASC' });
+    await press('Tồn kho');
+    await press('Tồn kho');
+    await expectLoaded({ sort: '' });
+    expect(header('Tồn kho')).toHaveAttribute('aria-sort', 'none');
+
+    await press('Giá');
+    await press('Đặt lại bộ lọc');
+    await expectLoaded({ keyword: '', page: 0, sort: '' });
   });
 
   it('danh sách sản phẩm chỉ nhận kết quả lần lọc mới nhất và xóa lỗi cũ', async () => {

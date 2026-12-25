@@ -88,7 +88,7 @@ function Layout() {
               onClick={toggleSidebar}
               ref={toggleRef}
             >
-              <Icon name="menu" size={24} />
+              <Icon name={isNarrow || compact ? 'panelOpen' : 'panelClose'} size={24} />
             </button>
             <nav className="header-actions" aria-label={t('auth.account')}>
               <AccountMenu user={user} onLogout={handleLogout} />

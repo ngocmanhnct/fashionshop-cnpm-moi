@@ -130,6 +130,34 @@ describe('admin sản phẩm', () => {
     expect(await ids('brandId=')).toHaveLength(4);
   });
 
+  it('danh sách xếp theo giá thấp nhất, tổng tồn kho; hòa thì sản phẩm mới trước', async () => {
+    const { token } = await createAdmin();
+    const a = await createProduct({ name: 'A', price: 200_000, stock: 5 });
+    const b = await createProduct({ name: 'B', price: 100_000, stock: 9 });
+    const c = await createProduct({ name: 'C', price: 200_000, stock: 1 });
+    const d = await createProduct({ name: 'D', price: 300_000, stock: 5 });
+    const ids = async (query: string) => {
+      const res = await api().get(`/api/admin/products?${query}`).set(bearer(token)).expect(200);
+      return res.body.content.map((p: { id: number }) => p.id);
+    };
+    const newest = [d.id, c.id, b.id, a.id];
+    expect(await ids('')).toEqual(newest);
+    expect(await ids('sort=')).toEqual(newest);
+    expect(await ids('sort=NEWEST')).toEqual(newest);
+    expect(await ids('sort=PRICE_ASC')).toEqual([b.id, c.id, a.id, d.id]);
+    expect(await ids('sort=PRICE_DESC')).toEqual([d.id, c.id, a.id, b.id]);
+    expect(await ids('sort=STOCK_ASC')).toEqual([c.id, d.id, a.id, b.id]);
+    expect(await ids('sort=STOCK_DESC')).toEqual([b.id, d.id, a.id, c.id]);
+    // Xếp trên toàn bộ danh sách rồi mới chia trang.
+    expect(await ids('sort=PRICE_ASC&size=2&page=1')).toEqual([a.id, d.id]);
+  });
+
+  it('danh sách xếp theo cách không có thì 400', async () => {
+    const { token } = await createAdmin();
+    const res = await api().get('/api/admin/products?sort=NAME').set(bearer(token)).expect(400);
+    expect(res.body.detail).toBe('Giá trị của tham số sort không hợp lệ');
+  });
+
   it('danh sách lọc theo thương hiệu sai kiểu thì 400', async () => {
     const { token } = await createAdmin();
     const res = await api().get('/api/admin/products?brandId=abc').set(bearer(token)).expect(400);

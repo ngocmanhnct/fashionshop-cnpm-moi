@@ -6,6 +6,7 @@ import ProductDetailModal from '../components/ProductDetailModal';
 import RowAction from '../components/RowAction';
 import SearchForm from '../components/SearchForm';
 import SearchSelect from '../components/SearchSelect';
+import SortHeader from '../components/SortHeader';
 import { useConfirm } from '../hooks/useConfirm';
 import { useToast } from '../hooks/useToast';
 import { t } from '../i18n';
@@ -24,6 +25,7 @@ function ProductListPage() {
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [sort, setSort] = useState('');
   const [page, setPage] = useState(0);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
@@ -39,7 +41,7 @@ function ProductListPage() {
   const requestRef = useRef(0);
   const load = useCallback(() => {
     const request = ++requestRef.current;
-    searchProducts({ ...filters, page })
+    searchProducts({ ...filters, sort, page })
       .then((data) => {
         if (request !== requestRef.current) return;
         setError('');
@@ -50,7 +52,7 @@ function ProductListPage() {
       .catch((err) => {
         if (request === requestRef.current) setError(getErrorMessage(err));
       });
-  }, [filters, page]);
+  }, [filters, sort, page]);
 
   useEffect(load, [load]);
 
@@ -68,7 +70,13 @@ function ProductListPage() {
 
   const handleReset = () => {
     setPage(0);
+    setSort('');
     setFilters(DEFAULT_FILTERS);
+  };
+
+  const handleSort = (nextSort) => {
+    setPage(0);
+    setSort(nextSort);
   };
 
   const handleDelete = async (product) => {
@@ -135,70 +143,86 @@ function ProductListPage() {
 
       {result && (
         <>
-          <table className="table">
-            <thead>
-              <tr>
-                <th className="stt">{t('common.index')}</th>
-                <th>{t('product.image')}</th>
-                <th>{t('common.name')}</th>
-                <th>{t('product.category')}</th>
-                <th>{t('product.brand')}</th>
-                <th>{t('product.price')}</th>
-                <th>{t('product.stock')}</th>
-                <th className="actions">{t('common.actions')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.content.map((p, index) => (
-                <tr key={p.id} className={p.deleted ? 'row-deleted' : undefined}>
-                  <td className="stt">{rowNumber(result.page, index)}</td>
-                  <td>
-                    {p.thumbnailUrl ? (
-                      <img src={imageUrl(p.thumbnailUrl)} alt="" className="thumb" />
-                    ) : (
-                      <span className="thumb thumb-empty" />
-                    )}
-                  </td>
-                  <td>
-                    <DetailTrigger detail={ProductDetailModal} id={p.id}>
-                      {p.name}
-                    </DetailTrigger>
-                    {p.deleted && <span className="badge">{t('product.discontinued')}</span>}
-                  </td>
-                  <td>{p.categoryName}</td>
-                  <td>{p.brandName || '—'}</td>
-                  <td>{formatPriceRange(p.minPrice, p.maxPrice)}</td>
-                  <td>
-                    {t('product.stockCount', { count: p.variantCount, totalStock: p.totalStock })}
-                  </td>
-                  <td className="actions">
-                    {!p.deleted && (
-                      <>
-                        <RowAction
-                          icon="pencil"
-                          label={t('common.edit')}
-                          to={`/products/${p.id}`}
-                        />
-                        <RowAction
-                          icon="trash"
-                          label={t('common.delete')}
-                          danger
-                          onClick={() => handleDelete(p)}
-                        />
-                      </>
-                    )}
-                  </td>
-                </tr>
-              ))}
-              {result.content.length === 0 && (
+          <div className="table-scroll">
+            <table className="table product-table">
+              <colgroup>
+                <col className="col-stt" />
+                <col className="col-image" />
+                <col />
+                <col className="col-category" />
+                <col className="col-brand" />
+                <col className="col-price" />
+                <col className="col-stock" />
+                <col className="col-actions" />
+              </colgroup>
+              <thead>
                 <tr>
-                  <td colSpan={8} className="muted">
-                    {t('product.empty')}
-                  </td>
+                  <th className="stt">{t('common.index')}</th>
+                  <th>{t('product.image')}</th>
+                  <th>{t('common.name')}</th>
+                  <th>{t('product.category')}</th>
+                  <th>{t('product.brand')}</th>
+                  <SortHeader column="PRICE" sort={sort} onSort={handleSort}>
+                    {t('product.price')}
+                  </SortHeader>
+                  <SortHeader column="STOCK" sort={sort} onSort={handleSort}>
+                    {t('product.stock')}
+                  </SortHeader>
+                  <th className="actions">{t('common.actions')}</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {result.content.map((p, index) => (
+                  <tr key={p.id} className={p.deleted ? 'row-deleted' : undefined}>
+                    <td className="stt">{rowNumber(result.page, index)}</td>
+                    <td>
+                      {p.thumbnailUrl ? (
+                        <img src={imageUrl(p.thumbnailUrl)} alt="" className="thumb" />
+                      ) : (
+                        <span className="thumb thumb-empty" />
+                      )}
+                    </td>
+                    <td>
+                      <DetailTrigger detail={ProductDetailModal} id={p.id}>
+                        {p.name}
+                      </DetailTrigger>
+                      {p.deleted && <span className="badge">{t('product.discontinued')}</span>}
+                    </td>
+                    <td>{p.categoryName}</td>
+                    <td>{p.brandName || '—'}</td>
+                    <td>{formatPriceRange(p.minPrice, p.maxPrice)}</td>
+                    <td>
+                      {t('product.stockCount', { count: p.variantCount, totalStock: p.totalStock })}
+                    </td>
+                    <td className="actions">
+                      {!p.deleted && (
+                        <>
+                          <RowAction
+                            icon="pencil"
+                            label={t('common.edit')}
+                            to={`/products/${p.id}`}
+                          />
+                          <RowAction
+                            icon="trash"
+                            label={t('common.delete')}
+                            danger
+                            onClick={() => handleDelete(p)}
+                          />
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+                {result.content.length === 0 && (
+                  <tr>
+                    <td colSpan={8} className="muted">
+                      {t('product.empty')}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
           <Pagination page={result.page} totalPages={result.totalPages} onChange={setPage} />
         </>
       )}

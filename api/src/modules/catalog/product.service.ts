@@ -7,7 +7,12 @@ import { escapeRegex, fold, nfc, searchText } from '../../core/text/normalize.js
 import { now } from '../../core/time/clock.js';
 import { isDuplicateKey } from '../auth/auth.service.js';
 import type { Product, ProductVariant } from './catalog.model.js';
-import { productRepository, taxonomyRepository, variantRepository } from './catalog.repository.js';
+import {
+  productRepository,
+  type ProductSortSpec,
+  taxonomyRepository,
+  variantRepository,
+} from './catalog.repository.js';
 import type {
   ProductCreateRequest,
   ProductUpdateRequest,
@@ -15,6 +20,24 @@ import type {
 } from './catalog.schemas.js';
 import { labelOf, toProductResponse, toSummary, toVariantResponse } from './product.mapper.js';
 import { taxonomyService } from './taxonomy.service.js';
+
+export const ADMIN_PRODUCT_SORTS = [
+  'NEWEST',
+  'PRICE_ASC',
+  'PRICE_DESC',
+  'STOCK_ASC',
+  'STOCK_DESC',
+] as const;
+export type AdminProductSort = (typeof ADMIN_PRODUCT_SORTS)[number];
+
+/** Giá xếp theo giá thấp nhất như cửa hàng; bằng nhau thì sản phẩm mới trước để chia trang ổn định. */
+const SORTS: Record<AdminProductSort, ProductSortSpec> = {
+  NEWEST: { _id: -1 },
+  PRICE_ASC: { minPrice: 1, _id: -1 },
+  PRICE_DESC: { minPrice: -1, _id: -1 },
+  STOCK_ASC: { totalStock: 1, _id: -1 },
+  STOCK_DESC: { totalStock: -1, _id: -1 },
+};
 
 const skuTaken = (sku: string) =>
   new ConflictError(`Mã SKU ${sku} đã được dùng cho biến thể khác`, {
@@ -158,6 +181,7 @@ export const productService = {
     categoryId: number | null,
     brandId: number | null,
     includeDeleted: boolean,
+    sort: AdminProductSort,
     page: number,
     size: number
   ): Promise<Page<ReturnType<typeof toSummary>>> {
@@ -167,7 +191,7 @@ export const productService = {
     if (categoryId !== null) filter.categoryId = categoryId;
     if (brandId !== null) filter.brandId = brandId;
     if (!includeDeleted) filter.deletedAt = null;
-    const { rows, total } = await productRepository.page(filter, { _id: -1 }, page * size, size);
+    const { rows, total } = await productRepository.page(filter, SORTS[sort], page * size, size);
     const names = await lookupNames(rows);
     return pageOf(
       rows.map((p) => toSummary(p, names)),

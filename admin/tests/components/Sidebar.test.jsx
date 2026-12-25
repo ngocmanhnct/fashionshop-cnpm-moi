@@ -63,6 +63,14 @@ describe('Menu quản trị', () => {
     await userEvent.click(document.body);
     expect(link('Đơn hàng')).toBeNull();
 
+    // Bảng bật ra chỉ có các mục con, không lặp tên nhóm, nên mục hiện tên đầy đủ.
+    await userEvent.click(group('Khách hàng'));
+    const items = within(menu().getByRole('list', { name: 'Khách hàng' })).getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Danh sách khách hàng',
+      'Phân nhóm khách hàng',
+    ]);
+
     // Chọn 1 mục: sang trang đó, bảng đóng, menu vẫn thu nhỏ.
     await userEvent.click(group('Cửa hàng'));
     await userEvent.click(link('Danh mục'));
