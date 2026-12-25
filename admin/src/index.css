@@ -59,6 +59,7 @@
   --header-text: var(--text);
   --header-link: var(--text);
   --header-border: var(--border);
+  --header-drawing: color-mix(in srgb, var(--primary) 26%, transparent);
   /* Ô nhập */
   --field-bg: var(--surface);
   /* Trạng thái */
@@ -347,6 +348,64 @@ textarea:disabled {
   background: color-mix(in srgb, var(--header-bg) 88%, transparent);
   border-bottom: 1px solid var(--header-border);
   backdrop-filter: saturate(1.4) blur(14px);
+}
+
+/* Trang trí (components/HeaderArt.jsx): nằm giữa nền và chữ của thanh, tự cắt phần tràn vì bảng tài khoản
+   phải tràn được ra ngoài thanh */
+.header-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.header-waves {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 75%;
+  height: 100%;
+  fill: var(--wave);
+}
+
+/* Bên phải chừa chỗ cho tên tài khoản dài nhất (.account-name) */
+.header-drawings {
+  position: absolute;
+  inset: 0 280px 0 20%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-drawing {
+  width: 46px;
+  height: 46px;
+  fill: none;
+  stroke: var(--header-drawing);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.header-star {
+  width: 11px;
+  height: 11px;
+  fill: var(--header-drawing);
+  transform: translateY(12px);
+}
+
+.header-star.is-high {
+  width: 15px;
+  height: 15px;
+  transform: translateY(-10px);
+}
+
+/* Cùng mốc với NARROW_SCREEN trong Layout.jsx */
+@media (max-width: 959px) {
+  .header-drawings {
+    display: none;
+  }
 }
 
 .masthead {
