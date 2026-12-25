@@ -1360,22 +1360,46 @@ textarea:disabled {
   width: var(--sidebar-compact-width);
 }
 
+/* Ảnh logo 16:9 bo góc, cách đều 4 phía bằng lề của các mục; thu nhỏ thì còn biểu tượng vuông, cao bằng
+   thanh trên cùng */
 .sidebar-head {
-  display: flex;
+  --logo-gap: 12px;
+  --logo-width: calc(var(--sidebar-width) - 2 * var(--logo-gap));
+
+  position: relative;
   flex: none;
-  align-items: center;
-  justify-content: space-between;
-  height: var(--header-height);
-  padding: 0 16px;
+  height: calc(var(--logo-width) * 9 / 16 + 2 * var(--logo-gap));
+  padding: var(--logo-gap);
   overflow: hidden;
+  transition: height var(--duration) var(--ease-out);
+}
+
+.sidebar.is-compact .sidebar-head {
+  height: var(--header-height);
 }
 
 .sidebar .brand {
-  color: var(--on-deep);
+  height: 100%;
+  border-radius: var(--radius);
+}
+
+.sidebar.is-compact .brand {
+  width: 100%;
+  justify-content: center;
 }
 
 .sidebar .brand-mark {
   flex: none;
+}
+
+/* Bề rộng cố định: menu đang mở ra thì ảnh hiện dần, không bị co giãn */
+.sidebar-logo {
+  flex: none;
+  width: var(--logo-width);
+  max-width: none;
+  height: 100%;
+  border-radius: var(--radius);
+  object-fit: cover;
 }
 
 .sidebar-nav {
@@ -1488,12 +1512,16 @@ textarea:disabled {
   font-size: 0.93rem;
 }
 
+/* Nút đóng ngăn kéo nằm đè lên góc ảnh logo nên cần nền tối để nhìn rõ */
 .sidebar-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
   display: inline-flex;
   padding: 8px;
   border: 0;
   border-radius: 50%;
-  background: none;
+  background: color-mix(in srgb, var(--deep) 70%, transparent);
   color: var(--on-deep);
   cursor: pointer;
 }

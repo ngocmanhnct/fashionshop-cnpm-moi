@@ -43,6 +43,17 @@ describe('Menu quản trị', () => {
     expect(link('Bảng điều khiển')).not.toHaveClass('active');
   });
 
+  it('logo: ảnh ngang khi mở rộng, biểu tượng vuông khi thu nhỏ, đều về trang đầu', async () => {
+    renderLayout('/orders');
+    const logo = () => within(link('Aura Boutique')).getByRole('img');
+    expect(link('Aura Boutique')).toHaveAttribute('href', '/');
+    expect(logo()).toHaveAttribute('src', '/logo-ngang.webp');
+
+    await userEvent.click(group('Thu nhỏ menu'));
+    expect(link('Aura Boutique')).toHaveAttribute('href', '/');
+    expect(logo()).toHaveAttribute('src', '/favicon.png');
+  });
+
   it('thu nhỏ: nhớ lựa chọn, mục con bật ra bên cạnh, Esc và bấm ra ngoài thì đóng', async () => {
     const { unmount } = renderLayout('/orders');
     await userEvent.click(group('Thu nhỏ menu'));

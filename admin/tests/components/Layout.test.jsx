@@ -10,9 +10,9 @@ const header = () => screen.getByRole('navigation', { name: 'Tài khoản' });
 const accountButton = () => within(header()).getByRole('button', { name: 'Quản Trị' });
 
 describe('Layout', () => {
-  it('có tên web; thanh trên cùng chỉ còn tên tài khoản, ngôn ngữ và giao diện nằm ở menu', () => {
+  it('có logo; thanh trên cùng chỉ còn tên tài khoản, ngôn ngữ và giao diện nằm ở menu', () => {
     renderWithContext(<Layout />);
-    expect(screen.getByRole('link', { name: /Fashion Shop/ })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Aura Boutique' })).toHaveAttribute('href', '/');
     expect(within(screen.getByRole('banner')).getAllByRole('button')).toEqual([accountButton()]);
     expect(screen.queryByRole('switch')).toBeNull();
   });

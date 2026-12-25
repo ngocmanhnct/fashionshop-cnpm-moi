@@ -145,11 +145,12 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
 - **Đăng nhập quản trị** (`admin/src/pages/LoginPage.jsx`): trọn màn hình, logo và tên cửa hàng ở trên, thẻ form
   ở giữa, nền là các hình tròn tím mờ ở 4 góc (`AuthBackdrop.jsx`), nút đăng nhập dùng `--button-gradient`.
 - **Quản trị** (web riêng `admin/`): menu nền tím than sát mép trái, cao hết màn hình, đứng yên khi cuộn
-  (`components/Sidebar.jsx`, danh sách mục ở `services/adminMenu.js`), trên cùng là logo và tên cửa hàng.
+  (`components/Sidebar.jsx`, danh sách mục ở `services/adminMenu.js`), trên cùng là ảnh logo ngang
+  `admin/public/logo-ngang.webp` bo góc, cách mép menu 12px, không kèm chữ.
   Nhóm nhiều mục (Cửa hàng, Bán hàng, Khách hàng) có biểu tượng và mũi tên đóng mở, lúc đầu mở hết; nhóm
   chỉ có 1 mục là liên kết thẳng. Tên mục không trùng tên nhóm; tên dài thì menu hiện chữ ngắn (`menuLabel`).
   Chân menu và nền trang có sóng tím trang trí (`components/PageBackdrop.jsx`). Chân menu có nút cài đặt bên trái,
-  nút thu nhỏ bên phải (khi thu nhỏ thì xếp dọc, cài đặt ở trên). Thu nhỏ thì menu còn cột biểu tượng: logo mất chữ, rê chuột hiện tên, mục con bật ra
+  nút thu nhỏ bên phải (khi thu nhỏ thì xếp dọc, cài đặt ở trên). Thu nhỏ thì menu còn cột biểu tượng: logo đổi sang biểu tượng vuông `favicon.png`, rê chuột hiện tên, mục con bật ra
   bên cạnh (chỉ các mục, không kèm tên nhóm); lựa chọn nhớ trong `localStorage` (`services/sidebarState.js`). Dưới 960px menu thành ngăn kéo
   trượt từ trái, mở bằng nút trên thanh trên cùng, chân menu chỉ còn nút cài đặt. Trên nội dung có đúng 1 dòng vị trí "nhóm › mục › trang con" (`components/AdminLayout.jsx`);
   mục là liên kết về danh sách, nên trang con không đặt thêm liên kết quay lại. Tên trang con khai ở `child`,
@@ -197,8 +198,8 @@ tắt, khối hiện dần hiện ngay, không vẽ gợn sóng.
 `components/Icon.jsx`: các biểu tượng nét mảnh vẽ bằng SVG (danh sách ở đầu file). Biểu tượng luôn đi kèm chữ (hiện, hoặc ẩn cho trình đọc màn hình trên màn
 hình hẹp), nên tự nó `aria-hidden`.
 
-Logo trước chữ "Fashion Shop" (thanh trên cùng, chân trang) và biểu tượng trên tab trình duyệt dùng
-chung ảnh `frontend/public/favicon.png`.
+Logo trước chữ "Aura Boutique" (thanh trên cùng, chân trang, trang đăng nhập), logo của menu quản trị khi thu
+nhỏ và biểu tượng trên tab trình duyệt dùng chung 1 ảnh `favicon.png`, mỗi web giữ 1 bản giống nhau trong `public/`.
 
 ## Khi thêm giao diện mới
 

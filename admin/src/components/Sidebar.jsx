@@ -11,12 +11,15 @@ const FLYOUT_MARGIN = 12;
 /** Khung của mọi biểu tượng trên menu: khung 24px thì nét vẽ đúng 16x16px. */
 const ICON_SIZE = 24;
 
+/** Tên viết trên ảnh logo, cho trình đọc màn hình. */
+const SHOP_NAME = 'Aura Boutique';
+
 /**
- * Menu quản trị sát mép trái: tên cửa hàng ở trên cùng, bên dưới là các nhóm. Nhóm có nhiều mục thì
+ * Menu quản trị sát mép trái: ảnh logo ở trên cùng, bên dưới là các nhóm. Nhóm có nhiều mục thì
  * đóng mở được (lúc đầu mở hết), nhóm chỉ có 1 mục là liên kết thẳng. Chân menu có nút cài đặt
  * (SettingsMenu) và nút thu nhỏ, mở rộng menu.
  *
- * compact: thu nhỏ còn cột biểu tượng, mục con của nhóm bật ra bên cạnh; onToggleCompact đổi qua lại.
+ * compact: thu nhỏ còn cột biểu tượng, logo đổi sang biểu tượng vuông, mục con của nhóm bật ra bên cạnh; onToggleCompact đổi qua lại.
  * drawer: null trên màn hình rộng; màn hình hẹp là { isOpen, onClose }, menu thành ngăn kéo,
  * không thu nhỏ được.
  */
@@ -119,8 +122,25 @@ function Sidebar({ id, compact, onToggleCompact, drawer }) {
     <aside id={id} className={className} aria-label={t('layout.sidebar')} onKeyDown={handleKeyDown}>
       <div className="sidebar-head">
         <Link to="/" className="brand">
-          <img className="brand-mark" src="/favicon.png" alt="" width={40} height={40} />
-          <span className="sidebar-label">Fashion Shop</span>
+          {compact ? (
+            <img
+              key="icon"
+              className="brand-mark"
+              src="/favicon.png"
+              alt={SHOP_NAME}
+              width={40}
+              height={40}
+            />
+          ) : (
+            <img
+              key="logo"
+              className="sidebar-logo"
+              src="/logo-ngang.webp"
+              alt={SHOP_NAME}
+              width={244}
+              height={137}
+            />
+          )}
         </Link>
         {drawer && (
           <button
