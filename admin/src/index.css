@@ -671,6 +671,16 @@ textarea:disabled {
   white-space: nowrap;
 }
 
+/* Nền riêng để nổi trên sóng trang trí của thanh trên cùng */
+.account-toggle,
+.account-toggle:hover {
+  background: var(--surface);
+}
+
+.account-toggle:hover {
+  color: var(--primary);
+}
+
 .account-toggle.is-open,
 .language-toggle.is-open {
   background: var(--primary-soft);
