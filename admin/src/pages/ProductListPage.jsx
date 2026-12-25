@@ -6,6 +6,7 @@ import ProductDetailModal from '../components/ProductDetailModal';
 import RowAction from '../components/RowAction';
 import SearchForm from '../components/SearchForm';
 import SearchSelect from '../components/SearchSelect';
+import SortHeader from '../components/SortHeader';
 import { useConfirm } from '../hooks/useConfirm';
 import { useToast } from '../hooks/useToast';
 import { t } from '../i18n';
@@ -24,6 +25,7 @@ function ProductListPage() {
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [sort, setSort] = useState('');
   const [page, setPage] = useState(0);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
@@ -39,7 +41,7 @@ function ProductListPage() {
   const requestRef = useRef(0);
   const load = useCallback(() => {
     const request = ++requestRef.current;
-    searchProducts({ ...filters, page })
+    searchProducts({ ...filters, sort, page })
       .then((data) => {
         if (request !== requestRef.current) return;
         setError('');
@@ -50,7 +52,7 @@ function ProductListPage() {
       .catch((err) => {
         if (request === requestRef.current) setError(getErrorMessage(err));
       });
-  }, [filters, page]);
+  }, [filters, sort, page]);
 
   useEffect(load, [load]);
 
@@ -68,7 +70,13 @@ function ProductListPage() {
 
   const handleReset = () => {
     setPage(0);
+    setSort('');
     setFilters(DEFAULT_FILTERS);
+  };
+
+  const handleSort = (nextSort) => {
+    setPage(0);
+    setSort(nextSort);
   };
 
   const handleDelete = async (product) => {
@@ -143,8 +151,12 @@ function ProductListPage() {
                 <th>{t('common.name')}</th>
                 <th>{t('product.category')}</th>
                 <th>{t('product.brand')}</th>
-                <th>{t('product.price')}</th>
-                <th>{t('product.stock')}</th>
+                <SortHeader column="PRICE" sort={sort} onSort={handleSort}>
+                  {t('product.price')}
+                </SortHeader>
+                <SortHeader column="STOCK" sort={sort} onSort={handleSort}>
+                  {t('product.stock')}
+                </SortHeader>
                 <th className="actions">{t('common.actions')}</th>
               </tr>
             </thead>

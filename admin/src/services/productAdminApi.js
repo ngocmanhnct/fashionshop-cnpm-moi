@@ -8,6 +8,7 @@ export function searchProducts({
   categoryId,
   brandId,
   includeDeleted,
+  sort,
   page,
   size = PAGE_SIZE,
 }) {
@@ -15,6 +16,7 @@ export function searchProducts({
   if (keyword) params.keyword = keyword;
   if (categoryId) params.categoryId = categoryId;
   if (brandId) params.brandId = brandId;
+  if (sort) params.sort = sort;
   return apiClient.get(BASE, { params }).then((res) => res.data);
 }
 

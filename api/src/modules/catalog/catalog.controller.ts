@@ -17,7 +17,7 @@ import {
   variantSchema,
 } from './catalog.schemas.js';
 import { catalogService, PRODUCT_SORTS } from './catalog.service.js';
-import { productService } from './product.service.js';
+import { ADMIN_PRODUCT_SORTS, productService } from './product.service.js';
 import { taxonomyService } from './taxonomy.service.js';
 
 function intOr(req: Request, name: string, fallback: number): number {
@@ -103,6 +103,7 @@ export const catalogAdminController = {
         optionalInt(req, 'categoryId'),
         optionalInt(req, 'brandId'),
         boolParam(req, 'includeDeleted', false),
+        enumParam(req, 'sort', ADMIN_PRODUCT_SORTS, 'NEWEST')!,
         page,
         size
       )

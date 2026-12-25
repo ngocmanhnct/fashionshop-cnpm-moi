@@ -35,6 +35,7 @@ const PATHS = {
   arrowRight: 'M5 12h14m-5-5 5 5-5 5',
   arrowUp: 'M12 19V5m-5 5 5-5 5 5',
   arrowDown: 'M12 5v14m-5-5 5 5 5-5',
+  sort: 'm8 10 4-4 4 4m-8 4 4 4 4-4',
   percent: 'M18 6 6 18M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm8 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
   search: 'M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Zm5-2 4 4',
   broom:
