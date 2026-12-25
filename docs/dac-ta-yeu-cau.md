@@ -94,7 +94,7 @@ Website bán hàng thời trang tích hợp Machine Learning (gợi ý mua hàng
 
 **US-11: Xem lịch sử đơn hàng** Là người mua, tôi muốn xem lại các đơn hàng đã đặt, để theo dõi trạng thái và tra cứu khi cần. Tiêu chí chấp nhận:
 
-- Danh sách đơn hàng sắp xếp mới nhất trước  
+- Danh sách đơn hàng sắp xếp mới nhất trước, lọc được theo trạng thái, kèm số đơn của từng trạng thái  
 - Xem chi tiết từng đơn: sản phẩm, trạng thái, ngày đặt, tổng tiền — thông tin sản phẩm hiển thị đúng như tại thời điểm mua, kể cả khi sản phẩm sau này đổi giá/đổi tên/ngừng bán (xem BR-15)  
 - Trạng thái cập nhật khi tải lại trang (không cần real-time phức tạp)
 

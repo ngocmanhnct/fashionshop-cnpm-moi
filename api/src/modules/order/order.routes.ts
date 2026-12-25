@@ -7,6 +7,7 @@ orderRouter.use(requireRole('CUSTOMER'));
 orderRouter.get('/preview', c.preview);
 orderRouter.post('/', c.place);
 orderRouter.get('/', c.list);
+orderRouter.get('/counts', c.counts);
 orderRouter.get('/:id', c.get);
 orderRouter.post('/:id/cancel', c.cancel);
 orderRouter.post('/:id/payment-url', c.paymentUrl);

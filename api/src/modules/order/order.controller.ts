@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { currentAccountId } from '../../core/auth/guards.js';
 import { InvalidRequestError } from '../../core/http/errors.js';
-import { enumParam, optionalInt, optionalString } from '../../core/http/page.js';
+import { enumList, enumParam, optionalInt, optionalString } from '../../core/http/page.js';
 import { idParam, parseBody } from '../../core/http/validate.js';
 import { paymentService } from '../payment/payment.service.js';
 import { ORDER_STATUSES, REFUND_STATUSES } from './order.model.js';
@@ -35,10 +35,14 @@ export const orderController = {
     res.json(
       await orderService.list(
         currentAccountId(req),
+        enumList(req, 'status', ORDER_STATUSES),
         optionalInt(req, 'page') ?? 0,
         optionalInt(req, 'size') ?? 10
       )
     );
+  },
+  async counts(req: Request, res: Response) {
+    res.json(await orderService.counts(currentAccountId(req)));
   },
   async get(req: Request, res: Response) {
     res.json(await orderService.get(currentAccountId(req), idParam(req)));

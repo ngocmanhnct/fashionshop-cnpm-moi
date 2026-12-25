@@ -1,10 +1,23 @@
-import { OrderModel } from './order.model.js';
+import { ORDER_STATUSES, OrderModel, type OrderStatus } from './order.model.js';
 
 /** Truy vấn đọc trên đơn hàng mà module khác cần (không ghi). */
 export const orderQueries = {
   /** Số đơn Đã giao của tài khoản. */
   countDelivered(accountId: number): Promise<number> {
     return OrderModel.countDocuments({ accountId, status: 'DELIVERED' }).exec();
+  },
+
+  /** Số đơn của tài khoản theo từng trạng thái (đủ 5 trạng thái, không có đơn thì 0). */
+  async countByStatus(accountId: number): Promise<Record<OrderStatus, number>> {
+    const rows = await OrderModel.aggregate<{ _id: OrderStatus; n: number }>([
+      { $match: { accountId } },
+      { $group: { _id: '$status', n: { $sum: 1 } } },
+    ]).exec();
+    const counts = new Map(rows.map((r) => [r._id, r.n]));
+    return Object.fromEntries(ORDER_STATUSES.map((s) => [s, counts.get(s) ?? 0])) as Record<
+      OrderStatus,
+      number
+    >;
   },
 
   /**

@@ -192,6 +192,55 @@ describe('đặt hàng', () => {
   });
 });
 
+describe('danh sách đơn của khách', () => {
+  it('lọc theo trạng thái, đếm theo trạng thái, kèm ảnh sản phẩm', async () => {
+    const { customer, product, variantId, addressId } = await customerWithCart();
+    const first = (await placeOrder(customer.token, addressId)).body;
+    await api().post(`/api/orders/${first.id}/cancel`).set(bearer(customer.token)).expect(200);
+    await api()
+      .post('/api/cart/items')
+      .set(bearer(customer.token))
+      .send({ variantId, quantity: 1 })
+      .expect(200);
+    const second = (await placeOrder(customer.token, addressId)).body;
+    const list = (status: string) =>
+      api().get('/api/orders').query({ status }).set(bearer(customer.token));
+    const ids = async (status: string) =>
+      (await list(status).expect(200)).body.content.map((o: { id: number }) => o.id);
+
+    expect(await ids('PENDING,PROCESSING,SHIPPING')).toEqual([second.id]);
+    expect(await ids('CANCELLED')).toEqual([first.id]);
+    expect(await ids('')).toEqual([second.id, first.id]);
+    await list('PENDING,LA').expect(400);
+
+    const { body } = await list('PENDING').expect(200);
+    expect(body.content[0].thumbnails).toEqual([
+      expect.objectContaining({ productId: product.id, variantId, thumbnailUrl: null }),
+    ]);
+    expect(body.content[0].thumbnails[0].categoryName).toBeTruthy();
+
+    const detail = await api()
+      .get(`/api/orders/${second.id}`)
+      .set(bearer(customer.token))
+      .expect(200);
+    expect(detail.body.items[0]).toMatchObject({
+      productId: product.id,
+      thumbnailUrl: null,
+      categoryName: body.content[0].thumbnails[0].categoryName,
+    });
+
+    const counts = await api().get('/api/orders/counts').set(bearer(customer.token)).expect(200);
+    expect(counts.body).toEqual({
+      PENDING: 1,
+      PROCESSING: 0,
+      SHIPPING: 0,
+      DELIVERED: 0,
+      CANCELLED: 1,
+    });
+    await api().get('/api/orders/counts').expect(401);
+  });
+});
+
 describe('mã giảm giá', () => {
   const voucher = (over: Record<string, unknown> = {}) => ({
     code: 'giam10',

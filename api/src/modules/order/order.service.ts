@@ -1,13 +1,17 @@
 import { vnPayClient } from '../../clients/vnpay.client.js';
 import { withTransaction } from '../../core/db/transaction.js';
 import { ConflictError, InvalidRequestError, NotFoundError } from '../../core/http/errors.js';
-import { type Page, pageOf } from '../../core/http/page.js';
+import { pageOf } from '../../core/http/page.js';
 import { now } from '../../core/time/clock.js';
 import { addressRepository } from '../address/address.repository.js';
 import { accountRepository } from '../auth/account.repository.js';
 import { cartRepository } from '../cart/cart.repository.js';
 import { cartService } from '../cart/cart.service.js';
-import { productRepository, variantRepository } from '../catalog/catalog.repository.js';
+import {
+  productRepository,
+  taxonomyRepository,
+  variantRepository,
+} from '../catalog/catalog.repository.js';
 import { refreshProductSummary, registerVariantUsage } from '../catalog/product.service.js';
 import { loadVariantViews, type VariantView } from '../catalog/variant-view.js';
 import { requestRecompute, STRONG_ACTION_DELAY_MS } from '../recompute/recompute.service.js';
@@ -20,7 +24,7 @@ import {
   toOrderResponse,
   toOrderSummary,
 } from './order.mapper.js';
-import type { Order, OrderItem } from './order.model.js';
+import type { Order, OrderItem, OrderStatus } from './order.model.js';
 import { orderQueries } from './order.queries.js';
 import { orderRepository } from './order.repository.js';
 import type { PlaceOrderRequest } from './order.schemas.js';
@@ -30,6 +34,8 @@ export const SHIPPING_FEE = 30_000;
 /** Tiền hàng từ mức này thì miễn phí vận chuyển (BR-35). */
 export const FREE_SHIPPING_THRESHOLD = 500_000;
 export const MAX_PAGE_SIZE = 50;
+/** Số ảnh sản phẩm gửi kèm mỗi đơn ở danh sách. */
+export const MAX_THUMBNAILS = 5;
 
 export const shippingFeeFor = (subtotal: number) =>
   subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
@@ -42,6 +48,43 @@ async function lockAccount(accountId: number): Promise<void> {
   if (!(await accountRepository.lock(accountId))) {
     throw new NotFoundError('Không tìm thấy tài khoản');
   }
+}
+
+/** Ảnh hiện tại của sản phẩm; tên danh mục để chọn ảnh minh họa khi chưa có ảnh. */
+async function photosOf(productIds: number[]) {
+  const products = new Map(
+    (await productRepository.findByIds([...new Set(productIds)])).map((p) => [p._id, p])
+  );
+  const categories = await taxonomyRepository.categoriesByIds([
+    ...new Set([...products.values()].map((p) => p.categoryId)),
+  ]);
+  return (productId: number) => {
+    const product = products.get(productId);
+    return {
+      thumbnailUrl: product?.imageUrls[0] ?? null,
+      categoryName: product ? (categories.get(product.categoryId)?.name ?? null) : null,
+    };
+  };
+}
+
+/** Ảnh của vài dòng đầu mỗi đơn, cho danh sách đơn. */
+async function thumbnailsOf(orders: Order[]) {
+  const firstItems = (o: Order) => o.items.slice(0, MAX_THUMBNAILS);
+  const photo = await photosOf(orders.flatMap((o) => firstItems(o).map((i) => i.productId)));
+  return (order: Order) =>
+    firstItems(order).map((i) => ({
+      variantId: i.variantId,
+      productId: i.productId,
+      productName: i.productNameSnapshot,
+      ...photo(i.productId),
+    }));
+}
+
+/** Chi tiết đơn cho khách: mỗi dòng kèm ảnh hiện tại của sản phẩm. */
+async function toOrderDetail(order: Order) {
+  const response = toOrderResponse(order);
+  const photo = await photosOf(response.items.map((i) => i.productId));
+  return { ...response, items: response.items.map((i) => ({ ...i, ...photo(i.productId) })) };
 }
 
 const recompute = (accountId: number) =>
@@ -214,28 +257,36 @@ export const orderService = {
     });
   },
 
-  async list(
-    accountId: number,
-    page: number,
-    size: number
-  ): Promise<Page<ReturnType<typeof toOrderSummary>>> {
+  /** Đơn của khách, mới nhất trước, kèm ảnh vài sản phẩm đầu; statuses rỗng là mọi trạng thái. */
+  async list(accountId: number, statuses: OrderStatus[], page: number, size: number) {
     if (page < 0 || size < 1 || size > MAX_PAGE_SIZE) {
       throw new InvalidRequestError(`Trang bắt đầu từ 0, mỗi trang từ 1 đến ${MAX_PAGE_SIZE} đơn`);
     }
-    const { rows, total } = await orderRepository.page({ accountId }, page * size, size);
-    return pageOf(rows.map(toOrderSummary), page, size, total);
+    const filter = statuses.length ? { accountId, status: { $in: statuses } } : { accountId };
+    const { rows, total } = await orderRepository.page(filter, page * size, size);
+    const thumbnails = await thumbnailsOf(rows);
+    return pageOf(
+      rows.map((o) => ({ ...toOrderSummary(o), thumbnails: thumbnails(o) })),
+      page,
+      size,
+      total
+    );
   },
 
-  async get(accountId: number, orderId: number): Promise<OrderResponse> {
-    return toOrderResponse(await findOwn(accountId, orderId));
+  counts(accountId: number): Promise<Record<OrderStatus, number>> {
+    return orderQueries.countByStatus(accountId);
+  },
+
+  async get(accountId: number, orderId: number) {
+    return toOrderDetail(await findOwn(accountId, orderId));
   },
 
   /** Khách tự hủy khi đơn chưa rời kho (BR-13), hoàn kho (BR-16). */
-  cancel(accountId: number, orderId: number): Promise<OrderResponse> {
-    return withTransaction(async () => {
+  async cancel(accountId: number, orderId: number) {
+    const order = await withTransaction(async () => {
       await lockAccount(accountId);
       const order = await findOwn(accountId, orderId);
-      if (order.status === 'CANCELLED') return toOrderResponse(order);
+      if (order.status === 'CANCELLED') return order;
       if (!customerCancellable(order.status)) {
         throw new ConflictError(
           'Đơn hàng đã rời kho nên không thể tự hủy qua hệ thống. Hãy liên hệ cửa hàng nếu cần hỗ trợ.'
@@ -243,8 +294,9 @@ export const orderService = {
       }
       const cancelled = await this.cancelWithPayment(order);
       recompute(accountId);
-      return toOrderResponse(cancelled);
+      return cancelled;
     });
+    return toOrderDetail(order);
   },
 
   /**
