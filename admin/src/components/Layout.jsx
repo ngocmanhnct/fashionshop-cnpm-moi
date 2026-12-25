@@ -8,17 +8,15 @@ import { t } from '../i18n';
 import { isSidebarCompact, saveSidebarCompact } from '../services/sidebarState';
 import AccountMenu from './AccountMenu';
 import Icon from './Icon';
-import LanguageSwitch from './LanguageSwitch';
 import PageBackdrop from './PageBackdrop';
 import Sidebar from './Sidebar';
-import ThemeSwitch from './ThemeSwitch';
 
 // Cùng mốc với @media của .sidebar trong index.css: dưới mốc này menu thành ngăn kéo.
 const NARROW_SCREEN = '(max-width: 959px)';
 
 /**
- * Khung chung của mọi trang sau khi đăng nhập: menu sát mép trái (Sidebar), bên phải là thanh trên
- * cùng (nút thu nhỏ menu, tên tài khoản, cờ chọn ngôn ngữ, công tắc sáng/tối) và nội dung
+ * Khung chung của mọi trang sau khi đăng nhập: menu sát mép trái (Sidebar, chân menu có cài đặt và nút
+ * thu nhỏ), bên phải là thanh trên cùng (tên tài khoản, màn hình hẹp có thêm nút mở menu) và nội dung
  * (AdminLayout). Đăng xuất xong thì RequireAdmin tự đưa về trang đăng nhập.
  */
 function Layout() {
@@ -47,16 +45,10 @@ function Layout() {
   }, [isDrawerOpen]);
 
   const closeDrawer = () => setDrawerFor(null);
-  const toggleSidebar = () => {
-    if (isNarrow) {
-      setDrawerFor(locationKey);
-      return;
-    }
+  const toggleCompact = () => {
     saveSidebarCompact(!compact);
     setCompact(!compact);
   };
-  const wideLabel = compact ? t('layout.expandMenu') : t('layout.collapseMenu');
-  const toggleLabel = isNarrow ? t('layout.openMenu') : wideLabel;
 
   const handleLogout = async () => {
     const title = t('auth.logoutQuestion');
@@ -71,6 +63,7 @@ function Layout() {
       <Sidebar
         id={sidebarId}
         compact={compact && !isNarrow}
+        onToggleCompact={toggleCompact}
         drawer={isNarrow ? { isOpen: isDrawerOpen, onClose: closeDrawer } : null}
       />
       {isDrawerOpen && <div className="sidebar-scrim" onClick={closeDrawer} />}
@@ -78,22 +71,22 @@ function Layout() {
       <div className="app-main" inert={isDrawerOpen}>
         <header className="site-header">
           <div className="masthead">
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label={toggleLabel}
-              title={toggleLabel}
-              aria-expanded={isNarrow ? isDrawerOpen : !compact}
-              aria-controls={sidebarId}
-              onClick={toggleSidebar}
-              ref={toggleRef}
-            >
-              <Icon name={isNarrow || compact ? 'panelOpen' : 'panelClose'} size={24} />
-            </button>
+            {isNarrow && (
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label={t('layout.openMenu')}
+                title={t('layout.openMenu')}
+                aria-expanded={isDrawerOpen}
+                aria-controls={sidebarId}
+                onClick={() => setDrawerFor(locationKey)}
+                ref={toggleRef}
+              >
+                <Icon name="panelOpen" size={24} />
+              </button>
+            )}
             <nav className="header-actions" aria-label={t('auth.account')}>
               <AccountMenu user={user} onLogout={handleLogout} />
-              <LanguageSwitch />
-              <ThemeSwitch />
             </nav>
           </div>
         </header>

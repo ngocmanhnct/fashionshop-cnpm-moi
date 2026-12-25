@@ -10,11 +10,11 @@ const header = () => screen.getByRole('navigation', { name: 'Tài khoản' });
 const accountButton = () => within(header()).getByRole('button', { name: 'Quản Trị' });
 
 describe('Layout', () => {
-  it('thanh trên cùng có tên web, tên tài khoản, công tắc sáng/tối', () => {
+  it('có tên web; thanh trên cùng chỉ còn tên tài khoản, ngôn ngữ và giao diện nằm ở menu', () => {
     renderWithContext(<Layout />);
     expect(screen.getByRole('link', { name: /Fashion Shop/ })).toHaveAttribute('href', '/');
-    expect(accountButton()).toBeInTheDocument();
-    expect(within(header()).getByRole('switch', { name: 'Giao diện tối' })).toBeInTheDocument();
+    expect(within(screen.getByRole('banner')).getAllByRole('button')).toEqual([accountButton()]);
+    expect(screen.queryByRole('switch')).toBeNull();
   });
 
   it('bấm tên tài khoản thì mở bảng có hồ sơ; Esc, bấm ra ngoài, chọn mục thì đóng', async () => {

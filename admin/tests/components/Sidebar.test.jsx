@@ -45,12 +45,14 @@ describe('Menu quản trị', () => {
 
   it('thu nhỏ: nhớ lựa chọn, mục con bật ra bên cạnh, Esc và bấm ra ngoài thì đóng', async () => {
     const { unmount } = renderLayout('/orders');
-    await userEvent.click(screen.getByRole('button', { name: 'Thu nhỏ menu' }));
+    await userEvent.click(group('Thu nhỏ menu'));
+    // Nút giữ nguyên chỗ trong menu nên con trỏ không bị mất khi đổi bề rộng.
+    expect(group('Mở rộng menu')).toHaveFocus();
     expect(localStorage.getItem(SIDEBAR_KEY)).toBe('compact');
     unmount();
 
     renderLayout('/orders');
-    expect(screen.getByRole('button', { name: 'Mở rộng menu' })).toBeInTheDocument();
+    expect(group('Mở rộng menu')).toHaveAttribute('aria-expanded', 'false');
     expect(link('Đơn hàng')).toBeNull();
 
     await userEvent.click(group('Bán hàng'));
@@ -88,6 +90,7 @@ describe('Menu quản trị', () => {
     expect(aside).not.toHaveClass('is-open');
     // Ngăn kéo luôn hiện đủ chữ, kể cả khi đang chọn thu nhỏ ở màn hình rộng.
     expect(aside).not.toHaveClass('is-compact');
+    expect(screen.queryByRole('button', { name: /^(Thu nhỏ|Mở rộng) menu$/ })).toBeNull();
 
     await userEvent.click(toggle);
     expect(aside).toHaveClass('is-open');

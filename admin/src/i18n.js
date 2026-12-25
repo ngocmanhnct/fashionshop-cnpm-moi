@@ -6,7 +6,7 @@ import { initReactI18next } from 'react-i18next';
 // trang, nên t() phải gọi trong lúc vẽ hay lúc xử lý thao tác, không gán sẵn vào hằng số ngoài hàm (bảng
 // nhãn thì dùng labels()).
 export const LANGUAGE_KEY = 'fashionshop.language';
-/** Mọi ngôn ngữ của trang quản trị; thêm ngôn ngữ thì thêm từ điển và lá cờ (LanguageSwitch.jsx). */
+/** Mọi ngôn ngữ của trang quản trị; thêm ngôn ngữ thì thêm từ điển và tên (languageNames.js), lá cờ (LanguageFlag.jsx). */
 export const LANGUAGES = ['vi', 'en'];
 const [DEFAULT_LANGUAGE] = LANGUAGES;
 

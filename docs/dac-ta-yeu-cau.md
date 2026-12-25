@@ -228,8 +228,9 @@ Cài đặt (31/10/2026): trang quản trị "Mã giảm giá" (nhóm Bán hàng
 
 **US-27: Chuyển ngôn ngữ trang quản trị** *(bổ sung 25/12/2026)* Là admin, tôi muốn chuyển trang quản trị giữa tiếng Việt và tiếng Anh, để người không đọc được tiếng Việt cũng quản lý được cửa hàng. Tiêu chí chấp nhận:
 
-- Nút chọn chỉ có hình lá cờ, ở thanh trên cùng (bên trái công tắc sáng/tối) và ở trang đăng nhập: hiện cờ của ngôn ngữ đang dùng kèm mũi tên; bấm vào thì sổ xuống cờ của mọi ngôn ngữ, cờ đang dùng ở trên cùng, các cờ khác ở dưới và mờ
-- Chọn cờ khác thì cả trang đổi chữ ngay, không tải lại trang, không mất chữ đang gõ; trình duyệt nhớ lựa chọn cho lần sau
+- Sau khi đăng nhập: chọn trong bảng cài đặt, mở bằng nút bánh răng ở chân menu bên trái; nút gạt có lá cờ kèm mã của từng ngôn ngữ (VI, EN), ngôn ngữ đang dùng được tô nền tím
+- Ở trang đăng nhập: nút chọn chỉ có hình lá cờ (bên trái công tắc sáng/tối), hiện cờ của ngôn ngữ đang dùng kèm mũi tên; bấm vào thì sổ xuống cờ của mọi ngôn ngữ, cờ đang dùng ở trên cùng, các cờ khác ở dưới và mờ
+- Chọn ngôn ngữ khác thì cả trang đổi chữ ngay, không tải lại trang, không mất chữ đang gõ; trình duyệt nhớ lựa chọn cho lần sau
 - Chưa chọn thì hiện tiếng Việt, kể cả khi trình duyệt để ngôn ngữ khác
 - Thông báo lỗi, tên và mô tả nhóm khách hàng, lý do hoàn tiền thất bại, tên mặc định của tài khoản quản trị (khi chưa đổi tên) cũng được dịch; dữ liệu đã nhập (tên sản phẩm, danh mục, thương hiệu, địa chỉ...) giữ nguyên
 - Tiền luôn là VNĐ, ngày luôn ghi ngày/tháng/năm; dấu ngăn hàng nghìn và thập phân theo ngôn ngữ (1.234,5 hoặc 1,234.5)

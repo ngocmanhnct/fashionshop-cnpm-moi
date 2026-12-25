@@ -13,6 +13,11 @@
   "backHome": "Back to dashboard",
   "notFoundNote": "This link no longer exists or was mistyped.",
   "notFound": "Page not found",
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "theme": "Theme"
+  },
   "menu": {
     "performance": "Performance",
     "recommendations": "Recommendations",

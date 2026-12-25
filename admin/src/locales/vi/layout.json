@@ -13,6 +13,11 @@
   "backHome": "Về bảng điều khiển",
   "notFoundNote": "Đường dẫn này không còn hoặc đã bị gõ sai.",
   "notFound": "Không tìm thấy trang",
+  "settings": {
+    "title": "Cài đặt",
+    "language": "Ngôn ngữ",
+    "theme": "Giao diện"
+  },
   "menu": {
     "performance": "Hiệu quả",
     "recommendations": "Gợi ý sản phẩm",

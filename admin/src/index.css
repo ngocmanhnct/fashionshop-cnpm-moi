@@ -94,8 +94,8 @@
   --duration: 0.28s;
   /* Chiều cao thanh trên cùng (.masthead và viền dưới) */
   --header-height: 71px;
-  /* Bề ngang menu bên trái: mở rộng, thu nhỏ còn biểu tượng */
-  --sidebar-width: 224px;
+  /* Bề ngang menu bên trái: mở rộng (vừa đủ chứa bảng cài đặt), thu nhỏ còn biểu tượng */
+  --sidebar-width: 268px;
   --sidebar-compact-width: 72px;
 
   font: 15px/1.6 var(--font-body);
@@ -538,14 +538,15 @@ textarea:disabled {
   align-items: center;
 }
 
-/* ---- Cờ chọn ngôn ngữ ---- */
+/* ---- Cờ chọn ngôn ngữ ở trang đăng nhập ---- */
 .language-switch {
   position: relative;
   flex: none;
 }
 
-.language-switch svg:not(.icon) {
+.flag {
   display: block;
+  flex: none;
   width: 27px;
   height: 18px;
   border-radius: 3px;
@@ -602,12 +603,6 @@ textarea:disabled {
 
 .account-menu {
   position: relative;
-}
-
-/* Vạch ngăn tên tài khoản với công tắc sáng/tối */
-.header-actions .account-menu {
-  padding-right: 14px;
-  border-right: 1px solid var(--border);
 }
 
 .account-name {
@@ -1418,7 +1413,7 @@ textarea:disabled {
   gap: 12px;
   width: 100%;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 12px;
   border: 0;
   background: none;
   font: inherit;
@@ -1483,7 +1478,7 @@ textarea:disabled {
 
 .sidebar-nav .sidebar-sub {
   margin: 2px 0 6px 23px;
-  padding-left: 13px;
+  padding-left: 14px;
   border-left: 1px solid rgb(255 255 255 / 16%);
 }
 
@@ -1501,6 +1496,157 @@ textarea:disabled {
   background: none;
   color: var(--on-deep);
   cursor: pointer;
+}
+
+/* Chân menu: cài đặt bên trái, nút thu nhỏ bên phải; thu nhỏ thì xếp dọc, cài đặt ở trên. Biểu tượng
+   thẳng cột với biểu tượng của các mục */
+.sidebar-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 10px 14px;
+}
+
+.sidebar.is-compact .sidebar-foot {
+  flex-direction: column;
+}
+
+.sidebar-tool {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--on-deep);
+  cursor: pointer;
+  transition: background-color var(--duration);
+}
+
+.sidebar-tool:hover {
+  background: rgb(255 255 255 / 10%);
+}
+
+.settings-menu .sidebar-tool[aria-expanded='true'] {
+  background: rgb(255 255 255 / 16%);
+}
+
+/* Bảng cài đặt: đặt theo màn hình vì menu thu nhỏ cắt phần tràn ra. Mở lên trên nút, cách 2 mép menu
+   bằng nhau; thu nhỏ thì sang bên cạnh, rộng theo nội dung */
+.settings-panel {
+  position: fixed;
+  bottom: 68px;
+  left: 14px;
+  z-index: 1;
+  grid-template-columns: auto 1fr;
+  width: calc(var(--sidebar-width) - 28px);
+  column-gap: 16px;
+  padding: 6px 16px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: var(--radius);
+  background: var(--deep);
+  box-shadow: var(--shadow-card);
+  animation: panel-in 0.22s var(--ease-out);
+}
+
+.settings-panel:not([hidden]) {
+  display: grid;
+}
+
+.sidebar.is-compact .settings-panel {
+  bottom: 10px;
+  left: calc(var(--sidebar-compact-width) + 8px);
+  width: auto;
+}
+
+/* Mỗi cài đặt 1 hàng, dùng chung cột của bảng: các nút gạt thẳng mép trái, sát tên dài nhất */
+.settings-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  justify-items: start;
+  min-height: 50px;
+  font-size: 0.93rem;
+  font-weight: 500;
+}
+
+.settings-row + .settings-row {
+  border-top: 1px solid rgb(255 255 255 / 10%);
+}
+
+/* Nút gạt ngôn ngữ, cùng chiều cao và nền với công tắc sáng/tối bên dưới */
+.language-toggle-group {
+  display: flex;
+  height: 30px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+}
+
+.language-toggle-group,
+.settings-row .theme-switch-track {
+  border: 1px solid rgb(255 255 255 / 18%);
+  background: rgb(255 255 255 / 10%);
+}
+
+.language-toggle-group label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  color: var(--on-deep-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--duration),
+    color var(--duration);
+}
+
+.language-toggle-group .flag {
+  width: 18px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+/* Ô chọn thật phủ kín nấc, trong suốt: giữ nguyên thao tác bàn phím và trình đọc màn hình */
+.language-toggle-group input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.language-toggle-group label:hover {
+  color: var(--on-deep);
+}
+
+.language-toggle-group label:has(input:checked) {
+  background: var(--primary-fill);
+  color: var(--on-primary);
+}
+
+.language-toggle-group label:has(input:focus-visible),
+.settings-row .theme-switch input:focus-visible + .theme-switch-track {
+  outline: 2px solid var(--on-deep);
+  outline-offset: 1px;
+}
+
+.settings-row .theme-switch {
+  margin-left: 0;
+}
+
+/* Bảng cài đặt luôn nền tím than nên mặt trăng dùng màu sáng ở cả 2 giao diện */
+.settings-row .theme-switch-moon {
+  fill: var(--on-deep);
 }
 
 /* Thu nhỏ: chữ chỉ còn cho trình đọc màn hình */
@@ -1545,6 +1691,11 @@ textarea:disabled {
   white-space: nowrap;
   pointer-events: none;
   transform: translateY(-50%);
+}
+
+/* Bảng cài đặt đang mở thì nhãn tên sẽ đè lên bảng */
+.sidebar:has(.settings-panel:not([hidden])) .sidebar-tip {
+  display: none;
 }
 
 .sidebar-scrim {
@@ -2605,10 +2756,6 @@ body:has(.auth-layout) .toast {
     height: 1px;
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
-  }
-
-  .header-actions .theme-switch {
-    margin-left: 0;
   }
 }
 

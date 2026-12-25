@@ -51,10 +51,13 @@ từng trang. Thêm biến màu mới thì khai cả 2 khối.
 
 - Nền tím có chữ trắng luôn dùng `--primary-fill`, chữ và biểu tượng tím dùng `--primary`. Ở giao diện
   sáng 2 biến bằng nhau nên dùng nhầm chỉ lộ ra ở giao diện tối. Nút trắng trên nền tím dùng `--on-primary`.
-- Công tắc `components/ThemeSwitch.jsx` nằm ngoài cùng bên phải thanh trên cùng, ở trang đăng nhập, đăng ký thì ở góc
-  phải trên. Chưa bấm thì theo cài đặt của máy, bấm rồi thì nhớ trong `localStorage` (`services/theme.js`).
-- Nút chọn ngôn ngữ `components/LanguageSwitch.jsx` (chỉ trang quản trị) nằm ngay bên trái công tắc sáng/tối, chỉ có
-  hình cờ, không kèm chữ: cờ của ngôn ngữ đang dùng và mũi tên. Bấm vào thì sổ xuống cờ của mọi ngôn ngữ, cờ đang dùng
+- Công tắc `components/ThemeSwitch.jsx` nằm ngoài cùng bên phải thanh trên cùng của cửa hàng, ở trang đăng nhập, đăng ký
+  thì ở góc phải trên. Trang quản trị chọn trong bảng cài đặt (dòng dưới). Chưa bấm thì theo cài đặt của máy, bấm rồi thì nhớ trong `localStorage` (`services/theme.js`).
+- Bảng cài đặt của trang quản trị `components/SettingsMenu.jsx`: nút bánh răng ở chân menu mở bảng có 2 hàng, tên
+  bên trái, nút gạt bên phải: Ngôn ngữ (cờ kèm mã VI, EN, nấc đang dùng nền tím) và Giao diện (công tắc `ThemeSwitch.jsx`).
+  Bấm là đổi ngay và bảng vẫn mở; Esc, bấm ra ngoài hay sang trang khác thì đóng. Bảng mở lên trên nút, menu thu nhỏ thì mở sang bên cạnh.
+- Trang đăng nhập quản trị không có menu nên dùng nút `components/LanguageSwitch.jsx`, ngay bên trái công tắc sáng/tối, chỉ
+  có hình cờ, không kèm chữ: cờ của ngôn ngữ đang dùng và mũi tên. Bấm vào thì sổ xuống cờ của mọi ngôn ngữ, cờ đang dùng
   ở trên cùng, các cờ khác ở dưới và mờ. Cờ vẽ bằng SVG vì Windows không có biểu tượng cảm xúc hình cờ; màu cờ là các
   biến `--flag-*`, giống nhau ở 2 giao diện.
 - `index.html` có đoạn script đặt `data-theme` trước khi trang vẽ, dùng chung khóa với `services/theme.js`.
@@ -145,10 +148,10 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
   (`components/Sidebar.jsx`, danh sách mục ở `services/adminMenu.js`), trên cùng là logo và tên cửa hàng.
   Nhóm nhiều mục (Cửa hàng, Bán hàng, Khách hàng) có biểu tượng và mũi tên đóng mở, lúc đầu mở hết; nhóm
   chỉ có 1 mục là liên kết thẳng. Tên mục không trùng tên nhóm; tên dài thì menu hiện chữ ngắn (`menuLabel`).
-  Chân menu và nền trang có sóng tím trang trí (`components/PageBackdrop.jsx`). Nút trên thanh trên cùng
-  (`components/Layout.jsx`) thu menu còn cột biểu tượng: logo mất chữ, rê chuột hiện tên, mục con bật ra
+  Chân menu và nền trang có sóng tím trang trí (`components/PageBackdrop.jsx`). Chân menu có nút cài đặt bên trái,
+  nút thu nhỏ bên phải (khi thu nhỏ thì xếp dọc, cài đặt ở trên). Thu nhỏ thì menu còn cột biểu tượng: logo mất chữ, rê chuột hiện tên, mục con bật ra
   bên cạnh (chỉ các mục, không kèm tên nhóm); lựa chọn nhớ trong `localStorage` (`services/sidebarState.js`). Dưới 960px menu thành ngăn kéo
-  trượt từ trái. Trên nội dung có đúng 1 dòng vị trí "nhóm › mục › trang con" (`components/AdminLayout.jsx`);
+  trượt từ trái, mở bằng nút trên thanh trên cùng, chân menu chỉ còn nút cài đặt. Trên nội dung có đúng 1 dòng vị trí "nhóm › mục › trang con" (`components/AdminLayout.jsx`);
   mục là liên kết về danh sách, nên trang con không đặt thêm liên kết quay lại. Tên trang con khai ở `child`,
   `children` trong `services/adminMenu.js`.
 - **Bảng điều khiển** (`pages/DashboardPage.jsx`): trang duy nhất có tiêu đề lớn thay cho dòng vị trí. Hàng ô số
