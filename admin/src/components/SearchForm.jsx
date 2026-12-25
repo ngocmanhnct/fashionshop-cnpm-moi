@@ -17,8 +17,10 @@ function SearchForm({ onSubmit, onReset, children }) {
   return (
     <form className="inline-form" onSubmit={onSubmit}>
       <Fragment key={resetCount}>{children}</Fragment>
-      <RowAction type="submit" icon="search" label="Tìm kiếm" />
-      <RowAction icon="broom" label="Đặt lại bộ lọc" onClick={handleReset} />
+      <div className="search-actions">
+        <RowAction type="submit" icon="search" label="Tìm kiếm" />
+        <RowAction icon="broom" label="Đặt lại bộ lọc" onClick={handleReset} />
+      </div>
     </form>
   );
 }

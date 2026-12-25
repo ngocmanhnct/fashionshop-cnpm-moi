@@ -1061,7 +1061,7 @@ textarea:disabled {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 32px;
+  gap: 12px 16px;
   margin: 12px 0 16px;
   padding: 12px 16px;
   border-radius: var(--radius);
@@ -1084,18 +1084,28 @@ textarea:disabled {
 
 .inline-form {
   display: flex;
+  flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-/* Mọi ô lọc rộng bằng nhau */
+/* Mọi ô lọc rộng bằng nhau: 200px, hàng chật thì cùng co lại (tới 165px, vừa đủ chữ) để nút thêm vẫn
+   nằm cùng hàng trên laptop 1280px, 1366px */
 .inline-form input,
 .inline-form select {
-  width: 200px;
+  flex: 1 1 auto;
+  width: 165px;
+  max-width: 200px;
   height: 38px;
   padding: 7px 12px;
   font-size: 0.9rem;
+}
+
+/* Nút tìm và nút đặt lại đi thành cụm: hết chỗ thì cùng xuống hàng */
+.search-actions {
+  display: flex;
+  gap: 8px;
 }
 
 @media (max-width: 520px) {
@@ -1103,6 +1113,7 @@ textarea:disabled {
   .inline-form input,
   .inline-form select {
     width: 100%;
+    max-width: none;
   }
 }
 
