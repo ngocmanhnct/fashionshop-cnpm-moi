@@ -58,7 +58,7 @@ uv run ruff format notebooks
 
 ## Gợi ý sản phẩm (Tuần 8)
 
-Package `app/recommendation/`. Mô hình dựng trong bộ nhớ từ MongoDB (khoảng 0,4 giây với 4.212 sản phẩm), dựng lại khi sản phẩm, tồn kho, đơn hàng hay đánh giá đổi (kiểm tra mỗi 5 giây).
+Package `app/recommendation/`. Mô hình dựng trong bộ nhớ từ MongoDB (khoảng 0,8 giây với 8.712 sản phẩm), dựng lại khi sản phẩm, tồn kho, đơn hàng hay đánh giá đổi (kiểm tra mỗi 5 giây). Đổi tên, mô tả, giá hay thêm bớt sản phẩm thì phải dựng lại cả vector: lượt hỏi trúng lúc đó quá 500 ms nên backend dùng quy tắc dự phòng; chỉ có đơn mới thì dựng lại khoảng 0,35 giây.
 
 - **Vector sản phẩm** (`features.py`): TF-IDF tên + mô tả (từ đơn và cặp 2 từ), one-hot danh mục, thương hiệu, 5 khoảng giá; trọng số khối 0,45 / 0,30 / 0,15 / 0,10. Độ tương đồng cosine = tích vô hướng.
 - **Hay mua cùng** (`copurchase.py`): cosine giữa 2 sản phẩm theo tập khách đã mua (đơn khác CANCELLED), co các cặp ít khách chung.

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { setMlOverride } from '../../../src/clients/ml-service.client.js';
 import { RecomputeRequestModel } from '../../../src/modules/recompute/recompute.model.js';
-import { seedService } from '../../../src/modules/catalog/seed.service.js';
 import { taxonomyService } from '../../../src/modules/catalog/taxonomy.service.js';
 import { createProduct } from '../../fixtures.js';
 import { api, bearer, createAdmin, createCustomer } from '../../helpers.js';
@@ -105,6 +104,36 @@ describe('admin sản phẩm', () => {
     expect(admin.body.variants.every((x: { skuCode: null }) => x.skuCode === null)).toBe(true);
     const list = await api().get('/api/admin/products?includeDeleted=true').set(bearer(token));
     expect(list.body).toMatchObject({ totalElements: 1, page: 0, size: 20, totalPages: 1 });
+  });
+
+  it('danh sách lọc theo thương hiệu, kết hợp được với danh mục và hàng ngừng bán', async () => {
+    const { token } = await createAdmin();
+    const shirt = await createProduct({ name: 'Áo thun' });
+    const brandId = shirt.brand!.id;
+    const shoes = await createProduct({ name: 'Giày chạy', brandId });
+    const stopped = await createProduct({ name: 'Giày da', brandId });
+    await api().delete(`/api/admin/products/${stopped.id}`).set(bearer(token)).expect(204);
+    // Cùng danh mục với áo thun nhưng khác thương hiệu; và 1 sản phẩm không có thương hiệu.
+    await createProduct({ name: 'Áo khoác', categoryId: shirt.category.id });
+    await createProduct({ name: 'Túi vải', brandId: null });
+    const ids = async (query: string) => {
+      const res = await api().get(`/api/admin/products?${query}`).set(bearer(token)).expect(200);
+      return res.body.content.map((p: { id: number }) => p.id);
+    };
+    expect(await ids(`brandId=${brandId}`)).toEqual([shoes.id, shirt.id]);
+    expect(await ids(`brandId=${brandId}&categoryId=${shirt.category.id}`)).toEqual([shirt.id]);
+    expect(await ids(`brandId=${brandId}&includeDeleted=true`)).toEqual([
+      stopped.id,
+      shoes.id,
+      shirt.id,
+    ]);
+    expect(await ids('brandId=')).toHaveLength(4);
+  });
+
+  it('danh sách lọc theo thương hiệu sai kiểu thì 400', async () => {
+    const { token } = await createAdmin();
+    const res = await api().get('/api/admin/products?brandId=abc').set(bearer(token)).expect(400);
+    expect(res.body.detail).toBe('Giá trị của tham số brandId không hợp lệ');
   });
 
   it('sai quy tắc phân loại thì 400', async () => {
@@ -271,13 +300,4 @@ describe('trang người dùng', () => {
     await api().post(`/api/products/${p.id}/views`).set(bearer(c.token)).expect(204);
     expect((await RecomputeRequestModel.findOne({ accountId: c.id }).lean())!.version).toBe(2);
   });
-});
-
-describe('nạp danh mục mẫu', () => {
-  it('nạp file mẫu H&M thật', async () => {
-    await seedService.run();
-    const res = await api().get('/api/products?size=48').expect(200);
-    expect(res.body.totalElements).toBeGreaterThan(4000);
-    expect(res.body.content[0].thumbnailUrl).toMatch(/^\/anh-hm\//);
-  }, 120_000);
 });

@@ -28,7 +28,8 @@ function tooMany(retryAfterMs: number): TooManyRequestsError {
   const minutes = Math.max(1, Math.ceil(seconds / 60));
   return new TooManyRequestsError(
     `Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau ${minutes} phút`,
-    seconds
+    seconds,
+    { code: 'LOGIN_LOCKED', params: { minutes } }
   );
 }
 

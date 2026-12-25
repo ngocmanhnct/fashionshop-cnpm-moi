@@ -1,15 +1,13 @@
 import { useState } from 'react';
+import SearchSelect from '../components/SearchSelect';
 import { useApiData } from '../hooks/useApiData';
+import { t } from '../i18n';
 import { getErrorMessage } from '../services/errorMessage';
-import { formatNumber } from '../services/format';
+import { formatNumber, formatPercent } from '../services/format';
 import { getRecommendationCtr } from '../services/recommendationAdminApi';
 import { PLACEMENT_LABELS, SOURCE_LABELS } from '../services/recommendationLabels';
 
-const PERCENT = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
-
 const CTR_RANGES = [7, 30, 90];
-
-const percent = (value) => (value == null ? '–' : `${PERCENT.format(value)}%`);
 
 function isoDate(date) {
   const pad = (n) => String(n).padStart(2, '0');
@@ -21,7 +19,7 @@ function RecommendationStatsPage() {
   return (
     <div>
       <div className="page-header">
-        <h1 className="visually-hidden">Hiệu quả gợi ý</h1>
+        <h1 className="visually-hidden">{t('recommendation.title')}</h1>
       </div>
       <CtrSection />
     </div>
@@ -41,27 +39,24 @@ function CtrSection() {
   return (
     <section className="checkout-section">
       <div className="section-header ctr-header">
-        <h2>Tỷ lệ bấm theo vị trí</h2>
-        <label className="ctr-picker">
-          Khoảng thời gian
-          <select value={days} onChange={(event) => setDays(Number(event.target.value))}>
-            {CTR_RANGES.map((n) => (
-              <option key={n} value={n}>
-                {n} ngày gần nhất
-              </option>
-            ))}
-          </select>
-        </label>
+        <h2>{t('recommendation.ctrByPlacement')}</h2>
+        <div className="ctr-picker">
+          <span aria-hidden="true">{t('common.period')}</span>
+          <SearchSelect
+            label={t('common.period')}
+            options={CTR_RANGES.map((n) => ({ id: n, name: t('recommendation.lastDays', { n }) }))}
+            defaultValue={days}
+            onChange={(id) => setDays(Number(id))}
+            searchable={false}
+          />
+        </div>
       </div>
-      <p className="muted small">
-        Mọi khách, kể cả khách chưa đăng nhập. Mỗi lần một khối gợi ý hiện trên màn hình, mỗi sản
-        phẩm trong khối tính 1 lượt hiện.
-      </p>
+      <p className="muted small">{t('recommendation.shownNote')}</p>
       {error && (
         <div className="alert alert-error">
-          <p>{getErrorMessage(error, 'Không tải được tỷ lệ bấm')}</p>
+          <p>{getErrorMessage(error, t('recommendation.loadError'))}</p>
           <button type="button" className="btn btn-ghost" onClick={reload}>
-            Thử lại
+            {t('common.retry')}
           </button>
         </div>
       )}
@@ -70,12 +65,12 @@ function CtrSection() {
           <table className="table ctr-table">
             <thead>
               <tr>
-                <th className="stt">STT</th>
-                <th>Vị trí</th>
-                <th>Nguồn</th>
-                <th>Lượt hiện</th>
-                <th>Lượt bấm</th>
-                <th>Tỷ lệ bấm</th>
+                <th className="stt">{t('common.index')}</th>
+                <th>{t('recommendation.placementTitle')}</th>
+                <th>{t('recommendation.sourceTitle')}</th>
+                <th>{t('recommendation.impressions')}</th>
+                <th>{t('recommendation.clicks')}</th>
+                <th>{t('recommendation.ctr')}</th>
               </tr>
             </thead>
             <tbody>
@@ -86,13 +81,13 @@ function CtrSection() {
                   <td>{SOURCE_LABELS[row.source] ?? row.source}</td>
                   <td>{formatNumber(row.shown)}</td>
                   <td>{formatNumber(row.clicked)}</td>
-                  <td>{percent(row.ctr)}</td>
+                  <td>{formatPercent(row.ctr)}</td>
                 </tr>
               ))}
               {result.rows.length === 0 && (
                 <tr>
                   <td colSpan={6} className="muted">
-                    Chưa có lượt hiện gợi ý nào trong khoảng này.
+                    {t('recommendation.empty')}
                   </td>
                 </tr>
               )}
@@ -100,10 +95,10 @@ function CtrSection() {
             {result.rows.length > 0 && (
               <tfoot>
                 <tr>
-                  <th colSpan={3}>Tổng</th>
+                  <th colSpan={3}>{t('common.total')}</th>
                   <th>{formatNumber(result.total.shown)}</th>
                   <th>{formatNumber(result.total.clicked)}</th>
-                  <th>{percent(result.total.ctr)}</th>
+                  <th>{formatPercent(result.total.ctr)}</th>
                 </tr>
               </tfoot>
             )}

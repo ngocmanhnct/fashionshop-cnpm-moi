@@ -101,6 +101,7 @@ export const catalogAdminController = {
       await productService.search(
         optionalString(req, 'keyword'),
         optionalInt(req, 'categoryId'),
+        optionalInt(req, 'brandId'),
         boolParam(req, 'includeDeleted', false),
         page,
         size

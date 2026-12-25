@@ -4,6 +4,7 @@ import ProductInfoFields from '../components/ProductInfoFields';
 import RowAction from '../components/RowAction';
 import VariantInputs from '../components/VariantInputs';
 import { useToast } from '../hooks/useToast';
+import { t } from '../i18n';
 import { getBrands, getCategories } from '../services/catalogApi';
 import { getErrorMessage, getFieldErrors } from '../services/errorMessage';
 import { createProduct } from '../services/productAdminApi';
@@ -53,7 +54,7 @@ function ProductCreatePage() {
         ...toProductInfoPayload(info),
         variants: variants.map((v) => toVariantPayload(v, variationCount)),
       });
-      showToast(`Đã tạo sản phẩm "${created.name}"`);
+      showToast(t('product.created', { name: created.name }));
       navigate(`/products/${created.id}`, { replace: true });
     } catch (err) {
       const errors = getFieldErrors(err);
@@ -61,7 +62,9 @@ function ProductCreatePage() {
       // Lỗi của biến thể có tên dạng "variants[0].price": gộp lên dòng báo lỗi chung.
       const variantErrors = Object.entries(errors)
         .filter(([field]) => field.startsWith('variants'))
-        .map(([field, msg]) => `Biến thể ${Number(field.match(/\d+/)?.[0] ?? 0) + 1}: ${msg}`);
+        .map(([field, msg]) =>
+          t('variant.errorAt', { value: Number(field.match(/\d+/)?.[0] ?? 0) + 1, msg })
+        );
       setError([getErrorMessage(err), ...variantErrors].join('. '));
     } finally {
       setSubmitting(false);
@@ -70,7 +73,7 @@ function ProductCreatePage() {
 
   return (
     <div>
-      <h1 className="visually-hidden">Thêm sản phẩm</h1>
+      <h1 className="visually-hidden">{t('product.add')}</h1>
       <form onSubmit={handleSubmit} noValidate className="form-wide">
         <ProductInfoFields
           info={info}
@@ -80,23 +83,21 @@ function ProductCreatePage() {
           fieldErrors={fieldErrors}
         />
 
-        <h2>Biến thể</h2>
+        <h2>{t('variant.title')}</h2>
         <p className="muted small">
-          {variationCount === 0
-            ? 'Sản phẩm không có phân loại nên có đúng 1 biến thể.'
-            : 'Mỗi dòng là một tổ hợp giá trị phân loại, có giá và tồn kho riêng.'}
+          {variationCount === 0 ? t('variant.single') : t('variant.rowNote')}
         </p>
         <table className="table table-inputs">
           <thead>
             <tr>
-              <th className="stt">STT</th>
+              <th className="stt">{t('common.index')}</th>
               {variationNames.map((name, index) => (
                 <th key={TIER_KEYS[index]}>{name}</th>
               ))}
-              <th>Giá (VNĐ)</th>
-              <th>Tồn kho</th>
-              <th>Mã SKU (không bắt buộc)</th>
-              <th className="actions">Thao tác</th>
+              <th>{t('variant.price')}</th>
+              <th>{t('product.stock')}</th>
+              <th>{t('variant.skuOptional')}</th>
+              <th className="actions">{t('common.actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -111,7 +112,7 @@ function ProductCreatePage() {
                 <td className="actions">
                   <RowAction
                     icon="trash"
-                    label="Bỏ dòng"
+                    label={t('variant.removeRow')}
                     danger
                     disabled={variants.length === 1}
                     onClick={() => setVariants(variants.filter((_, i) => i !== index))}
@@ -127,13 +128,13 @@ function ProductCreatePage() {
           disabled={variationCount === 0}
           onClick={() => setVariants([...variants, EMPTY_VARIANT])}
         >
-          + Thêm dòng biến thể
+          {t('variant.addRow')}
         </button>
 
         {error && <p className="alert alert-error">{error}</p>}
         <div className="form-actions">
           <button type="submit" className="btn btn-primary" disabled={submitting}>
-            {submitting ? 'Đang lưu...' : 'Tạo sản phẩm'}
+            {submitting ? t('common.saving') : t('product.create')}
           </button>
         </div>
       </form>

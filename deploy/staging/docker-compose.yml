@@ -141,7 +141,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
-      # Lần chạy đầu nạp 4.212 sản phẩm mẫu H&M, trên máy ảo 2 vCPU lâu hơn máy dev (khoảng 1 phút).
+      # Lần chạy đầu nạp 8.712 sản phẩm mẫu trước khi nhận request, máy ảo 2 vCPU lâu hơn máy dev.
       start_period: 300s
 
   frontend:

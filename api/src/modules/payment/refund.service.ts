@@ -1,10 +1,14 @@
 import { vnPayClient } from '../../clients/vnpay.client.js';
 import { withTransaction } from '../../core/db/transaction.js';
+import { coded } from '../../core/http/error-codes.js';
 import { ConflictError, NotFoundError } from '../../core/http/errors.js';
 import { logger } from '../../core/logger.js';
 import { now } from '../../core/time/clock.js';
 import { orderRepository } from '../order/order.repository.js';
 import { createDateOf } from './payment.service.js';
+
+// Lưu trong đơn rồi mới hiện: khai ở đầu file để luôn tra được mã (xem vnpay.client.ts).
+const MANUAL = coded('REFUND_MANUAL', 'Quản trị viên xác nhận đã hoàn tiền thủ công');
 
 /** Số lần gọi VNPay tối đa trước khi chuyển Hoàn tiền thất bại. */
 export const MAX_REFUND_ATTEMPTS = 3;
@@ -54,15 +58,18 @@ export const refundService = {
   /** Admin đã tự hoàn tiền (chuyển khoản tay) cho lần hoàn tiền đã thất bại. */
   async completeManually(orderId: number): Promise<void> {
     const order = await orderRepository.findById(orderId);
-    if (!order) throw new NotFoundError('Không tìm thấy đơn hàng');
-    if (!order.refund) throw new NotFoundError('Đơn này không có lần hoàn tiền nào');
+    if (!order) throw new NotFoundError(coded('ORDER_NOT_FOUND', 'Không tìm thấy đơn hàng'));
+    if (!order.refund)
+      throw new NotFoundError(coded('REFUND_NOT_FOUND', 'Đơn này không có lần hoàn tiền nào'));
     if (order.refund.status !== 'FAILED') {
-      throw new ConflictError('Chỉ xác nhận thủ công được lần hoàn tiền đã thất bại');
+      throw new ConflictError(
+        coded('REFUND_NOT_FAILED', 'Chỉ xác nhận thủ công được lần hoàn tiền đã thất bại')
+      );
     }
     await orderRepository.update(orderId, {
       'refund.status': 'COMPLETED',
       'refund.completedAt': now(),
-      'refund.failureReason': 'Quản trị viên xác nhận đã hoàn tiền thủ công',
+      'refund.failureReason': MANUAL,
     });
   },
 };

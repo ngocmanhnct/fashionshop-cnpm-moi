@@ -12,7 +12,7 @@ Monorepo 4 service (API, 2 web, học máy) + 1 CSDL, chạy bằng Docker Compo
 
 **React không bao giờ gọi thẳng FastAPI**: mọi request qua `api/`, `api/` gọi ml-service nội bộ (`clients/ml-service.client.ts`, chờ tối đa 500 ms, lỗi thì dùng quy tắc dự phòng). Vì vậy ml-service cố ý không cấu hình CORS.
 
-Đặc tả nghiệp vụ (US-01 đến US-26, BR-01 đến BR-49, BR-46 đã bỏ): `docs/dac-ta-yeu-cau.md`. Từ điển dữ liệu ở Mục 3, sơ đồ (Mermaid) ở Mục 8–11 của tài liệu đó; đổi model `api/src/modules/*/*.model.ts` thì sửa cả Mục 3. Khác nhau thì code đúng.
+Đặc tả nghiệp vụ (US-01 đến US-27, BR-01 đến BR-49, BR-46 đã bỏ): `docs/dac-ta-yeu-cau.md`. Từ điển dữ liệu ở Mục 3, sơ đồ (Mermaid) ở Mục 8–11 của tài liệu đó; đổi model `api/src/modules/*/*.model.ts` thì sửa cả Mục 3. Khác nhau thì code đúng.
 
 ## CSDL: quy ước và chỗ dễ sai
 
@@ -30,6 +30,7 @@ Monorepo 4 service (API, 2 web, học máy) + 1 CSDL, chạy bằng Docker Compo
 ## Backend (`api/`)
 
 - Lỗi trả theo ProblemDetail (RFC 9457): ném lớp lỗi trong `core/http/errors.ts`; lỗi kiểm tra dữ liệu vào (Zod) có thêm `errors` (tên trường → thông báo).
+- Lỗi mà trang quản trị có thể gặp phải kèm mã để dịch sang tiếng Anh: câu cố định bọc bằng `coded('MÃ', 'câu')` (`core/http/error-codes.ts`), câu có số liệu truyền `{ code, params }` vào lớp lỗi. Thêm mã thì thêm câu vào `admin/src/locales/en/server.json`, thiếu thì test của `admin/` đỏ.
 - Mọi `/api/admin/*` nằm sau `requireRole('ADMIN')` trong `app.ts`; route mới khai trong `routes.ts`.
 - JWT HS256, hết hạn 24 giờ. `JWT_SECRET` trống thì sinh khóa ngẫu nhiên mỗi lần khởi động (phải đăng nhập lại); đặt thì tối thiểu 32 ký tự. Admin tạo từ `ADMIN_EMAIL`, `ADMIN_PASSWORD` lúc khởi động, không đăng ký được qua API.
 - Bộ đếm đăng nhập sai nằm trong bộ nhớ: chỉ đúng khi chạy 1 bản backend.
@@ -40,7 +41,7 @@ Monorepo 4 service (API, 2 web, học máy) + 1 CSDL, chạy bằng Docker Compo
 - Khảo sát: câu chi tiết của đáp án (`detailQuestionId`) hỏi ngay sau câu hiện tại, mỗi câu tối đa 1 lần. Đường đi viết ở 3 nơi, sửa thì sửa cả 3: `survey.service.ts`, `frontend/src/services/surveyFlow.js`, `ml-service/app/simulation/survey.py`.
 - Chống bán vượt kho: trừ kho có điều kiện trong giao dịch đặt hàng; mọi đường hủy đơn phải hoàn kho, trả lượt mã giảm giá và tạo hoàn tiền nếu đã trả.
 - VNPay môi trường test `sandbox.vnpaytest.vn` (trang `sandbox.vnpayment.vn` cũ báo lỗi 71). Thiếu `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` thì chỉ có COD.
-- Danh mục mẫu: `api/seed/hm-catalog.json` (4.212 sản phẩm H&M) chỉ nạp khi chưa có sản phẩm nào; đổi file bằng `CATALOG_SEED_LOCATION` (vd `seed/tiki-catalog.json`), tắt bằng `CATALOG_SEED_ENABLED=false`. Không sửa tay file JSON: sửa script `ml-service/scripts/build_*_catalog.py` rồi chạy lại. Cây khảo sát ở `api/seed/survey-tree.json`, nối đáp án với danh mục **theo tên**, ghi đè vào CSDL mỗi lần khởi động.
+- Danh mục mẫu: `api/seed/hm-catalog.json` (4.212 sản phẩm H&M) chỉ nạp khi chưa có sản phẩm nào; `api/seed/myntra-catalog.json` (9 thương hiệu khác, mỗi thương hiệu 500 sản phẩm, nguồn: `data/myntra/README.md`) nạp thêm đúng 1 lần vào CSDL đang dùng bộ H&M, kể cả khi đã có đơn hàng. Đổi file bằng `CATALOG_SEED_LOCATION` (vd `seed/tiki-catalog.json`, khi đó không thêm 9 thương hiệu), tắt cả hai bằng `CATALOG_SEED_ENABLED=false`. Không sửa tay file JSON: sửa script `ml-service/scripts/build_*_catalog.py` rồi chạy lại. Cây khảo sát ở `api/seed/survey-tree.json`, nối đáp án với danh mục **theo tên**, ghi đè vào CSDL mỗi lần khởi động.
 - Khách, đơn hàng mẫu: `api/seed/demo-data.json.gz` nạp khi `DEMO_SEED_ENABLED=true` và CSDL chưa có khách hay đơn nào (`modules/demo/`). Mặc định tắt trong `env.ts`, `docker-compose.yml` ở gốc bật, CI và staging tắt. Sản phẩm nối **theo SKU**, danh mục và thương hiệu theo tên; đổi danh mục H&M làm mất SKU thì cả bộ không nạp được (chỉ ghi cảnh báo). Không sửa tay: chạy `node scripts/export-demo-seed.js` để xuất lại từ CSDL máy dev. Thêm trường tham chiếu mã số vào các collection này thì sửa `remap`.
 - Test: Vitest + supertest trên MongoDB tạm (`mongodb-memory-server`), mỗi file test 1 CSDL riêng.
 
@@ -49,8 +50,9 @@ Monorepo 4 service (API, 2 web, học máy) + 1 CSDL, chạy bằng Docker Compo
 - Vitest ở `tests/`, E2E Playwright ở `e2e/` của từng web (cách viết: `docs/coding-convention.md` Mục 2.5, 2.6). Chạy từ thư mục của web đó.
 - Mỗi web chỉ nhận đúng vai trò của mình lúc đăng nhập và lúc mở lại trang (`services/accountRole.js`): khách ở cửa hàng, `ADMIN` ở trang quản trị. Đây chỉ là tiện cho người dùng, lớp chặn thật là `requireRole` ở backend.
 - `VITE_API_BASE_URL`, `VITE_SHOP_URL` (chỉ `admin/`) đóng cứng vào JS lúc build: đổi địa chỉ thì build lại image.
-- Ảnh sản phẩm (`/anh-hm/...`) nằm trong `frontend/public/`; trang quản trị lấy từ cửa hàng qua `VITE_SHOP_URL` (`admin/src/services/shopUrl.js`), nên cửa hàng không chạy thì trang quản trị thiếu ảnh.
+- Ảnh sản phẩm (`/anh-hm/...`, `/anh-myntra/...`) nằm trong `frontend/public/`; trang quản trị lấy từ cửa hàng qua `VITE_SHOP_URL` (`admin/src/services/shopUrl.js`), nên cửa hàng không chạy thì trang quản trị thiếu ảnh.
 - Giao diện tông tím (`docs/he-thong-giao-dien.md`): dùng biến ở `:root` của `index.css`, không viết mã màu trực tiếp. Ở cửa hàng, chữ trong ngăn kéo, chân trang không được trùng chữ trên thanh trên cùng (test E2E tìm theo chữ).
+- Trang quản trị có tiếng Việt và tiếng Anh (US-27, cách viết: `docs/coding-convention.md` Mục 2.7): chữ đặt ở `admin/src/locales/{vi,en}/`, code gọi `t()` của `admin/src/i18n.js` lúc vẽ; ESLint báo lỗi nếu viết thẳng chữ Việt trong `admin/src/`. Cửa hàng chỉ có tiếng Việt.
 - Gợi ý luôn hiện qua `components/RecommendationGrid.jsx` để ghi lượt hiện, lượt bấm.
 - Chưa dùng `eslint-plugin-react` (chưa hỗ trợ ESLint 10); không ép cài bằng `--legacy-peer-deps`.
 - "Network Error" có thể là lỗi CORS hoặc backend không chạy: xem Console của trình duyệt. Origin được phép: `CORS_ALLOWED_ORIGINS`.

@@ -1,7 +1,7 @@
+import { t } from '../i18n';
+import { GENDER_LABELS, segmentText } from '../services/customerLabels';
 import { formatNumber, formatPrice } from '../services/format';
 import { formatDateTime } from '../services/orderLabels';
-
-const GENDER_LABELS = { MALE: 'Nam', FEMALE: 'Nữ', OTHER: 'Khác' };
 
 /** Ngày sinh (LocalDate "2004-05-01") dạng "01/05/2004", không qua Date để khỏi lệch múi giờ. */
 function formatBirthdate(value) {
@@ -15,21 +15,24 @@ function CustomerSummary({ customer }) {
   return (
     <>
       <p className="muted small">
-        {customer.email} · Đăng ký lúc {formatDateTime(customer.createdAt)}
+        {t('customer.registeredAt', {
+          email: customer.email,
+          createdAt: formatDateTime(customer.createdAt),
+        })}
       </p>
 
       <section className="checkout-section">
-        <h2>Thông tin</h2>
+        <h2>{t('customer.info')}</h2>
         <dl className="info-grid">
-          <dt>Giới tính</dt>
+          <dt>{t('customer.genderTitle')}</dt>
           <dd>{GENDER_LABELS[customer.gender] ?? '—'}</dd>
-          <dt>Ngày sinh</dt>
+          <dt>{t('customer.birthdate')}</dt>
           <dd>{formatBirthdate(customer.birthdate)}</dd>
-          <dt>Số đơn đã đặt</dt>
+          <dt>{t('customer.orderCount')}</dt>
           <dd>{formatNumber(customer.orderCount)}</dd>
-          <dt>Số đơn đã giao</dt>
+          <dt>{t('customer.deliveredCount')}</dt>
           <dd>{formatNumber(customer.deliveredOrderCount)}</dd>
-          <dt>Tổng tiền đơn đã giao</dt>
+          <dt>{t('customer.deliveredTotal')}</dt>
           <dd>{formatPrice(customer.deliveredTotal)}</dd>
         </dl>
       </section>
@@ -44,33 +47,40 @@ function SegmentSection({ segment }) {
   if (!segment) {
     return (
       <section className="checkout-section">
-        <h2>Phân nhóm</h2>
-        <p className="muted">
-          Khách chưa được phân nhóm: chưa có đơn nào ở trạng thái Đã giao, hoặc mô hình chưa chạy.
-          Khách sẽ được xếp nhóm ngay sau khi có đơn Đã giao đầu tiên.
-        </p>
+        <h2>{t('segment.segment')}</h2>
+        <p className="muted">{t('customer.noSegment')}</p>
       </section>
     );
   }
   return (
     <section className="checkout-section">
-      <h2>Phân nhóm: {segment.name}</h2>
-      {segment.description && <p>{segment.description}</p>}
+      <h2>
+        {t('customer.segmentName', { name: segmentText(segment.code, 'name', segment.name) })}
+      </h2>
+      {segment.description && (
+        <p>{segmentText(segment.code, 'description', segment.description)}</p>
+      )}
       <div className="rfm-grid">
         <div className="rfm-cell">
-          <span className="muted small">R · Lần mua gần nhất</span>
-          <strong>{formatNumber(segment.recency)} ngày trước</strong>
+          <span className="muted small">{t('customer.recency')}</span>
+          <strong>
+            {t('customer.daysAgo', { count: segment.recency, n: formatNumber(segment.recency) })}
+          </strong>
         </div>
         <div className="rfm-cell">
-          <span className="muted small">F · Số đơn đã giao</span>
-          <strong>{formatNumber(segment.frequency)} đơn</strong>
+          <span className="muted small">{t('customer.frequency')}</span>
+          <strong>
+            {t('common.orders', { count: segment.frequency, n: formatNumber(segment.frequency) })}
+          </strong>
         </div>
         <div className="rfm-cell">
-          <span className="muted small">M · Tổng chi tiêu</span>
+          <span className="muted small">{t('customer.monetary')}</span>
           <strong>{formatPrice(segment.monetary)}</strong>
         </div>
       </div>
-      <p className="muted small">Xếp nhóm lúc {formatDateTime(segment.computedAt)}.</p>
+      <p className="muted small">
+        {t('customer.segmentedAt', { computedAt: formatDateTime(segment.computedAt) })}
+      </p>
     </section>
   );
 }

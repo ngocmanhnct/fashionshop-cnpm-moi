@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { setRefundOverride } from '../../../src/clients/vnpay.client.js';
+import { refundReasonCode, setRefundOverride } from '../../../src/clients/vnpay.client.js';
 import { env } from '../../../src/config/env.js';
 import { variantRepository } from '../../../src/modules/catalog/catalog.repository.js';
 import { OrderModel } from '../../../src/modules/order/order.model.js';
@@ -189,7 +189,11 @@ describe('thanh toán VNPay', () => {
       .put(`/api/admin/orders/${order.id}/refund/complete`)
       .set(bearer(admin.token))
       .expect(200);
-    expect(done.body.order.refund.status).toBe('COMPLETED');
+    expect(done.body.order.refund).toMatchObject({
+      status: 'COMPLETED',
+      failureReason: 'Quản trị viên xác nhận đã hoàn tiền thủ công',
+      failureCode: 'REFUND_MANUAL',
+    });
     await api()
       .put(`/api/admin/orders/${order.id}/refund/complete`)
       .set(bearer(admin.token))
@@ -216,6 +220,24 @@ describe('thanh toán VNPay', () => {
     const refunded = await api().get(`/api/orders/${second.body.id}`).set(bearer(customer.token));
     expect(refunded.body.refund.status).toBe('COMPLETED');
     expect(refunded.body.refund.completedAt).toBeTruthy();
+  });
+
+  // Lý do nằm sẵn trong CSDL, có thể do lần chạy trước của backend ghi: chỉ đọc câu là phải ra mã.
+  it.each([
+    ['Cửa hàng chưa cấu hình VNPay', { code: 'REFUND_NOT_CONFIGURED' }],
+    ['Quản trị viên xác nhận đã hoàn tiền thủ công', { code: 'REFUND_MANUAL' }],
+    [
+      'VNPay từ chối hoàn tiền (mã 94): Yêu cầu (2) bị trùng',
+      { code: 'REFUND_REFUSED', params: { status: '94', message: 'Yêu cầu (2) bị trùng' } },
+    ],
+    [
+      'Không gọi được VNPay: fetch failed',
+      { code: 'REFUND_UNREACHABLE', params: { message: 'fetch failed' } },
+    ],
+    ['Lý do lạ', {}],
+    [null, {}],
+  ])('lý do hoàn tiền thất bại "%s" tra ra mã để dịch', (reason, expected) => {
+    expect(refundReasonCode(reason)).toEqual(expected);
   });
 
   it('đơn chưa trả quá 30 phút tự hủy; trả tiền muộn thì ghi nhận và hoàn tiền', async () => {

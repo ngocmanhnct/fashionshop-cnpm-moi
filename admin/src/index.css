@@ -15,6 +15,12 @@
   --primary: #4c35d0;
   --primary-hover: #3c28ab;
   --primary-soft: #ece9ff;
+  /* Màu cờ ở nút chọn ngôn ngữ, giống nhau ở 2 giao diện */
+  --flag-vn: #da251d;
+  --flag-vn-star: #ffff00;
+  --flag-uk: #012169;
+  --flag-uk-red: #c8102e;
+  --flag-white: #ffffff;
   --on-primary: #ffffff;
   /* Nền tím có chữ trắng (nút chính, ô lớn). Tách khỏi --primary vì ở giao diện tối, chữ và biểu
      tượng tím phải sáng hơn nền nút */
@@ -163,6 +169,7 @@
 /* Giữ lại ở bảng rộng (kéo ngang bằng chuột) và ô nhập nhiều dòng */
 .admin-content,
 .table-scroll,
+.search-select-list,
 select,
 textarea {
   scrollbar-width: auto;
@@ -521,58 +528,131 @@ textarea:disabled {
   }
 }
 
-.auth-theme-switch {
+/* Trang đăng nhập: cờ chọn ngôn ngữ và công tắc sáng/tối ở góc phải trên */
+.auth-switches {
   position: absolute;
   top: 20px;
   right: 24px;
   z-index: 2;
-  margin: 0;
+  display: flex;
+  align-items: center;
+}
+
+/* ---- Cờ chọn ngôn ngữ ---- */
+.language-switch {
+  position: relative;
+  flex: none;
+}
+
+.language-switch svg:not(.icon) {
+  display: block;
+  width: 27px;
+  height: 18px;
+  border-radius: 3px;
+}
+
+/* Bảng hẹp vừa lá cờ, mép trái trùng nút để các lá cờ thẳng hàng với cờ trên nút */
+.language-panel {
+  left: 0;
+  padding: 4px 3px;
+}
+
+.language-panel button {
+  display: block;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+
+.language-panel button:hover {
+  background: var(--primary-soft);
+}
+
+/* Ngôn ngữ không dùng thì cờ mờ đi */
+.language-panel button:not([aria-current]) svg {
+  opacity: 0.45;
+  transition: opacity var(--duration);
+}
+
+.language-panel button:not([aria-current]):is(:hover, :focus-visible) svg {
+  opacity: 1;
+}
+
+.flag-vn {
+  fill: var(--flag-vn);
+}
+
+.flag-vn-star {
+  fill: var(--flag-vn-star);
+}
+
+.flag-uk {
+  fill: var(--flag-uk);
+}
+
+.flag-uk-white {
+  stroke: var(--flag-white);
+}
+
+.flag-uk-red {
+  stroke: var(--flag-uk-red);
 }
 
 .account-menu {
   position: relative;
 }
 
-/* Vạch ngăn lời chào với công tắc sáng/tối */
+/* Vạch ngăn tên tài khoản với công tắc sáng/tối */
 .header-actions .account-menu {
   padding-right: 14px;
   border-right: 1px solid var(--border);
 }
 
-.account-greeting {
+.account-name {
   max-width: 190px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.account-toggle.is-open {
+.account-toggle.is-open,
+.language-toggle.is-open {
   background: var(--primary-soft);
   color: var(--primary);
 }
 
-.account-chevron {
+.account-chevron,
+.language-chevron,
+.search-select-chevron {
   transition: transform var(--duration) var(--ease-out);
 }
 
-.account-toggle.is-open .account-chevron {
+.account-toggle.is-open .account-chevron,
+.language-toggle.is-open .language-chevron,
+.search-select.is-open .search-select-chevron {
   transform: rotate(180deg);
 }
 
-.account-panel {
+.account-panel,
+.language-panel {
   position: absolute;
   top: calc(100% + 8px);
-  right: 0;
   z-index: 45;
-  min-width: 200px;
   margin: 0;
-  padding: 8px;
   list-style: none;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
   animation: panel-in 0.22s var(--ease-out);
+}
+
+.account-panel {
+  right: 0;
+  min-width: 200px;
+  padding: 8px;
 }
 
 .account-panel a,
@@ -1061,7 +1141,7 @@ textarea:disabled {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 32px;
+  gap: 12px 16px;
   margin: 12px 0 16px;
   padding: 12px 16px;
   border-radius: var(--radius);
@@ -1078,27 +1158,151 @@ textarea:disabled {
   font-size: 0.9rem;
 }
 
+.list-toolbar .btn-icon {
+  padding: 9px;
+}
+
 .inline-form {
   display: flex;
+  flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-/* Mọi ô lọc rộng bằng nhau */
-.inline-form input,
-.inline-form select {
-  width: 200px;
+/* Mọi ô lọc rộng bằng nhau: 200px, hàng chật thì cùng co lại (tới 165px, vừa đủ chữ) để nút thêm vẫn
+   nằm cùng hàng trên laptop 1280px, 1366px */
+.inline-form input {
+  flex: 1 1 auto;
+  width: 165px;
+  max-width: 200px;
   height: 38px;
   padding: 7px 12px;
   font-size: 0.9rem;
 }
 
+/* Ô chọn (components/SearchSelect.jsx): cùng cỡ với các ô lọc khác, mở ra thì chữ đổi màu, mũi tên xoay
+   và danh sách sổ xuống giống menu tài khoản, ngôn ngữ trên thanh trên cùng; nền ô vẫn như ô nhập */
+.search-select {
+  position: relative;
+  flex: 1 1 auto;
+  width: 165px;
+  max-width: 200px;
+}
+
+/* Cắt gợn sóng lúc bấm theo góc bo. Viền sáng khi focus vẽ ở đây vì vẽ ở input thì bị cắt mất */
+.search-select-field {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  transition: box-shadow var(--duration);
+}
+
+.search-select-field:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+/* Lề phải chừa chỗ mũi tên */
+.search-select input {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 38px;
+  padding: 7px 30px 7px 16px;
+  border-radius: inherit;
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+  transition:
+    border-color var(--duration),
+    color var(--duration);
+}
+
+.search-select input:focus {
+  box-shadow: none;
+}
+
+.search-select input:read-only,
+.search-select:not(.is-open) input {
+  cursor: pointer;
+}
+
+/* Ô không gõ được thì bấm đúp hay Tab tới cũng không bôi đen chữ */
+.search-select input:read-only::selection {
+  background: transparent;
+}
+
+.search-select.is-open .search-select-field,
+.search-select.is-open input {
+  color: var(--primary);
+}
+
+.search-select.is-open ::placeholder {
+  color: var(--primary);
+}
+
+.search-select-chevron {
+  position: absolute;
+  top: 12px;
+  right: 10px;
+  pointer-events: none;
+}
+
+/* Cao vừa 8 dòng (mỗi dòng 26px, cộng viền), dài hơn thì cuộn */
+.search-select-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  z-index: 20;
+  max-height: calc(8 * 26px + 2px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  font-size: 0.9rem;
+  line-height: 20px;
+  animation: panel-in 0.22s var(--ease-out);
+}
+
+.search-select-list li,
+.search-select-empty {
+  padding: 3px 12px 3px 16px;
+}
+
+.search-select-list li {
+  cursor: pointer;
+}
+
+.search-select-list li[aria-selected='true'] {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.search-select-list li.is-active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.search-select-empty {
+  color: var(--muted);
+}
+
+/* Nút tìm và nút đặt lại đi thành cụm: hết chỗ thì cùng xuống hàng */
+.search-actions {
+  display: flex;
+  gap: 8px;
+}
+
 @media (max-width: 520px) {
   .inline-form,
   .inline-form input,
-  .inline-form select {
+  .inline-form .search-select {
     width: 100%;
+    max-width: none;
   }
 }
 
@@ -1141,7 +1345,6 @@ textarea:disabled {
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  border-radius: 0 0 var(--radius-lg) 0;
   background: var(--deep);
   color: var(--on-deep);
   transition: width var(--duration) var(--ease-out);
@@ -1389,6 +1592,11 @@ textarea:disabled {
   overflow-x: auto;
 }
 
+/* overflow-x cũng cắt phần tràn xuống dưới: chừa đủ cao để bảng ít dòng không che mất danh sách sổ ra */
+.admin-content:has(.search-select) {
+  min-height: 420px;
+}
+
 .admin-content .narrow-page {
   max-width: none;
 }
@@ -1569,10 +1777,34 @@ textarea:disabled {
 
 .pagination {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 8px 12px;
   margin-top: 16px;
+}
+
+.page-jump {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-jump input {
+  width: 60px;
+  height: 36px;
+  padding: 6px 8px;
+  text-align: center;
+}
+
+.page-jump input[aria-invalid='true'] {
+  border-color: var(--error-text);
+}
+
+.pagination .field-error {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: center;
 }
 
 /* ---- Tiện ích ---- */
@@ -2293,7 +2525,7 @@ body:has(.auth-layout) .toast {
   }
 }
 
-/* ---- Màn hình hẹp: lời chào chỉ còn biểu tượng, lề nhỏ lại ---- */
+/* ---- Màn hình hẹp: tên tài khoản chỉ còn biểu tượng, lề nhỏ lại ---- */
 @media (max-width: 640px) {
   .masthead {
     gap: 8px;
@@ -2304,7 +2536,7 @@ body:has(.auth-layout) .toast {
     padding: 20px 16px 48px;
   }
 
-  .account-greeting {
+  .account-name {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -2469,6 +2701,11 @@ body:has(.auth-layout) .toast {
   margin: 12px 0;
 }
 
+/* Màn hình hẹp hơn chữ trên nút thì chữ xuống dòng, không bị cắt */
+.next-action-buttons .btn {
+  white-space: normal;
+}
+
 .next-action .voucher-editor {
   margin-top: 12px;
   background: var(--surface);
@@ -2514,8 +2751,9 @@ body:has(.auth-layout) .toast {
   font-size: 0.9rem;
 }
 
-.ctr-picker select {
-  max-width: 100%;
+.ctr-picker .search-select {
+  flex: none;
+  width: 200px;
 }
 
 /* Bảng số liệu giữ cột đủ rộng để đọc; điện thoại cuộn ngang trong .table-scroll. */
@@ -2765,11 +3003,13 @@ body:has(.auth-layout) .toast {
   color: var(--primary);
 }
 
-.dash-section-head select {
-  width: auto;
-  padding: 7px 14px;
+.dash-section-head .search-select {
+  flex: none;
+  width: 130px;
+}
+
+.dash-section-head .search-select-field {
   border-radius: var(--radius-pill);
-  font-size: 0.9rem;
 }
 
 .checkout-section .dash-title {
@@ -3220,4 +3460,9 @@ body:has(.auth-layout) .toast {
 /* Lãi tăng thêm âm (chiến dịch lỗ) ở bảng kết quả tặng mã. */
 .text-danger {
   color: var(--danger);
+}
+
+/* Số tiền âm trong bảng: dấu trừ không đứng riêng 1 dòng */
+.table .text-danger {
+  white-space: nowrap;
 }

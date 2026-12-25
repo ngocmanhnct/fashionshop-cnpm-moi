@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
+import { t } from '../i18n';
 import { ADMIN_SECTIONS, findAdminLocation } from '../services/adminMenu';
 import Icon from './Icon';
 
@@ -100,7 +101,7 @@ function Sidebar({ id, compact, drawer }) {
     .join(' ');
 
   return (
-    <aside id={id} className={className} aria-label="Menu quản trị" onKeyDown={handleKeyDown}>
+    <aside id={id} className={className} aria-label={t('layout.sidebar')} onKeyDown={handleKeyDown}>
       <div className="sidebar-head">
         <Link to="/" className="brand">
           <img className="brand-mark" src="/favicon.png" alt="" width={40} height={40} />
@@ -110,7 +111,7 @@ function Sidebar({ id, compact, drawer }) {
           <button
             type="button"
             className="sidebar-close"
-            aria-label="Đóng menu"
+            aria-label={t('layout.closeMenu')}
             onClick={drawer.onClose}
             ref={closeRef}
           >
@@ -120,7 +121,7 @@ function Sidebar({ id, compact, drawer }) {
       </div>
       <nav
         className="sidebar-nav"
-        aria-label="Các mục quản trị"
+        aria-label={t('layout.sections')}
         ref={navRef}
         onScroll={() => {
           setFlyout(null);
@@ -129,7 +130,8 @@ function Sidebar({ id, compact, drawer }) {
       >
         <ul>
           {ADMIN_SECTIONS.map((section) => {
-            const { key, title, icon, links } = section;
+            const { key, icon, links } = section;
+            const title = t(section.title);
             if (links.length === 1) {
               const [link] = links;
               return (
@@ -138,11 +140,11 @@ function Sidebar({ id, compact, drawer }) {
                     to={link.to}
                     end={link.end}
                     className="sidebar-item"
-                    aria-label={link.label}
-                    {...tipHandlers(link.label)}
+                    aria-label={t(link.label)}
+                    {...tipHandlers(t(link.label))}
                   >
                     <Icon name={icon} />
-                    <span className="sidebar-label">{link.menuLabel ?? link.label}</span>
+                    <span className="sidebar-label">{t(link.menuLabel ?? link.label)}</span>
                   </NavLink>
                 </li>
               );
@@ -182,9 +184,9 @@ function Sidebar({ id, compact, drawer }) {
                         to={link.to}
                         end={link.end}
                         className="sidebar-sublink"
-                        aria-label={link.label}
+                        aria-label={t(link.label)}
                       >
-                        {link.menuLabel ?? link.label}
+                        {t(link.menuLabel ?? link.label)}
                       </NavLink>
                     </li>
                   ))}

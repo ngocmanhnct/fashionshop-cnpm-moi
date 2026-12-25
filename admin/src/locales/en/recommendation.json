@@ -1,0 +1,38 @@
+{
+  "placement": {
+    "HOME": "Home: Recommended for you",
+    "HOME_RECENT": "Home: Because you viewed",
+    "PRODUCT_DETAIL": "Product page: related products",
+    "SURVEY_RESULT": "Survey results",
+    "CART": "Cart: often bought together"
+  },
+  "source": {
+    "BEHAVIOR": "Machine learning, by behavior",
+    "SURVEY": "Machine learning, by survey",
+    "RELATED": "Machine learning, similar products",
+    "RULE": "Rule-based (fallback)",
+    "POPULAR": "Best sellers"
+  },
+  "rateShort": "Rate",
+  "clickedShort": "Clicked",
+  "shownShort": "Shown",
+  "revenueNote": "Revenue from recommendations: sales of products the customer clicked in a recommendation block within 7 days before ordering (delivered orders only).",
+  "sourceTitle": "Source",
+  "bySource": "By source",
+  "placementTitle": "Placement",
+  "byPlacement": "By placement",
+  "empty": "No recommendations were shown in this period.",
+  "revenueShare": "{{percent}} of delivered product sales",
+  "noRevenue": "No delivered product sales yet",
+  "revenue": "Revenue from recommendations",
+  "ctrNote": "Clicks divided by impressions",
+  "ctr": "Click rate",
+  "clicks": "Clicks",
+  "shownTitle": "Recommendations shown",
+  "title": "Recommendation performance",
+  "impressions": "Impressions",
+  "loadError": "Could not load the click rate",
+  "shownNote": "All visitors, including those not logged in. Each time a recommendation block appears on screen, every product in it counts as 1 impression.",
+  "lastDays": "Last {{n}} days",
+  "ctrByPlacement": "Click rate by placement"
+}

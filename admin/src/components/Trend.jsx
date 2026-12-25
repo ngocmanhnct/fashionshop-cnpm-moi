@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { formatPercent } from '../services/format';
 import Icon from './Icon';
 
@@ -8,16 +9,16 @@ import Icon from './Icon';
 function Trend({ current, previous, asPoints = false }) {
   if (current == null || previous == null || (!asPoints && previous === 0)) {
     return (
-      <span className="trend" title="Kỳ trước chưa có số liệu để so">
+      <span className="trend" title={t('dashboard.noPrevious')}>
         <span aria-hidden="true">—</span>
-        <span className="visually-hidden">Kỳ trước chưa có số liệu để so</span>
+        <span className="visually-hidden">{t('dashboard.noPrevious')}</span>
       </span>
     );
   }
   const raw = asPoints ? current - previous : ((current - previous) / previous) * 100;
   const change = Math.round(raw * 100) / 100;
   const kind = change > 0 ? 'up' : 'down';
-  const unit = asPoints ? 'điểm phần trăm so với kỳ trước' : 'so với kỳ trước';
+  const unit = asPoints ? t('dashboard.pointsVsPrevious') : t('dashboard.vsPrevious');
   return (
     <span className={change === 0 ? 'trend' : `trend is-${kind}`} title={unit}>
       {change !== 0 && <Icon name={change > 0 ? 'arrowUp' : 'arrowDown'} size={14} />}

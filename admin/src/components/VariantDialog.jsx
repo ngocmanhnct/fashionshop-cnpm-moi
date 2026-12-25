@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react';
+import { t } from '../i18n';
 import { getErrorMessage, getFieldErrors } from '../services/errorMessage';
 import { EMPTY_VARIANT, toVariantForm, toVariantPayload } from '../services/variantForm';
 import FormField from './FormField';
@@ -22,9 +23,9 @@ function VariantDialog({ variant, variationNames, onSubmit, onClose }) {
       label,
       input: { maxLength: 100 },
     })),
-    { name: 'price', label: 'Giá (VNĐ)', input: { type: 'number', min: 1 } },
-    { name: 'stock', label: 'Tồn kho', input: { type: 'number', min: 0 } },
-    { name: 'skuCode', label: 'Mã SKU (không bắt buộc)', input: { maxLength: 50 } },
+    { name: 'price', label: t('variant.price'), input: { type: 'number', min: 1 } },
+    { name: 'stock', label: t('product.stock'), input: { type: 'number', min: 0 } },
+    { name: 'skuCode', label: t('variant.skuOptional'), input: { maxLength: 50 } },
   ];
 
   const handleSubmit = async (event) => {
@@ -48,7 +49,7 @@ function VariantDialog({ variant, variationNames, onSubmit, onClose }) {
       initialFocusRef={firstRef}
       onClose={onClose}
     >
-      <h2 id={titleId}>{variant ? 'Sửa biến thể' : 'Thêm biến thể'}</h2>
+      <h2 id={titleId}>{variant ? t('variant.edit') : t('variant.add')}</h2>
       <form onSubmit={handleSubmit} noValidate>
         {fields.map(({ name, label, input }, index) => (
           <FormField key={name} label={label} error={fieldErrors[name]}>
@@ -67,10 +68,10 @@ function VariantDialog({ variant, variationNames, onSubmit, onClose }) {
         )}
         <div className="confirm-actions">
           <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Hủy
+            {t('common.cancel')}
           </button>
           <button type="submit" className="btn btn-primary" disabled={saving}>
-            {variant ? 'Lưu' : 'Thêm'}
+            {variant ? t('common.save') : t('common.add')}
           </button>
         </div>
       </form>

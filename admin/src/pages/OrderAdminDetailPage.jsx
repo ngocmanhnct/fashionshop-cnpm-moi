@@ -7,6 +7,7 @@ import PaymentInfo from '../components/PaymentInfo';
 import { useApiData } from '../hooks/useApiData';
 import { useConfirm } from '../hooks/useConfirm';
 import { useToast } from '../hooks/useToast';
+import { t } from '../i18n';
 import { getErrorMessage } from '../services/errorMessage';
 import {
   changeOrderStatus,
@@ -41,14 +42,14 @@ function AdminOrderDetail({ id }) {
   const [actionError, setActionError] = useState('');
   const detail = updated ?? data;
 
-  if (loading) return <p className="muted">Đang tải đơn hàng...</p>;
+  if (loading) return <p className="muted">{t('order.loading')}</p>;
   if (error) {
     if (error.response?.status === 404) return <AdminOrderNotFound />;
     return (
       <div className="alert alert-error">
-        <p>{getErrorMessage(error, 'Không tải được đơn hàng')}</p>
+        <p>{getErrorMessage(error, t('order.loadError'))}</p>
         <button type="button" className="btn btn-ghost" onClick={reload}>
-          Thử lại
+          {t('common.retry')}
         </button>
       </div>
     );
@@ -60,14 +61,14 @@ function AdminOrderDetail({ id }) {
     const question =
       status === 'CANCELLED'
         ? {
-            title: `Hủy đơn #${order.id}?`,
-            message: 'Tồn kho của các sản phẩm trong đơn sẽ được hoàn lại.',
-            confirmLabel: 'Hủy đơn',
+            title: t('order.cancelQuestion', { id: order.id }),
+            message: t('order.cancelNote'),
+            confirmLabel: t('order.cancel'),
             danger: true,
           }
         : {
-            title: `Chuyển đơn #${order.id} sang "${ORDER_STATUS_LABELS[status]}"?`,
-            confirmLabel: 'Chuyển',
+            title: t('order.moveQuestion', { id: order.id, status: ORDER_STATUS_LABELS[status] }),
+            confirmLabel: t('order.move'),
           };
     if (!(await confirm(question))) return;
     setActionError('');
@@ -76,11 +77,11 @@ function AdminOrderDetail({ id }) {
       setUpdated(await changeOrderStatus(order.id, status));
       showToast(
         status === 'CANCELLED'
-          ? `Đã hủy đơn #${order.id}`
-          : `Đã chuyển đơn #${order.id} sang "${ORDER_STATUS_LABELS[status]}"`
+          ? t('order.cancelled', { id: order.id })
+          : t('order.moved', { id: order.id, status: ORDER_STATUS_LABELS[status] })
       );
     } catch (err) {
-      setActionError(getErrorMessage(err, 'Không đổi được trạng thái đơn hàng'));
+      setActionError(getErrorMessage(err, t('order.changeError')));
     } finally {
       setSaving(false);
     }
@@ -88,19 +89,19 @@ function AdminOrderDetail({ id }) {
 
   const handleCompleteRefund = async () => {
     const question = {
-      title: `Đã hoàn tiền thủ công cho đơn #${order.id}?`,
-      message: 'Chỉ xác nhận khi đã chuyển khoản cho khách.',
-      confirmLabel: 'Đã hoàn tiền',
-      cancelLabel: 'Chưa',
+      title: t('payment.manualQuestion', { id: order.id }),
+      message: t('payment.manualNote'),
+      confirmLabel: t('payment.manualConfirm'),
+      cancelLabel: t('payment.manualNotYet'),
     };
     if (!(await confirm(question))) return;
     setActionError('');
     setSaving(true);
     try {
       setUpdated(await completeRefundManually(order.id));
-      showToast(`Đã xác nhận hoàn tiền cho đơn #${order.id}`);
+      showToast(t('payment.manualDone', { id: order.id }));
     } catch (err) {
-      setActionError(getErrorMessage(err, 'Không cập nhật được hoàn tiền'));
+      setActionError(getErrorMessage(err, t('payment.manualError')));
     } finally {
       setSaving(false);
     }
@@ -109,18 +110,21 @@ function AdminOrderDetail({ id }) {
   return (
     <div className="narrow-page">
       <div className="order-card-head">
-        <h1>Đơn #{order.id}</h1>
+        <h1>{t('order.title', { id: order.id })}</h1>
         <span className={`status status-${order.status.toLowerCase()}`}>
           {ORDER_STATUS_LABELS[order.status]}
         </span>
       </div>
       <p className="muted small">
-        Đặt lúc {formatDateTime(order.createdAt)} · {PAYMENT_METHOD_LABELS[order.paymentMethod]} ·
-        Cập nhật {formatDateTime(order.updatedAt)}
+        {t('order.summary', {
+          createdAt: formatDateTime(order.createdAt),
+          paymentMethod: PAYMENT_METHOD_LABELS[order.paymentMethod],
+          updatedAt: formatDateTime(order.updatedAt),
+        })}
       </p>
 
       <section className="checkout-section">
-        <h2>Khách hàng</h2>
+        <h2>{t('customer.customer')}</h2>
         <p>
           <DetailTrigger detail={CustomerDetailModal} id={detail.customerId}>
             <strong>{detail.customerName}</strong>
@@ -139,7 +143,7 @@ function AdminOrderDetail({ id }) {
             disabled={saving}
             onClick={handleCompleteRefund}
           >
-            Xác nhận đã hoàn tiền thủ công
+            {t('payment.manualButton')}
           </button>
         )}
       </PaymentInfo>
@@ -157,7 +161,7 @@ function AdminOrderDetail({ id }) {
             disabled={saving}
             onClick={() => handleChange(detail.nextStatus)}
           >
-            Chuyển sang “{ORDER_STATUS_LABELS[detail.nextStatus]}”
+            {t('order.moveTo', { nextStatus: ORDER_STATUS_LABELS[detail.nextStatus] })}
           </button>
         )}
         {detail.adminCancellable && (
@@ -167,14 +171,14 @@ function AdminOrderDetail({ id }) {
             disabled={saving}
             onClick={() => handleChange('CANCELLED')}
           >
-            Hủy đơn
+            {t('order.cancel')}
           </button>
         )}
         {!detail.nextStatus && detail.adminCancellable && order.paymentStatus === 'PENDING' && (
-          <p className="muted small">Đơn đang chờ khách thanh toán VNPay, chưa xử lý được.</p>
+          <p className="muted small">{t('order.waitingPayment')}</p>
         )}
         {!detail.nextStatus && !detail.adminCancellable && (
-          <p className="muted small">Đơn đã kết thúc, không đổi trạng thái được nữa.</p>
+          <p className="muted small">{t('order.finished')}</p>
         )}
       </div>
     </div>
@@ -184,9 +188,9 @@ function AdminOrderDetail({ id }) {
 function AdminOrderNotFound() {
   return (
     <div className="empty-state">
-      <h1>Không tìm thấy đơn hàng</h1>
+      <h1>{t('order.notFound')}</h1>
       <Link to="/orders" className="btn btn-ghost">
-        Danh sách đơn hàng
+        {t('order.list')}
       </Link>
     </div>
   );

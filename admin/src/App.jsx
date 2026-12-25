@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Route, Routes } from 'react-router';
 import AdminLayout from './components/AdminLayout';
 import Layout from './components/Layout';
@@ -23,6 +24,8 @@ import VoucherCreatePage from './pages/VoucherCreatePage';
 import VoucherEditPage from './pages/VoucherEditPage';
 
 function App() {
+  // Đổi ngôn ngữ thì vẽ lại từ đây xuống: mọi trang gọi t() lúc vẽ nên hiện chữ mới, ô đang gõ giữ nguyên.
+  useTranslation();
   return (
     <Routes>
       <Route path="login" element={<LoginPage />} />

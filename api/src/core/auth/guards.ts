@@ -1,4 +1,5 @@
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
+import { coded } from '../http/error-codes.js';
 import { ForbiddenError, UnauthorizedError } from '../http/errors.js';
 import { type Principal, type Role, verifyToken } from './jwt.js';
 
@@ -19,7 +20,11 @@ export const authenticate: RequestHandler = (req, _res, next) => {
   const match = /^Bearer\s+(.+)$/i.exec(header);
   const principal = match ? verifyToken(match[1].trim()) : null;
   if (!principal)
-    return next(new UnauthorizedError('Phiên đăng nhập không hợp lệ hoặc đã hết hạn'));
+    return next(
+      new UnauthorizedError(
+        coded('SESSION_EXPIRED', 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn')
+      )
+    );
   req.principal = principal;
   next();
 };

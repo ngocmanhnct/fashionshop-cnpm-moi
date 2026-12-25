@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { formatPrice } from '../services/format';
 import DetailTrigger from './DetailTrigger';
 import ProductDetailModal from './ProductDetailModal';
@@ -10,7 +11,7 @@ function OrderContent({ order, productDetail = false }) {
   return (
     <>
       <section className="checkout-section">
-        <h2>Người nhận</h2>
+        <h2>{t('order.recipient')}</h2>
         <p>
           <strong>{order.recipientName}</strong> · {order.phone}
         </p>
@@ -18,7 +19,7 @@ function OrderContent({ order, productDetail = false }) {
       </section>
 
       <section className="checkout-section">
-        <h2>Sản phẩm</h2>
+        <h2>{t('product.products')}</h2>
         <ul className="order-lines">
           {order.items.map((item) => (
             <li key={item.variantId} className="order-line">
@@ -30,31 +31,43 @@ function OrderContent({ order, productDetail = false }) {
                 ) : (
                   item.productName
                 )}
-                {item.variantLabel && <p className="muted small">Phân loại: {item.variantLabel}</p>}
+                {item.variantLabel && (
+                  <p className="muted small">
+                    {t('order.variant', { variantLabel: item.variantLabel })}
+                  </p>
+                )}
               </div>
               <span className="muted small">
-                {formatPrice(item.unitPrice)} × {item.quantity}
+                {t('order.lineQuantity', {
+                  unitPrice: formatPrice(item.unitPrice),
+                  quantity: item.quantity,
+                })}
               </span>
               <strong>{formatPrice(item.lineTotal)}</strong>
             </li>
           ))}
         </ul>
         <p className="cart-summary-row">
-          <span>Tổng tiền hàng</span>
+          <span>{t('order.subtotal')}</span>
           <span>{formatPrice(order.subtotal)}</span>
         </p>
         <p className="cart-summary-row">
-          <span>Phí vận chuyển</span>
-          <span>{order.shippingFee === 0 ? 'Miễn phí' : formatPrice(order.shippingFee)}</span>
+          <span>{t('order.shippingFee')}</span>
+          <span>
+            {order.shippingFee === 0 ? t('order.freeShipping') : formatPrice(order.shippingFee)}
+          </span>
         </p>
         {order.discount > 0 && (
           <p className="cart-summary-row">
-            <span>Giảm giá{order.voucherCode && ` (${order.voucherCode})`}</span>
+            <span>
+              {t('order.discount')}
+              {order.voucherCode && ` (${order.voucherCode})`}
+            </span>
             <span>−{formatPrice(order.discount)}</span>
           </p>
         )}
         <p className="cart-summary-row cart-summary-total">
-          <span>Tổng thanh toán</span>
+          <span>{t('order.total')}</span>
           <strong>{formatPrice(order.total)}</strong>
         </p>
       </section>

@@ -12,6 +12,7 @@ admin/.env
 ml-service/__pycache__/
 ml-service/.venv/
 ml-service/*.pyc
+data/**/__pycache__/
 
 # Chung
 .env
@@ -25,4 +26,6 @@ data/anh-trang-chu/raw/
 # Dữ liệu H&M tải từ Kaggle: luật cuộc thi cấm chia sẻ lại, chỉ commit kết quả (data/hm/README.md)
 data/hm/raw/
 data/hm/mau/
+# Dữ liệu gốc của 9 thương hiệu ngoài H&M (data/myntra/README.md): chỉ commit kết quả
+data/myntra/raw/
 deploy/du-phong/may-ca-nhan/link-demo.txt

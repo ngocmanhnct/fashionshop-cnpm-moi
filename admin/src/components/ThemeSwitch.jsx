@@ -1,4 +1,5 @@
 import { useTheme } from '../hooks/useTheme';
+import { t } from '../i18n';
 
 const RAYS = [0, 45, 90, 135, 180, 225, 270, 315];
 
@@ -6,14 +7,14 @@ const RAYS = [0, 45, 90, 135, 180, 225, 270, 315];
  * Công tắc giao diện sáng/tối: núm trượt che 1 trong 2 biểu tượng, để lộ mặt trời khi đang sáng, mặt
  * trăng khi đang tối. Dựa trên mẫu của andrew-demchenk0 ở Uiverse.io (giấy phép MIT), đổi sang tông tím.
  */
-function ThemeSwitch({ className = '' }) {
+function ThemeSwitch() {
   const { theme, setTheme } = useTheme();
   return (
-    <label className={`theme-switch ${className}`} title="Đổi giao diện sáng, tối">
+    <label className="theme-switch" title={t('layout.themeTitle')}>
       <input
         type="checkbox"
         role="switch"
-        aria-label="Giao diện tối"
+        aria-label={t('layout.darkTheme')}
         checked={theme === 'dark'}
         onChange={(event) => setTheme(event.target.checked ? 'dark' : 'light')}
       />

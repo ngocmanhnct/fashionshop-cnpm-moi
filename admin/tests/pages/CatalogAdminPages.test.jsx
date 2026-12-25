@@ -110,6 +110,17 @@ describe('Trang quản lý danh mục, thương hiệu', () => {
     expect(categoryAdminApi.list).toHaveBeenLastCalledWith({ keyword: 'ví', page: 0 });
   });
 
+  it('nút chổi xóa từ khóa và hiện lại cả danh sách', async () => {
+    renderPage(<BrandAdminPage />);
+    await userEvent.type(screen.getByLabelText('Tìm thương hiệu theo tên'), 'nike');
+    await userEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }));
+    expect(await screen.findByText('Không có thương hiệu nào khớp.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Đặt lại bộ lọc' }));
+    expect(await screen.findByText('Chưa có thương hiệu nào.')).toBeInTheDocument();
+    expect(brandAdminApi.list).toHaveBeenLastCalledWith({ keyword: '', page: 0 });
+    expect(screen.getByLabelText('Tìm thương hiệu theo tên')).toHaveValue('');
+  });
+
   it('STT đếm nối tiếp ở trang 2; xóa dòng cuối của trang thì lùi về trang trước', async () => {
     const first = Array.from({ length: 20 }, (_, i) => ({ id: i + 100, name: `Mục ${i + 1}` }));
     vi.mocked(categoryAdminApi.list).mockImplementation(async ({ page }) =>
@@ -119,7 +130,7 @@ describe('Trang quản lý danh mục, thương hiệu', () => {
     const firstRow = (await screen.findByRole('cell', { name: 'Mục 1' })).closest('tr');
     expect(within(firstRow).getAllByRole('cell')[0]).toHaveTextContent(/^1$/);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Sau ›' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Trang sau' }));
     const row = (await screen.findByRole('cell', { name: 'Ví' })).closest('tr');
     expect(within(row).getAllByRole('cell')[0]).toHaveTextContent(/^21$/);
 

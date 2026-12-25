@@ -1,13 +1,21 @@
-// Backend trả lỗi theo chuẩn ProblemDetail (RFC 9457): { status, title, detail, errors? }.
-// "errors" chỉ có ở lỗi validate (400): tên trường → thông báo.
+import { fromServer, t } from '../i18n';
 
-export function getErrorMessage(error, fallback = 'Có lỗi xảy ra, vui lòng thử lại') {
-  if (!error.response) {
-    return 'Không kết nối được tới máy chủ. Kiểm tra backend đã chạy chưa.';
-  }
-  return error.response.data?.detail || fallback;
+// Backend trả lỗi theo chuẩn ProblemDetail (RFC 9457): { status, title, detail, code?, params?, errors?,
+// errorCodes? }. detail và errors (tên trường → thông báo, chỉ có ở lỗi validate 400) là tiếng Việt; code
+// và errorCodes là mã để dịch sang tiếng Anh, params là số liệu xen trong câu.
+
+export function getErrorMessage(error, fallback = t('common.error')) {
+  if (!error.response) return t('common.offline');
+  const { detail, code, params } = error.response.data ?? {};
+  return detail ? fromServer(`error.${code}`, detail, params) : fallback;
 }
 
 export function getFieldErrors(error) {
-  return error.response?.data?.errors || {};
+  const { errors, errorCodes } = error.response?.data ?? {};
+  return Object.fromEntries(
+    Object.entries(errors ?? {}).map(([field, message]) => [
+      field,
+      fromServer(`error.${errorCodes?.[field]}`, message),
+    ])
+  );
 }

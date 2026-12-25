@@ -1,4 +1,5 @@
 import { useId, useRef } from 'react';
+import { t } from '../i18n';
 import Modal from './Modal';
 
 /**
@@ -8,8 +9,8 @@ import Modal from './Modal';
 function ConfirmDialog({
   title,
   message,
-  confirmLabel = 'Đồng ý',
-  cancelLabel = 'Không',
+  confirmLabel = t('common.agree'),
+  cancelLabel = t('common.no'),
   danger = false,
   onAnswer,
 }) {

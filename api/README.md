@@ -18,7 +18,7 @@ Express 5, TypeScript, Mongoose, MongoDB 8.0 (replica set). Trình duyệt chỉ
 ```powershell
 docker compose up -d --wait mongo   # MongoDB ở cổng 27018
 npm ci
-npm run dev                         # http://localhost:8080, lần đầu tự nạp 4.212 sản phẩm
+npm run dev                         # http://localhost:8080, lần đầu tự nạp 8.712 sản phẩm
 npx vitest run                      # không cần Docker; lần đầu tải MongoDB về node_modules/.cache
 ```
 

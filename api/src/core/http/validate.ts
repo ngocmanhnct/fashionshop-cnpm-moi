@@ -1,6 +1,6 @@
 import type { Request } from 'express';
 import type { z } from 'zod';
-import { AppError, ValidationError } from './errors.js';
+import { InvalidParamError, ValidationError } from './errors.js';
 
 /** Tên trường kiểu Spring: `answers[0].questionCode`. */
 function fieldName(path: PropertyKey[]): string {
@@ -32,7 +32,7 @@ export function parseQuery<S extends z.ZodType>(schema: S, req: Request): z.infe
   const result = schema.safeParse(req.query ?? {});
   if (!result.success) {
     const name = result.error.issues[0]?.path.join('.') ?? '';
-    throw new AppError(400, `Giá trị của tham số ${name} không hợp lệ`);
+    throw new InvalidParamError(name);
   }
   return result.data;
 }
@@ -42,7 +42,7 @@ export function idParam(req: Request, name = 'id'): number {
   const raw = req.params[name];
   const value = Number(raw);
   if (!Number.isSafeInteger(value) || value <= 0 || String(value) !== raw) {
-    throw new AppError(400, `Giá trị của tham số ${name} không hợp lệ`);
+    throw new InvalidParamError(name);
   }
   return value;
 }

@@ -2,9 +2,13 @@ import { Link, useSearchParams } from 'react-router';
 import CustomerDetailModal from '../components/CustomerDetailModal';
 import DetailTrigger from '../components/DetailTrigger';
 import Pagination from '../components/Pagination';
+import SearchForm from '../components/SearchForm';
+import SearchSelect from '../components/SearchSelect';
 import SegmentBadge from '../components/SegmentBadge';
 import { useApiData } from '../hooks/useApiData';
+import { t } from '../i18n';
 import { getSegments, searchCustomers, UNSEGMENTED } from '../services/customerAdminApi';
+import { segmentText } from '../services/customerLabels';
 import { getErrorMessage } from '../services/errorMessage';
 import { formatDateTime } from '../services/orderLabels';
 import { rowNumber } from '../services/paging';
@@ -48,61 +52,55 @@ function CustomerListPage() {
 
   return (
     <div>
-      <h1 className="visually-hidden">Khách hàng</h1>
+      <h1 className="visually-hidden">{t('customer.customers')}</h1>
 
       <div className="list-toolbar">
-        <form className="inline-form" onSubmit={handleSearch}>
+        <SearchForm onSubmit={handleSearch} onReset={() => setSearchParams({})}>
           <input
             key={filters.keyword}
             name="keyword"
-            aria-label="Tìm khách theo tên hoặc email"
-            placeholder="Tên hoặc email"
+            aria-label={t('customer.search')}
+            placeholder={t('customer.searchHint')}
             defaultValue={filters.keyword}
           />
-          {/* Đổi key khi tải xong danh sách nhóm để ô chọn nhận đúng nhóm đang ở trên URL. */}
-          <select
-            key={`segment-${filters.segment}-${segments.length}`}
+          <SearchSelect
+            key={`segment-${filters.segment}`}
             name="segment"
-            aria-label="Lọc theo nhóm khách"
+            label={t('customer.filterSegment')}
+            allLabel={t('customer.allSegments')}
+            options={[
+              ...segments.map((s) => ({ id: s.code, name: segmentText(s.code, 'name', s.name) })),
+              { id: UNSEGMENTED, name: t('customer.unsegmented') },
+            ]}
             defaultValue={filters.segment}
-          >
-            <option value="">Tất cả nhóm</option>
-            {segments.map((s) => (
-              <option key={s.code} value={s.code}>
-                {s.name}
-              </option>
-            ))}
-            <option value={UNSEGMENTED}>Chưa phân nhóm</option>
-          </select>
-          <button type="submit" className="btn btn-ghost">
-            Tìm kiếm
-          </button>
-        </form>
+            searchable={false}
+          />
+        </SearchForm>
         <Link to="/segments" className="btn btn-ghost">
-          Xem phân nhóm
+          {t('customer.viewSegments')}
         </Link>
       </div>
 
       {error && (
         <div className="alert alert-error">
-          <p>{getErrorMessage(error, 'Không tải được danh sách khách hàng')}</p>
+          <p>{getErrorMessage(error, t('customer.listError'))}</p>
           <button type="button" className="btn btn-ghost" onClick={reload}>
-            Thử lại
+            {t('common.retry')}
           </button>
         </div>
       )}
-      {!result && loading && <p className="muted">Đang tải...</p>}
+      {!result && loading && <p className="muted">{t('common.loading')}</p>}
 
       {result && (
         <>
           <table className="table">
             <thead>
               <tr>
-                <th className="stt">STT</th>
-                <th>Khách hàng</th>
-                <th>Ngày đăng ký</th>
-                <th>Số đơn đã đặt</th>
-                <th>Nhóm</th>
+                <th className="stt">{t('common.index')}</th>
+                <th>{t('customer.customer')}</th>
+                <th>{t('customer.registered')}</th>
+                <th>{t('customer.orderCount')}</th>
+                <th>{t('customer.segment')}</th>
               </tr>
             </thead>
             <tbody>
@@ -125,7 +123,7 @@ function CustomerListPage() {
               {result.content.length === 0 && (
                 <tr>
                   <td colSpan={5} className="muted">
-                    Không có khách hàng nào.
+                    {t('customer.empty')}
                   </td>
                 </tr>
               )}

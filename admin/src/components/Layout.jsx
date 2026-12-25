@@ -4,9 +4,11 @@ import { useAuth } from '../hooks/useAuth';
 import { useConfirm } from '../hooks/useConfirm';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { usePressRipple } from '../hooks/usePressRipple';
+import { t } from '../i18n';
 import { isSidebarCompact, saveSidebarCompact } from '../services/sidebarState';
 import AccountMenu from './AccountMenu';
 import Icon from './Icon';
+import LanguageSwitch from './LanguageSwitch';
 import PageBackdrop from './PageBackdrop';
 import Sidebar from './Sidebar';
 import ThemeSwitch from './ThemeSwitch';
@@ -16,8 +18,8 @@ const NARROW_SCREEN = '(max-width: 959px)';
 
 /**
  * Khung chung của mọi trang sau khi đăng nhập: menu sát mép trái (Sidebar), bên phải là thanh trên
- * cùng (nút thu nhỏ menu, lời chào, công tắc sáng/tối) và nội dung (AdminLayout). Đăng xuất xong thì
- * RequireAdmin tự đưa về trang đăng nhập.
+ * cùng (nút thu nhỏ menu, tên tài khoản, cờ chọn ngôn ngữ, công tắc sáng/tối) và nội dung
+ * (AdminLayout). Đăng xuất xong thì RequireAdmin tự đưa về trang đăng nhập.
  */
 function Layout() {
   const { user, logout } = useAuth();
@@ -53,18 +55,18 @@ function Layout() {
     saveSidebarCompact(!compact);
     setCompact(!compact);
   };
-  const wideLabel = compact ? 'Mở rộng menu' : 'Thu nhỏ menu';
-  const toggleLabel = isNarrow ? 'Mở menu' : wideLabel;
+  const wideLabel = compact ? t('layout.expandMenu') : t('layout.collapseMenu');
+  const toggleLabel = isNarrow ? t('layout.openMenu') : wideLabel;
 
   const handleLogout = async () => {
-    const title = 'Bạn có muốn đăng xuất không?';
-    if (await confirm({ title, confirmLabel: 'Đăng xuất' })) logout();
+    const title = t('auth.logoutQuestion');
+    if (await confirm({ title, confirmLabel: t('auth.logout') })) logout();
   };
 
   return (
     <div className="app">
       <a href="#noi-dung" className="skip-link">
-        Bỏ qua menu
+        {t('layout.skipMenu')}
       </a>
       <Sidebar
         id={sidebarId}
@@ -88,8 +90,9 @@ function Layout() {
             >
               <Icon name="menu" size={24} />
             </button>
-            <nav className="header-actions" aria-label="Tài khoản">
+            <nav className="header-actions" aria-label={t('auth.account')}>
               <AccountMenu user={user} onLogout={handleLogout} />
+              <LanguageSwitch />
               <ThemeSwitch />
             </nav>
           </div>

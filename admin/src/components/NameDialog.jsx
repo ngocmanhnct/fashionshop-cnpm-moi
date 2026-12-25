@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react';
+import { t } from '../i18n';
 import { getErrorMessage } from '../services/errorMessage';
 import FormField from './FormField';
 import Modal from './Modal';
@@ -18,7 +19,7 @@ function NameDialog({ noun, item, onSubmit, onClose }) {
     event.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) {
-      setError(`Vui lòng nhập tên ${noun}`);
+      setError(t('catalog.nameRequired', { noun }));
       return;
     }
     setError('');
@@ -39,10 +40,10 @@ function NameDialog({ noun, item, onSubmit, onClose }) {
       onClose={onClose}
     >
       <h2 id={titleId}>
-        {item ? 'Sửa' : 'Thêm'} {noun}
+        {item ? t('common.edit') : t('common.add')} {noun}
       </h2>
       <form onSubmit={handleSubmit} noValidate>
-        <FormField label={`Tên ${noun}`} error={error}>
+        <FormField label={t('catalog.nameLabel', { noun })} error={error}>
           <input
             ref={inputRef}
             value={name}
@@ -52,10 +53,10 @@ function NameDialog({ noun, item, onSubmit, onClose }) {
         </FormField>
         <div className="confirm-actions">
           <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Hủy
+            {t('common.cancel')}
           </button>
           <button type="submit" className="btn btn-primary" disabled={saving}>
-            {item ? 'Lưu' : 'Thêm'}
+            {item ? t('common.save') : t('common.add')}
           </button>
         </div>
       </form>

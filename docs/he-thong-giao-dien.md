@@ -53,6 +53,10 @@ từng trang. Thêm biến màu mới thì khai cả 2 khối.
   sáng 2 biến bằng nhau nên dùng nhầm chỉ lộ ra ở giao diện tối. Nút trắng trên nền tím dùng `--on-primary`.
 - Công tắc `components/ThemeSwitch.jsx` nằm ngoài cùng bên phải thanh trên cùng, ở trang đăng nhập, đăng ký thì ở góc
   phải trên. Chưa bấm thì theo cài đặt của máy, bấm rồi thì nhớ trong `localStorage` (`services/theme.js`).
+- Nút chọn ngôn ngữ `components/LanguageSwitch.jsx` (chỉ trang quản trị) nằm ngay bên trái công tắc sáng/tối, chỉ có
+  hình cờ, không kèm chữ: cờ của ngôn ngữ đang dùng và mũi tên. Bấm vào thì sổ xuống cờ của mọi ngôn ngữ, cờ đang dùng
+  ở trên cùng, các cờ khác ở dưới và mờ. Cờ vẽ bằng SVG vì Windows không có biểu tượng cảm xúc hình cờ; màu cờ là các
+  biến `--flag-*`, giống nhau ở 2 giao diện.
 - `index.html` có đoạn script đặt `data-theme` trước khi trang vẽ, dùng chung khóa với `services/theme.js`.
 - Ảnh H&M dính sẵn nền trắng nên vẫn là khung sáng trong thẻ tối, chỉ hạ độ sáng 10% (`--photo-filter`).
 
@@ -153,11 +157,16 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
   (`RevenueChart.jsx`), ô chọn trên biểu đồ chỉ thu gọn biểu đồ. Đơn theo trạng thái là vòng tròn
   (`StatusDonut.jsx`), màu ở biến `--chart-*` cùng tông với nhãn `.status`, luôn có chú giải kèm số vì không chỉ dựa vào màu.
 - **Bảng danh sách quản trị**: cột đầu là STT (lớp `.stt`), đếm nối tiếp qua các trang bằng `rowNumber`; mỗi
-  trang 20 dòng (`PAGE_SIZE`, `services/paging.js`), chuyển trang bằng `Pagination.jsx`. Nút sửa, xóa là biểu
+  trang 20 dòng (`PAGE_SIZE`, `services/paging.js`), chuyển trang bằng `Pagination.jsx` (nút mũi tên,
+  ô số trang gõ được rồi nhấn Enter). Nút sửa, xóa là biểu
   tượng cây bút, thùng rác (`components/RowAction.jsx`), tên nút nằm ở `aria-label` và hiện khi rê chuột.
-- **Thanh công cụ trên bảng danh sách** (`.list-toolbar`): 1 hàng gồm các ô lọc rộng bằng nhau, nút "Tìm kiếm",
-  rồi nút thêm nằm cuối hàng, tách khỏi phần lọc. Mọi điều kiện lọc (trạng thái đơn, nhóm khách,
-  còn bán hay không) đều là ô chọn, không dùng hàng nút hay ô đánh dấu.
+- **Thanh công cụ trên bảng danh sách** (`.list-toolbar`): 1 hàng gồm các ô lọc rộng bằng nhau, nút kính lúp để tìm,
+  nút cây chổi đặt lại bộ lọc về mặc định (3 phần này ở `components/SearchForm.jsx`), rồi nút thêm nằm cuối
+  hàng, tách khỏi phần lọc. Mọi điều kiện lọc (trạng thái đơn, nhóm khách,
+  còn bán hay không) đều là ô chọn, không dùng hàng nút hay ô đánh dấu. Mọi ô chọn
+  để lọc, kể cả ô chọn số ngày trên biểu đồ, dùng `components/SearchSelect.jsx`: bấm vào thì sổ ra danh sách
+  cao tối đa 8 dòng, mũi tên và hiệu ứng giống menu tài khoản, nền ô giữ màu ô nhập; danh sách dài (danh mục, thương hiệu) gõ chữ được để lọc, không cần dấu, còn ô chỉ
+  có vài lựa chọn thì đặt `searchable={false}`.
 - **Xem và sửa ở trang quản trị**: bảng danh sách chỉ để xem, không có ô nhập trong dòng. Bấm tên hoặc mã
   (sản phẩm, danh mục, thương hiệu, đơn, khách, mã giảm giá) mở hộp chi tiết chỉ xem
   (`DetailTrigger.jsx` mở `*DetailModal.jsx`, khung chung `DetailModal.jsx`). Nút cây bút để sửa: biểu mẫu dài

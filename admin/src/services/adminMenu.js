@@ -5,81 +5,82 @@
  * "Danh sách khách hàng", không có mục "Khách hàng"). Biểu tượng thuộc về nhóm; nhóm chỉ có 1 mục thì
  * menu hiện thẳng mục đó. child là tên trang con (vd /orders/5) trên dòng vị trí, children là tên
  * riêng của vài trang con. menuLabel là chữ ngắn hiện trên menu, khi tên nhóm ngay trên đã nói đủ ý.
+ * Mọi tên ở đây là khóa của từ điển (locales/), nơi hiện gọi t().
  */
 export const ADMIN_SECTIONS = [
   {
     key: 'tong-quan',
-    title: 'Tổng quan',
+    title: 'layout.menu.overview',
     icon: 'home',
     links: [
       {
         to: '/',
-        label: 'Bảng điều khiển',
+        label: 'dashboard.title',
         end: true,
       },
     ],
   },
   {
     key: 'cua-hang',
-    title: 'Cửa hàng',
+    title: 'layout.menu.store',
     icon: 'store',
     links: [
       {
         to: '/products',
-        label: 'Sản phẩm',
-        child: 'Sửa sản phẩm',
-        children: { new: 'Thêm sản phẩm' },
+        label: 'product.products',
+        child: 'product.edit',
+        children: { new: 'product.add' },
       },
-      { to: '/categories', label: 'Danh mục' },
-      { to: '/brands', label: 'Thương hiệu' },
+      { to: '/categories', label: 'catalog.categories' },
+      { to: '/brands', label: 'catalog.brands' },
     ],
   },
   {
     key: 'ban-hang',
-    title: 'Bán hàng',
+    title: 'layout.menu.sales',
     icon: 'bag',
     links: [
       {
         to: '/orders',
-        label: 'Đơn hàng',
-        child: 'Chi tiết đơn hàng',
+        label: 'order.orders',
+        child: 'order.details',
       },
       {
         to: '/vouchers',
-        label: 'Mã giảm giá',
-        child: 'Sửa mã giảm giá',
-        children: { new: 'Tạo mã giảm giá' },
+        label: 'voucher.vouchers',
+        child: 'voucher.edit',
+        children: { new: 'voucher.create' },
       },
     ],
   },
   {
     key: 'khach-hang',
-    title: 'Khách hàng',
+    title: 'customer.customers',
     icon: 'users',
     links: [
       {
         to: '/customers',
-        label: 'Danh sách khách hàng',
-        menuLabel: 'Danh sách',
-        child: 'Chi tiết khách hàng',
+        label: 'customer.list',
+        menuLabel: 'layout.menu.list',
+        child: 'customer.details',
       },
       {
         to: '/segments',
-        label: 'Phân nhóm khách hàng',
-        menuLabel: 'Phân nhóm',
-        child: 'Hồ sơ nhóm',
+        label: 'layout.menu.segments',
+        menuLabel: 'layout.menu.segmentsShort',
+        child: 'segment.profile',
       },
     ],
   },
   {
     key: 'goi-y',
-    title: 'Gợi ý sản phẩm',
+    title: 'layout.menu.recommendations',
     icon: 'chart',
     links: [
       {
         to: '/recommendations',
-        label: 'Hiệu quả gợi ý',
-        menuLabel: 'Hiệu quả',
+        label: 'recommendation.title',
+        menuLabel: 'layout.menu.performance',
       },
     ],
   },

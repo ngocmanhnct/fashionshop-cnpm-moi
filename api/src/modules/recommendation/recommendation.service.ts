@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { coded } from '../../core/http/error-codes.js';
 import { InvalidRequestError, NotFoundError } from '../../core/http/errors.js';
 import { now } from '../../core/time/clock.js';
 import { addDays, startOfVnDay, vnToday } from '../../core/time/vn.js';
@@ -220,7 +221,9 @@ export const recommendationService = {
     const end = to ?? vnToday(now());
     const start = from ?? addDays(end, -(DEFAULT_CTR_DAYS - 1));
     if (start > end) {
-      throw new InvalidRequestError('Ngày bắt đầu phải trước hoặc bằng ngày kết thúc');
+      throw new InvalidRequestError(
+        coded('RANGE_REVERSED', 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc')
+      );
     }
     const counts = await countRecommendationEvents(
       startOfVnDay(start),

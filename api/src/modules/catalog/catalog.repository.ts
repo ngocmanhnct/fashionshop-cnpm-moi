@@ -249,6 +249,10 @@ export const variantRepository = {
     if (exceptId !== undefined) filter._id = { $ne: exceptId };
     return (await ProductVariantModel.exists(filter)) !== null;
   },
+  /** Có biến thể nào mang 1 trong các mã SKU này không. */
+  async anySkuTaken(skus: string[]): Promise<boolean> {
+    return (await ProductVariantModel.exists({ skuCode: { $in: skus } })) !== null;
+  },
   async insertMany(variants: Omit<ProductVariant, 'createdAt' | 'updatedAt'>[]): Promise<void> {
     await ProductVariantModel.insertMany(variants, { ordered: true });
   },

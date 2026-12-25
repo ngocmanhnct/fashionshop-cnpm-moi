@@ -3,10 +3,12 @@ import { Link, useLocation, useSearchParams } from 'react-router';
 import DetailTrigger from '../components/DetailTrigger';
 import Pagination from '../components/Pagination';
 import RowAction from '../components/RowAction';
+import SearchForm from '../components/SearchForm';
 import VoucherDetailModal from '../components/VoucherDetailModal';
 import { useApiData } from '../hooks/useApiData';
 import { useConfirm } from '../hooks/useConfirm';
 import { useToast } from '../hooks/useToast';
+import { t } from '../i18n';
 import { getErrorMessage } from '../services/errorMessage';
 import { formatPrice } from '../services/format';
 import { formatDateTime } from '../services/orderLabels';
@@ -55,9 +57,9 @@ function VoucherAdminPage() {
     const active = !voucher.active;
     if (!active) {
       const accepted = await confirm({
-        title: `Ngừng áp dụng mã ${voucher.code}?`,
-        message: 'Đơn đã đặt không đổi.',
-        confirmLabel: 'Ngừng',
+        title: t('voucher.stopQuestion', { code: voucher.code }),
+        message: t('voucher.stopNote'),
+        confirmLabel: t('voucher.stop'),
         danger: true,
       });
       if (!accepted) return;
@@ -65,36 +67,34 @@ function VoucherAdminPage() {
     setActionError('');
     try {
       await setVoucherActive(voucher.id, active);
-      showToast(active ? `Đã bật lại mã ${voucher.code}` : `Đã ngừng mã ${voucher.code}`);
+      showToast(
+        active
+          ? t('voucher.enabled', { code: voucher.code })
+          : t('voucher.stopped', { code: voucher.code })
+      );
       reload();
     } catch (err) {
-      setActionError(getErrorMessage(err, 'Không đổi được tình trạng mã'));
+      setActionError(getErrorMessage(err, t('voucher.toggleError')));
     }
   };
 
   return (
     <div>
-      <h1 className="visually-hidden">Mã giảm giá</h1>
-      <p className="muted small">
-        Thời hạn tính theo giờ Việt Nam. Khách nhập mã ở bước thanh toán; đơn bị hủy thì mã được trả
-        lại lượt dùng.
-      </p>
+      <h1 className="visually-hidden">{t('voucher.vouchers')}</h1>
+      <p className="muted small">{t('voucher.listNote')}</p>
 
       <div className="list-toolbar">
-        <form className="inline-form" onSubmit={handleSearch}>
+        <SearchForm onSubmit={handleSearch} onReset={() => setSearchParams({})}>
           <input
             key={keyword}
             name="keyword"
-            aria-label="Tìm mã giảm giá"
-            placeholder="Tìm theo mã"
+            aria-label={t('voucher.search')}
+            placeholder={t('voucher.searchHint')}
             defaultValue={keyword}
           />
-          <button type="submit" className="btn btn-ghost">
-            Tìm kiếm
-          </button>
-        </form>
+        </SearchForm>
         <Link to="/vouchers/new" className="btn btn-primary">
-          + Tạo mã mới
+          {t('voucher.addNew')}
         </Link>
       </div>
 
@@ -106,13 +106,13 @@ function VoucherAdminPage() {
 
       {error && (
         <div className="alert alert-error">
-          <p>{getErrorMessage(error, 'Không tải được danh sách mã')}</p>
+          <p>{getErrorMessage(error, t('voucher.listError'))}</p>
           <button type="button" className="btn btn-ghost" onClick={reload}>
-            Thử lại
+            {t('common.retry')}
           </button>
         </div>
       )}
-      {!result && loading && <p className="muted">Đang tải...</p>}
+      {!result && loading && <p className="muted">{t('common.loading')}</p>}
 
       {result && (
         <>
@@ -120,12 +120,12 @@ function VoucherAdminPage() {
             <table className="table">
               <thead>
                 <tr>
-                  <th className="stt">STT</th>
-                  <th>Mã</th>
-                  <th>Thời hạn</th>
-                  <th>Lượt dùng</th>
-                  <th>Tình trạng</th>
-                  <th className="actions">Thao tác</th>
+                  <th className="stt">{t('common.index')}</th>
+                  <th>{t('voucher.code')}</th>
+                  <th>{t('voucher.validity')}</th>
+                  <th>{t('voucher.usageTitle')}</th>
+                  <th>{t('voucher.statusTitle')}</th>
+                  <th className="actions">{t('common.actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -140,15 +140,23 @@ function VoucherAdminPage() {
                       >
                         {v.code}
                       </DetailTrigger>
-                      {v.recipientsOnly && <span className="badge badge-private">Tặng riêng</span>}
+                      {v.recipientsOnly && (
+                        <span className="badge badge-private">{t('voucher.private')}</span>
+                      )}
                       <div className="small">{describeDiscount(v)}</div>
                       {v.minOrderAmount && (
-                        <div className="muted small">Đơn từ {formatPrice(v.minOrderAmount)}</div>
+                        <div className="muted small">
+                          {t('voucher.orderFrom', {
+                            minOrderAmount: formatPrice(v.minOrderAmount),
+                          })}
+                        </div>
                       )}
                     </td>
                     <td className="small">
                       {formatDateTime(v.validFrom)}
-                      <div className="muted">đến {formatDateTime(v.validUntil)}</div>
+                      <div className="muted">
+                        {t('voucher.until', { validUntil: formatDateTime(v.validUntil) })}
+                      </div>
                     </td>
                     <td className="small">{describeUsage(v)}</td>
                     <td>
@@ -159,7 +167,7 @@ function VoucherAdminPage() {
                     <td className="actions">
                       <RowAction
                         icon="pencil"
-                        label="Sửa"
+                        label={t('common.edit')}
                         to={`/vouchers/${v.id}`}
                         state={{ from: pathname + search }}
                       />
@@ -168,7 +176,7 @@ function VoucherAdminPage() {
                         className={v.active ? 'btn btn-danger' : 'btn btn-ghost'}
                         onClick={() => handleToggle(v)}
                       >
-                        {v.active ? 'Ngừng' : 'Bật lại'}
+                        {v.active ? t('voucher.stop') : t('voucher.enable')}
                       </button>
                     </td>
                   </tr>
@@ -176,7 +184,7 @@ function VoucherAdminPage() {
                 {result.content.length === 0 && (
                   <tr>
                     <td colSpan={6} className="muted">
-                      {keyword ? 'Không có mã nào khớp.' : 'Chưa có mã giảm giá nào.'}
+                      {keyword ? t('voucher.noMatch') : t('voucher.empty')}
                     </td>
                   </tr>
                 )}

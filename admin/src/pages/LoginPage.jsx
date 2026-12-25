@@ -4,8 +4,10 @@ import AuthBackdrop from '../components/AuthBackdrop';
 import AuthCard from '../components/AuthCard';
 import AuthField from '../components/AuthField';
 import Icon from '../components/Icon';
+import LanguageSwitch from '../components/LanguageSwitch';
 import ThemeSwitch from '../components/ThemeSwitch';
 import { useAuth } from '../hooks/useAuth';
+import { t } from '../i18n';
 import { getErrorMessage, getFieldErrors } from '../services/errorMessage';
 import { landingPath } from '../services/returnPath';
 import { shopUrl } from '../services/shopUrl';
@@ -38,7 +40,7 @@ function LoginPage() {
     } catch (err) {
       // 401 sai email/mật khẩu, 403 không phải quản trị viên, 429 bị khóa tạm do sai nhiều lần:
       // thông báo đã viết sẵn trong lỗi.
-      setError(getErrorMessage(err, 'Đăng nhập không thành công'));
+      setError(getErrorMessage(err, t('auth.loginError')));
       setFieldErrors(getFieldErrors(err));
     } finally {
       setSubmitting(false);
@@ -52,8 +54,11 @@ function LoginPage() {
         <img src="/favicon.png" alt="" width={68} height={68} />
         Fashion Shop
       </p>
-      <ThemeSwitch className="auth-theme-switch" />
-      <AuthCard title="Đăng nhập quản trị">
+      <div className="auth-switches">
+        <LanguageSwitch />
+        <ThemeSwitch />
+      </div>
+      <AuthCard title={t('auth.loginTitle')}>
         <form onSubmit={handleSubmit} noValidate>
           <AuthField
             icon="mail"
@@ -67,7 +72,7 @@ function LoginPage() {
           />
           <AuthField
             icon="lock"
-            label="Mật khẩu"
+            label={t('auth.password')}
             error={fieldErrors.password}
             type="password"
             value={password}
@@ -82,14 +87,14 @@ function LoginPage() {
                 checked={remember}
                 onChange={(e) => setRemember(e.target.checked)}
               />
-              Ghi nhớ đăng nhập
+              {t('auth.remember')}
             </label>
-            <a href={shopUrl('/forgot-password')}>Quên mật khẩu?</a>
+            <a href={shopUrl('/forgot-password')}>{t('auth.forgot')}</a>
           </div>
           {error && <p className="alert alert-error">{error}</p>}
           <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
             <Icon name="login" size={22} />
-            {submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
+            {submitting ? t('auth.loggingIn') : t('auth.login')}
           </button>
         </form>
       </AuthCard>

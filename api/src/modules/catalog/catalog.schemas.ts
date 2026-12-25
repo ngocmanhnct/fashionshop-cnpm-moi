@@ -1,9 +1,10 @@
 import { z } from 'zod';
+import { coded } from '../../core/http/error-codes.js';
 import { nonBlank } from '../../core/http/schemas.js';
 
 export const nameSchema = z.object({
-  name: nonBlank('Tên không được để trống').refine((v) => v.length <= 100, {
-    message: 'Tên tối đa 100 ký tự',
+  name: nonBlank(coded('NAME_REQUIRED', 'Tên không được để trống')).refine((v) => v.length <= 100, {
+    message: coded('NAME_TOO_LONG', 'Tên tối đa 100 ký tự'),
   }),
 });
 
@@ -16,36 +17,50 @@ export const MAX_PRICE = 1_000_000_000;
 const IMAGE_URL = /^(https?:\/\/|\/).+$/;
 
 export const variantSchema = z.object({
-  option1Value: maxLen(100, 'Giá trị phân loại tối đa 100 ký tự'),
-  option2Value: maxLen(100, 'Giá trị phân loại tối đa 100 ký tự'),
+  option1Value: maxLen(100, coded('OPTION_TOO_LONG', 'Giá trị phân loại tối đa 100 ký tự')),
+  option2Value: maxLen(100, coded('OPTION_TOO_LONG', 'Giá trị phân loại tối đa 100 ký tự')),
   price: z
-    .number({ error: 'Giá không được để trống' })
-    .int({ message: 'Giá không hợp lệ' })
-    .positive({ message: 'Giá phải lớn hơn 0' })
-    .max(MAX_PRICE, { message: 'Giá tối đa 1.000.000.000đ' }),
+    .number({ error: coded('PRICE_REQUIRED', 'Giá không được để trống') })
+    .int({ message: coded('PRICE_INVALID', 'Giá không hợp lệ') })
+    .positive({ message: coded('PRICE_NOT_POSITIVE', 'Giá phải lớn hơn 0') })
+    .max(MAX_PRICE, { message: coded('PRICE_TOO_HIGH', 'Giá tối đa 1.000.000.000đ') }),
   stock: z
-    .number({ error: 'Tồn kho không được để trống' })
-    .int({ message: 'Tồn kho không hợp lệ' })
-    .nonnegative({ message: 'Tồn kho không được âm' }),
-  skuCode: maxLen(50, 'Mã SKU tối đa 50 ký tự'),
+    .number({ error: coded('STOCK_REQUIRED', 'Tồn kho không được để trống') })
+    .int({ message: coded('STOCK_INVALID', 'Tồn kho không hợp lệ') })
+    .nonnegative({ message: coded('STOCK_NEGATIVE', 'Tồn kho không được âm') }),
+  skuCode: maxLen(50, coded('SKU_TOO_LONG', 'Mã SKU tối đa 50 ký tự')),
 });
 export type VariantRequest = z.infer<typeof variantSchema>;
 
 const productBase = {
-  name: nonBlank('Tên sản phẩm không được để trống').refine((v) => v.length <= 255, {
-    message: 'Tên sản phẩm tối đa 255 ký tự',
-  }),
+  name: nonBlank(coded('PRODUCT_NAME_REQUIRED', 'Tên sản phẩm không được để trống')).refine(
+    (v) => v.length <= 255,
+    {
+      message: coded('PRODUCT_NAME_TOO_LONG', 'Tên sản phẩm tối đa 255 ký tự'),
+    }
+  ),
   description: z.string().nullish(),
-  variationName1: maxLen(50, 'Tên tầng phân loại tối đa 50 ký tự'),
-  variationName2: maxLen(50, 'Tên tầng phân loại tối đa 50 ký tự'),
-  categoryId: z.number({ error: 'Phải chọn danh mục' }).int(),
+  variationName1: maxLen(
+    50,
+    coded('VARIATION_NAME_TOO_LONG', 'Tên tầng phân loại tối đa 50 ký tự')
+  ),
+  variationName2: maxLen(
+    50,
+    coded('VARIATION_NAME_TOO_LONG', 'Tên tầng phân loại tối đa 50 ký tự')
+  ),
+  categoryId: z.number({ error: coded('CATEGORY_REQUIRED', 'Phải chọn danh mục') }).int(),
   brandId: z.number().int().nullish(),
   imageUrls: z
     .array(
-      nonBlank('Đường dẫn ảnh không được để trống')
-        .refine((v) => v.length <= 500, { message: 'Đường dẫn ảnh tối đa 500 ký tự' })
+      nonBlank(coded('IMAGE_URL_REQUIRED', 'Đường dẫn ảnh không được để trống'))
+        .refine((v) => v.length <= 500, {
+          message: coded('IMAGE_URL_TOO_LONG', 'Đường dẫn ảnh tối đa 500 ký tự'),
+        })
         .refine((v) => IMAGE_URL.test(v), {
-          message: 'Đường dẫn ảnh phải bắt đầu bằng https://, http:// hoặc /',
+          message: coded(
+            'IMAGE_URL_INVALID',
+            'Đường dẫn ảnh phải bắt đầu bằng https://, http:// hoặc /'
+          ),
         })
     )
     .nullish(),
@@ -54,8 +69,10 @@ const productBase = {
 export const productCreateSchema = z.object({
   ...productBase,
   variants: z
-    .array(variantSchema, { error: 'Sản phẩm phải có ít nhất 1 biến thể' })
-    .min(1, { message: 'Sản phẩm phải có ít nhất 1 biến thể' }),
+    .array(variantSchema, {
+      error: coded('VARIANT_REQUIRED', 'Sản phẩm phải có ít nhất 1 biến thể'),
+    })
+    .min(1, { message: coded('VARIANT_REQUIRED', 'Sản phẩm phải có ít nhất 1 biến thể') }),
 });
 export type ProductCreateRequest = z.infer<typeof productCreateSchema>;
 

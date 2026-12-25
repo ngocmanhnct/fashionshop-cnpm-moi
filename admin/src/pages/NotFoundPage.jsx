@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { t } from '../i18n';
 
 function NotFoundPage() {
   return (
@@ -6,10 +7,10 @@ function NotFoundPage() {
       <p className="not-found-code" aria-hidden="true">
         404
       </p>
-      <h1>Không tìm thấy trang</h1>
-      <p>Đường dẫn này không còn hoặc đã bị gõ sai.</p>
+      <h1>{t('layout.notFound')}</h1>
+      <p>{t('layout.notFoundNote')}</p>
       <Link to="/" className="btn btn-lg btn-ghost">
-        Về bảng điều khiển
+        {t('layout.backHome')}
       </Link>
     </div>
   );

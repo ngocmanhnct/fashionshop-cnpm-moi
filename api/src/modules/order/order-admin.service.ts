@@ -1,4 +1,5 @@
 import { withTransaction } from '../../core/db/transaction.js';
+import { coded } from '../../core/http/error-codes.js';
 import { ConflictError, InvalidRequestError, NotFoundError } from '../../core/http/errors.js';
 import { type Page, pageOf } from '../../core/http/page.js';
 import { escapeRegex } from '../../core/text/normalize.js';
@@ -34,11 +35,17 @@ export const orderAdminService = {
     size: number
   ): Promise<Page<ReturnType<typeof toAdminOrderSummary>>> {
     if (page < 0 || size < 1 || size > MAX_PAGE_SIZE) {
-      throw new InvalidRequestError(`Trang bắt đầu từ 0, mỗi trang từ 1 đến ${MAX_PAGE_SIZE} đơn`);
+      throw new InvalidRequestError(`Trang bắt đầu từ 0, mỗi trang từ 1 đến ${MAX_PAGE_SIZE} đơn`, {
+        code: 'PAGE_RANGE',
+        params: { max: MAX_PAGE_SIZE },
+      });
     }
     const cleaned = (keyword ?? '').trim();
     if (cleaned.length > MAX_KEYWORD_LENGTH) {
-      throw new InvalidRequestError(`Từ khóa tối đa ${MAX_KEYWORD_LENGTH} ký tự`);
+      throw new InvalidRequestError(`Từ khóa tối đa ${MAX_KEYWORD_LENGTH} ký tự`, {
+        code: 'KEYWORD_TOO_LONG',
+        params: { max: MAX_KEYWORD_LENGTH },
+      });
     }
     const filter: Record<string, unknown> = {};
     if (status) filter.status = status;
@@ -70,7 +77,7 @@ export const orderAdminService = {
 
   async get(orderId: number) {
     const order = await orderRepository.findById(orderId);
-    if (!order) throw new NotFoundError('Không tìm thấy đơn hàng');
+    if (!order) throw new NotFoundError(coded('ORDER_NOT_FOUND', 'Không tìm thấy đơn hàng'));
     return response(order);
   },
 
@@ -78,19 +85,21 @@ export const orderAdminService = {
   changeStatus(orderId: number, target: OrderStatus) {
     return withTransaction(async () => {
       const found = await orderRepository.findById(orderId);
-      if (!found) throw new NotFoundError('Không tìm thấy đơn hàng');
+      if (!found) throw new NotFoundError(coded('ORDER_NOT_FOUND', 'Không tìm thấy đơn hàng'));
       await accountRepository.lock(found.accountId);
       let order = (await orderRepository.findById(orderId))!;
       const current = order.status;
       if (current === target) return response(order);
       if (target === 'CANCELLED') {
         if (!adminCancellable(current)) {
-          throw new ConflictError('Đơn đã giao xong, không hủy được nữa');
+          throw new ConflictError(coded('ORDER_DELIVERED', 'Đơn đã giao xong, không hủy được nữa'));
         }
         order = await orderService.cancelWithPayment(order);
       } else if (target === nextStatus(current)) {
         if (!paymentSettled(order)) {
-          throw new ConflictError('Đơn thanh toán online chưa được thanh toán, chưa xử lý được');
+          throw new ConflictError(
+            coded('ORDER_UNPAID', 'Đơn thanh toán online chưa được thanh toán, chưa xử lý được')
+          );
         }
         const at = now();
         order = (await orderRepository.update(orderId, {
@@ -101,8 +110,8 @@ export const orderAdminService = {
       } else {
         throw new ConflictError(
           nextStatus(current) === null
-            ? 'Đơn đã kết thúc, không đổi trạng thái được nữa'
-            : 'Chỉ chuyển được sang trạng thái kế tiếp hoặc hủy đơn'
+            ? coded('ORDER_FINISHED', 'Đơn đã kết thúc, không đổi trạng thái được nữa')
+            : coded('ORDER_STATUS_SKIPPED', 'Chỉ chuyển được sang trạng thái kế tiếp hoặc hủy đơn')
         );
       }
       if (target === 'CANCELLED' || target === 'DELIVERED') {

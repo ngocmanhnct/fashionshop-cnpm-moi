@@ -25,7 +25,7 @@ export function getToken() {
   if (!token || !expiresAt || Date.now() >= expiresAt) {
     clearToken();
     // Token vừa quá hạn (không phải chưa đăng nhập): báo để giao diện đăng xuất, nếu không trang
-    // vẫn hiện "Xin chào" trong khi mọi API cần đăng nhập đều trả 401.
+    // vẫn hiện như đang đăng nhập trong khi mọi API cần đăng nhập đều trả 401.
     if (token) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
     return null;
   }

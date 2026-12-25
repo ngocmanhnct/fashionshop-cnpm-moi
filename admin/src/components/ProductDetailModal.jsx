@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { useApiData } from '../hooks/useApiData';
+import { t } from '../i18n';
 import { formatNumber, formatPrice, formatPriceRange } from '../services/format';
 import { formatDateTime } from '../services/orderLabels';
 import { getProduct } from '../services/productAdminApi';
@@ -14,15 +15,15 @@ function ProductDetailModal({ id, onClose }) {
   const deleted = Boolean(product?.deletedAt);
   return (
     <DetailModal
-      title={product?.name ?? 'Chi tiết sản phẩm'}
-      badge={deleted && <span className="badge">Ngừng bán</span>}
+      title={product?.name ?? t('product.details')}
+      badge={deleted && <span className="badge">{t('product.discontinued')}</span>}
       request={request}
       onClose={onClose}
       actions={
         product &&
         !deleted && (
           <Link to={`/products/${id}`} className="btn btn-primary">
-            Sửa sản phẩm
+            {t('product.edit')}
           </Link>
         )
       }
@@ -47,37 +48,37 @@ function ProductDetail({ product }) {
         </div>
       )}
       <dl className="info-grid">
-        <dt>Danh mục</dt>
+        <dt>{t('product.category')}</dt>
         <dd>{product.category.name}</dd>
-        <dt>Thương hiệu</dt>
+        <dt>{t('product.brand')}</dt>
         <dd>{product.brand?.name ?? '—'}</dd>
-        <dt>Giá</dt>
+        <dt>{t('product.price')}</dt>
         <dd>
           {prices.length > 0 ? formatPriceRange(Math.min(...prices), Math.max(...prices)) : '—'}
         </dd>
-        <dt>Tồn kho</dt>
+        <dt>{t('product.stock')}</dt>
         <dd>{formatNumber(totalStock)}</dd>
-        <dt>Cập nhật</dt>
+        <dt>{t('common.updated')}</dt>
         <dd>{formatDateTime(product.updatedAt)}</dd>
       </dl>
       {product.description && (
         <>
-          <h3>Mô tả</h3>
+          <h3>{t('product.description')}</h3>
           <p className="detail-text">{product.description}</p>
         </>
       )}
-      <h3>Biến thể ({variants.length})</h3>
+      <h3>{t('variant.titleCount', { variants: variants.length })}</h3>
       <div className="table-scroll">
         <table className="table">
           <thead>
             <tr>
-              <th className="stt">STT</th>
+              <th className="stt">{t('common.index')}</th>
               {variationNames.map((name) => (
                 <th key={name}>{name}</th>
               ))}
-              <th>Giá</th>
-              <th>Tồn kho</th>
-              <th>Mã SKU</th>
+              <th>{t('product.price')}</th>
+              <th>{t('product.stock')}</th>
+              <th>{t('variant.sku')}</th>
             </tr>
           </thead>
           <tbody>

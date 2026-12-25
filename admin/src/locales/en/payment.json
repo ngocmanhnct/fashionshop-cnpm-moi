@@ -1,0 +1,27 @@
+{
+  "method": {
+    "COD": "Cash on delivery",
+    "ONLINE": "Online payment"
+  },
+  "status": {
+    "PENDING": "Awaiting payment",
+    "PAID": "Paid",
+    "FAILED": "Not paid (cancelled)"
+  },
+  "refundStatus": {
+    "PROCESSING": "Refunding",
+    "COMPLETED": "Refunded",
+    "FAILED": "Refund failed"
+  },
+  "refund": "<b>{{status}}</b>: {{amount}} to the account used for payment",
+  "deadline": "Pay before {{paymentDeadline}} or the order will be cancelled automatically.",
+  "paidAt": "· at {{paidAt}}",
+  "vnpay": "VNPay payment",
+  "manualButton": "Confirm manual refund",
+  "manualError": "Could not update the refund",
+  "manualDone": "Refund confirmed for order #{{id}}",
+  "manualNotYet": "Not yet",
+  "manualConfirm": "Refunded",
+  "manualNote": "Only confirm after you have transferred the money to the customer.",
+  "manualQuestion": "Refunded order #{{id}} manually?"
+}

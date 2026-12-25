@@ -3,7 +3,10 @@ import DetailTrigger from '../components/DetailTrigger';
 import OrderDetailModal from '../components/OrderDetailModal';
 import Pagination from '../components/Pagination';
 import RowAction from '../components/RowAction';
+import SearchForm from '../components/SearchForm';
+import SearchSelect from '../components/SearchSelect';
 import { useApiData } from '../hooks/useApiData';
+import { t } from '../i18n';
 import { getErrorMessage } from '../services/errorMessage';
 import { formatPrice } from '../services/format';
 import { searchOrders } from '../services/orderAdminApi';
@@ -70,62 +73,57 @@ function OrderListPage() {
 
   return (
     <div>
-      <h1 className="visually-hidden">Đơn hàng</h1>
+      <h1 className="visually-hidden">{t('order.orders')}</h1>
 
       <div className="list-toolbar">
-        <form className="inline-form" onSubmit={handleSearch}>
+        <SearchForm onSubmit={handleSearch} onReset={() => setSearchParams({})}>
           <input
             key={filters.keyword}
             name="keyword"
-            aria-label="Tìm đơn theo mã, email hoặc số điện thoại"
-            placeholder="Mã đơn, email, SĐT"
+            aria-label={t('order.search')}
+            placeholder={t('order.searchHint')}
             defaultValue={filters.keyword}
           />
-          <select
+          <SearchSelect
             key={`status-${selectedStatus}`}
             name="status"
-            aria-label="Lọc theo trạng thái"
+            label={t('order.filterStatus')}
+            allLabel={t('order.allStatuses')}
+            options={[
+              ...STATUSES.map((status) => ({ id: status, name: ORDER_STATUS_LABELS[status] })),
+              { id: REFUND_FAILED, name: t('order.refundFailed') },
+            ]}
             defaultValue={selectedStatus}
-          >
-            <option value="">Tất cả trạng thái</option>
-            {STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {ORDER_STATUS_LABELS[status]}
-              </option>
-            ))}
-            <option value={REFUND_FAILED}>Hoàn tiền thất bại</option>
-          </select>
-          <button type="submit" className="btn btn-ghost">
-            Tìm kiếm
-          </button>
-        </form>
+            searchable={false}
+          />
+        </SearchForm>
       </div>
 
       {error && (
         <div className="alert alert-error">
-          <p>{getErrorMessage(error, 'Không tải được danh sách đơn hàng')}</p>
+          <p>{getErrorMessage(error, t('order.listError'))}</p>
           <button type="button" className="btn btn-ghost" onClick={reload}>
-            Thử lại
+            {t('common.retry')}
           </button>
         </div>
       )}
-      {!result && loading && <p className="muted">Đang tải...</p>}
+      {!result && loading && <p className="muted">{t('common.loading')}</p>}
 
       {result && (
         <>
           <table className="table">
             <thead>
               <tr>
-                <th className="stt">STT</th>
-                <th>Mã đơn</th>
-                <th>Ngày đặt</th>
-                <th>Khách hàng</th>
-                <th>Người nhận</th>
-                <th>Số lượng</th>
-                <th>Tổng tiền</th>
-                <th>Thanh toán</th>
-                <th>Trạng thái</th>
-                <th className="actions">Thao tác</th>
+                <th className="stt">{t('common.index')}</th>
+                <th>{t('order.id')}</th>
+                <th>{t('order.placedAt')}</th>
+                <th>{t('customer.customer')}</th>
+                <th>{t('order.recipient')}</th>
+                <th>{t('order.quantity')}</th>
+                <th>{t('order.amount')}</th>
+                <th>{t('order.payment')}</th>
+                <th>{t('order.statusTitle')}</th>
+                <th className="actions">{t('common.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -164,7 +162,7 @@ function OrderListPage() {
                   </td>
                   <td className="actions">
                     {needsHandling(o.status, o.refundStatus) && (
-                      <RowAction icon="pencil" label="Xử lý đơn" to={`/orders/${o.id}`} />
+                      <RowAction icon="pencil" label={t('order.handle')} to={`/orders/${o.id}`} />
                     )}
                   </td>
                 </tr>
@@ -172,7 +170,7 @@ function OrderListPage() {
               {result.content.length === 0 && (
                 <tr>
                   <td colSpan={10} className="muted">
-                    Không có đơn hàng nào.
+                    {t('order.empty')}
                   </td>
                 </tr>
               )}

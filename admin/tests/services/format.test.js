@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { formatNumber, formatPrice, formatPriceRange } from '../../src/services/format';
+import { setLanguage } from '../../src/i18n';
+import {
+  formatDecimal,
+  formatNumber,
+  formatPrice,
+  formatPriceRange,
+  formatShortMoney,
+} from '../../src/services/format';
 
 // Intl chèn khoảng trắng không ngắt (U+00A0) trước ký hiệu ₫: so sánh sau khi đổi về dấu cách.
 const plain = (text) => text.replace(/\s/g, ' ');
@@ -18,5 +25,15 @@ describe('format', () => {
 
   it('số đếm theo kiểu Việt Nam', () => {
     expect(formatNumber(1050)).toBe('1.050');
+    expect(formatDecimal(12.34)).toBe('12,3');
+    expect(formatShortMoney(1_500_000)).toBe('1,5 tr');
+  });
+
+  it('tiếng Anh: dấu phẩy ngăn hàng nghìn, tiền vẫn là VNĐ', () => {
+    setLanguage('en');
+    expect(formatPrice(150000)).toBe('₫150,000');
+    expect(formatNumber(1050)).toBe('1,050');
+    expect(formatDecimal(12.34)).toBe('12.3');
+    expect(formatShortMoney(1_500_000)).toBe('1.5M');
   });
 });

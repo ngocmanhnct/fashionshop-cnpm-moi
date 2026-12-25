@@ -1,4 +1,8 @@
-/** Lỗi nghiệp vụ có mã HTTP; GlobalErrorHandler chuyển thành ProblemDetail. */
+import { coded, codeOf } from './error-codes.js';
+/**
+ * Lỗi nghiệp vụ có mã HTTP; errorHandler chuyển thành ProblemDetail. extra là trường thêm vào phản hồi, vd
+ * `code` và `params` (số liệu xen trong câu) để web dịch câu báo lỗi.
+ */
 export class AppError extends Error {
   constructor(
     readonly status: number,
@@ -13,28 +17,44 @@ export class AppError extends Error {
 
 /** 400: dữ liệu sai quy tắc nghiệp vụ (không gắn với 1 trường). */
 export class InvalidRequestError extends AppError {
-  constructor(message: string) {
-    super(400, message);
+  constructor(message: string, extra: Record<string, unknown> = {}) {
+    super(400, message, extra);
   }
 }
 
 /** 400: dữ liệu không hợp lệ theo từng trường. */
 export class ValidationError extends AppError {
-  constructor(errors: Record<string, string>, message = 'Dữ liệu không hợp lệ') {
-    super(400, message, { errors });
+  constructor(
+    errors: Record<string, string>,
+    message = coded('INVALID_DATA', 'Dữ liệu không hợp lệ')
+  ) {
+    const errorCodes = Object.fromEntries(
+      Object.entries(errors).flatMap(([field, text]) => {
+        const code = codeOf(text);
+        return code ? [[field, code]] : [];
+      })
+    );
+    super(400, message, { errors, errorCodes });
+  }
+}
+
+/** 400: tham số trên đường dẫn hoặc query không đọc được. */
+export class InvalidParamError extends InvalidRequestError {
+  constructor(name: string) {
+    super(`Giá trị của tham số ${name} không hợp lệ`, { code: 'PARAM_INVALID', params: { name } });
   }
 }
 
 /** 401. */
 export class UnauthorizedError extends AppError {
-  constructor(message = 'Bạn cần đăng nhập') {
+  constructor(message = coded('LOGIN_REQUIRED', 'Bạn cần đăng nhập')) {
     super(401, message);
   }
 }
 
 /** 403. */
 export class ForbiddenError extends AppError {
-  constructor(message = 'Bạn không có quyền thực hiện thao tác này') {
+  constructor(message = coded('FORBIDDEN', 'Bạn không có quyền thực hiện thao tác này')) {
     super(403, message);
   }
 }
@@ -55,8 +75,8 @@ export class ConflictError extends AppError {
 
 /** 429 kèm Retry-After (giây). */
 export class TooManyRequestsError extends AppError {
-  constructor(message: string, retryAfterSeconds: number) {
-    super(429, message, {}, { 'Retry-After': String(retryAfterSeconds) });
+  constructor(message: string, retryAfterSeconds: number, extra: Record<string, unknown> = {}) {
+    super(429, message, extra, { 'Retry-After': String(retryAfterSeconds) });
   }
 }
 

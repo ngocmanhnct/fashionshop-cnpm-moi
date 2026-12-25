@@ -2,7 +2,7 @@
 
 | Tệp | Nội dung |
 |---|---|
-| `dac-ta-yeu-cau.md` | Đặc tả yêu cầu: user story US-01 đến US-26, quy tắc nghiệp vụ BR-01 đến BR-49 (BR-46 đã bỏ), từ điển dữ liệu MongoDB (Mục 3), sơ đồ thiết kế (Mục 4–11) |
+| `dac-ta-yeu-cau.md` | Đặc tả yêu cầu: user story US-01 đến US-27, quy tắc nghiệp vụ BR-01 đến BR-49 (BR-46 đã bỏ), từ điển dữ liệu MongoDB (Mục 3), sơ đồ thiết kế (Mục 4–11) |
 | `coding-convention.md` | Quy ước code TypeScript, React, Python và cấu hình công cụ kiểm tra |
 | `he-thong-giao-dien.md` | Hệ thống giao diện "Bento": màu, chữ, khoảng cách, hiệu ứng |
 | `postman/fashion-shop.postman_collection.json` | Bộ gọi thử toàn bộ API backend (import vào Postman) |

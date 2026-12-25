@@ -1,3 +1,4 @@
+import { coded } from '../../core/http/error-codes.js';
 import { InvalidRequestError, NotFoundError } from '../../core/http/errors.js';
 import { type Page, pageOf } from '../../core/http/page.js';
 import { toLocalDateTime } from '../../core/time/vn.js';
@@ -15,20 +16,25 @@ const UNSEGMENTED = 'NONE';
 
 function checkPage(page: number, size: number): void {
   if (page < 0 || size < 1 || size > MAX_PAGE_SIZE) {
-    throw new InvalidRequestError(`Trang bắt đầu từ 0, mỗi trang từ 1 đến ${MAX_PAGE_SIZE} khách`);
+    throw new InvalidRequestError(`Trang bắt đầu từ 0, mỗi trang từ 1 đến ${MAX_PAGE_SIZE} khách`, {
+      code: 'PAGE_RANGE',
+      params: { max: MAX_PAGE_SIZE },
+    });
   }
 }
 
 async function requireCustomer(id: number): Promise<Account> {
   const account = await accountRepository.findById(id);
-  if (account?.role !== 'CUSTOMER') throw new NotFoundError('Không tìm thấy khách hàng');
+  if (account?.role !== 'CUSTOMER')
+    throw new NotFoundError(coded('CUSTOMER_NOT_FOUND', 'Không tìm thấy khách hàng'));
   return account;
 }
 
 /** Điều kiện lọc mã tài khoản theo nhóm; null là không lọc. */
 async function segmentFilter(code: string): Promise<{ $in: number[] } | { $nin: number[] } | null> {
   if (!code) return null;
-  if (!/^[A-Z_]{1,20}$/.test(code)) throw new InvalidRequestError('Mã nhóm không hợp lệ');
+  if (!/^[A-Z_]{1,20}$/.test(code))
+    throw new InvalidRequestError(coded('SEGMENT_CODE_INVALID', 'Mã nhóm không hợp lệ'));
   if (code === UNSEGMENTED) return { $nin: await segmentRepository.memberIds(null) };
   const segment = await segmentRepository.findByCode(code);
   return { $in: segment ? await segmentRepository.memberIds(segment._id) : [] };
@@ -41,7 +47,10 @@ export const customerService = {
     checkPage(page, size);
     const cleaned = (keyword ?? '').trim();
     if (cleaned.length > MAX_KEYWORD_LENGTH) {
-      throw new InvalidRequestError(`Từ khóa tối đa ${MAX_KEYWORD_LENGTH} ký tự`);
+      throw new InvalidRequestError(`Từ khóa tối đa ${MAX_KEYWORD_LENGTH} ký tự`, {
+        code: 'KEYWORD_TOO_LONG',
+        params: { max: MAX_KEYWORD_LENGTH },
+      });
     }
     const ids = await segmentFilter((segment ?? '').trim());
     const { rows, total } = await accountRepository.searchCustomers(

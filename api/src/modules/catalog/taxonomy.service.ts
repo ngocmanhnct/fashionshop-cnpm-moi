@@ -1,3 +1,4 @@
+import { coded } from '../../core/http/error-codes.js';
 import { ConflictError, NotFoundError } from '../../core/http/errors.js';
 import { pageOf } from '../../core/http/page.js';
 import { fold, nfc } from '../../core/text/normalize.js';
@@ -6,8 +7,8 @@ import type { Brand, Category } from './catalog.model.js';
 import { productRepository, taxonomyRepository as repo } from './catalog.repository.js';
 import { toBrandResponse, toCategoryResponse } from './product.mapper.js';
 
-const DUP_CATEGORY = 'Tên danh mục đã tồn tại';
-const DUP_BRAND = 'Tên thương hiệu đã tồn tại';
+const DUP_CATEGORY = coded('CATEGORY_EXISTS', 'Tên danh mục đã tồn tại');
+const DUP_BRAND = coded('BRAND_EXISTS', 'Tên thương hiệu đã tồn tại');
 
 async function guardDuplicate<T>(message: string, work: () => Promise<T>): Promise<T> {
   try {
@@ -45,12 +46,12 @@ export const taxonomyService = {
 
   async getCategory(id: number): Promise<Category> {
     const c = await repo.findCategory(id);
-    if (!c) throw new NotFoundError('Không tìm thấy danh mục');
+    if (!c) throw new NotFoundError(coded('CATEGORY_NOT_FOUND', 'Không tìm thấy danh mục'));
     return c;
   },
   async getBrand(id: number): Promise<Brand> {
     const b = await repo.findBrand(id);
-    if (!b) throw new NotFoundError('Không tìm thấy thương hiệu');
+    if (!b) throw new NotFoundError(coded('BRAND_NOT_FOUND', 'Không tìm thấy thương hiệu'));
     return b;
   },
 
@@ -73,7 +74,7 @@ export const taxonomyService = {
   async deleteCategory(id: number) {
     await this.getCategory(id);
     if (await productRepository.existsByCategory(id)) {
-      throw new ConflictError('Danh mục còn sản phẩm, không xóa được');
+      throw new ConflictError(coded('CATEGORY_IN_USE', 'Danh mục còn sản phẩm, không xóa được'));
     }
     await repo.deleteCategory(id);
   },
@@ -93,7 +94,7 @@ export const taxonomyService = {
   async deleteBrand(id: number) {
     await this.getBrand(id);
     if (await productRepository.existsByBrand(id)) {
-      throw new ConflictError('Thương hiệu còn sản phẩm, không xóa được');
+      throw new ConflictError(coded('BRAND_IN_USE', 'Thương hiệu còn sản phẩm, không xóa được'));
     }
     await repo.deleteBrand(id);
   },

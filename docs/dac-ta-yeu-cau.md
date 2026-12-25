@@ -225,6 +225,15 @@ Cài đặt (31/10/2026): trang quản trị "Mã giảm giá" (nhóm Bán hàng
 - Số đơn theo 5 trạng thái kèm tỷ lệ; 10 sản phẩm bán nhiều nhất trong đơn đã giao (số lượng, tiền hàng), bấm tên để mở trang sửa sản phẩm
 - Hiệu quả gợi ý: lượt hiện, lượt bấm, tỷ lệ bấm theo vị trí và theo nguồn, doanh thu từ gợi ý và tỷ lệ của nó trên tiền hàng (BR-45), kèm liên kết sang trang "Hiệu quả gợi ý"
 
+**US-27: Chuyển ngôn ngữ trang quản trị** *(bổ sung 25/12/2026)* Là admin, tôi muốn chuyển trang quản trị giữa tiếng Việt và tiếng Anh, để người không đọc được tiếng Việt cũng quản lý được cửa hàng. Tiêu chí chấp nhận:
+
+- Nút chọn chỉ có hình lá cờ, ở thanh trên cùng (bên trái công tắc sáng/tối) và ở trang đăng nhập: hiện cờ của ngôn ngữ đang dùng kèm mũi tên; bấm vào thì sổ xuống cờ của mọi ngôn ngữ, cờ đang dùng ở trên cùng, các cờ khác ở dưới và mờ
+- Chọn cờ khác thì cả trang đổi chữ ngay, không tải lại trang, không mất chữ đang gõ; trình duyệt nhớ lựa chọn cho lần sau
+- Chưa chọn thì hiện tiếng Việt, kể cả khi trình duyệt để ngôn ngữ khác
+- Thông báo lỗi, tên và mô tả nhóm khách hàng, lý do hoàn tiền thất bại, tên mặc định của tài khoản quản trị (khi chưa đổi tên) cũng được dịch; dữ liệu đã nhập (tên sản phẩm, danh mục, thương hiệu, địa chỉ...) giữ nguyên
+- Tiền luôn là VNĐ, ngày luôn ghi ngày/tháng/năm; dấu ngăn hàng nghìn và thập phân theo ngôn ngữ (1.234,5 hoặc 1,234.5)
+- Chỉ trang quản trị có chức năng này, cửa hàng chỉ có tiếng Việt
+
 **US-04, US-05 (mở rộng): Hồ sơ cá nhân, đổi mật khẩu và quên mật khẩu** *(bổ sung 31/10/2026)* Là người dùng đã có tài khoản, tôi muốn sửa thông tin cá nhân, đổi mật khẩu và lấy lại mật khẩu khi quên, để tự quản lý tài khoản mà không cần nhờ quản trị viên. Tiêu chí chấp nhận:
 
 - Trang `/profile` (liên kết "Hồ sơ" ở thanh trên cùng, cả Khách hàng lẫn Quản trị viên): sửa họ tên (bắt buộc), giới tính, ngày sinh (phải trước hôm nay); email chỉ xem, không đổi được
@@ -235,7 +244,7 @@ Cài đặt (31/10/2026): trang quản trị "Mã giảm giá" (nhóm Bán hàng
 
 ---
 
-**Tổng cộng: 22 user story gốc, 100% có acceptance criteria. Bổ sung sau: US-23 (khảo sát lần đầu, tiêu chí chấp nhận ở Epic 6), US-24 (tặng mã theo nhóm khách hàng: tặng ngay và tự tặng cho khách mới vào nhóm), US-25 (hồ sơ nhóm khách hàng), US-26 (trang tổng quan của Quản trị viên); trang hiệu quả gợi ý là phần mở rộng của US-13, hồ sơ cá nhân, đổi mật khẩu và quên mật khẩu là phần mở rộng của US-04, US-05.**
+**Tổng cộng: 22 user story gốc, 100% có acceptance criteria. Bổ sung sau: US-23 (khảo sát lần đầu, tiêu chí chấp nhận ở Epic 6), US-24 (tặng mã theo nhóm khách hàng: tặng ngay và tự tặng cho khách mới vào nhóm), US-25 (hồ sơ nhóm khách hàng), US-26 (trang tổng quan của Quản trị viên), US-27 (chuyển ngôn ngữ trang quản trị); trang hiệu quả gợi ý là phần mở rộng của US-13, hồ sơ cá nhân, đổi mật khẩu và quên mật khẩu là phần mở rộng của US-04, US-05.**
 
 ## 2\. Business rules
 
@@ -409,7 +418,7 @@ Từ điển dữ liệu dưới đây suy trực tiếp từ Mục 1-2: mỗi c
 - **Tham chiếu:** ghi là "→ collection". MongoDB không có khóa ngoại; tầng ứng dụng bảo đảm tham chiếu đúng, ví dụ không cho xóa danh mục còn sản phẩm, xóa địa chỉ thì bỏ tham chiếu ở các đơn cũ.
 - **Nhúng hay tách:** dữ liệu luôn đọc, ghi cùng cha và có số lượng nhỏ thì nhúng vào cha (dòng đơn, hoàn tiền, ảnh sản phẩm, đáp án khảo sát). Dữ liệu được sửa độc lập hoặc tăng không giới hạn thì để collection riêng (biến thể, đánh giá, lượt xem).
 - **Bắt buộc:** "Có" là phải có giá trị; "null" là được để trống.
-- Các trường trạng thái lưu giá trị định danh tiếng Anh; nhãn tiếng Việt là việc của tầng giao diện.
+- Các trường trạng thái lưu giá trị định danh tiếng Anh; nhãn tiếng Việt, tiếng Anh là việc của tầng giao diện.
 - Chỉ mục khai trong model, backend tự đồng bộ với CSDL lúc khởi động.
 
 ### 3.1 Tài khoản — `account`
@@ -1352,7 +1361,7 @@ sequenceDiagram
 
 Component diagram vẽ hệ thống được **tách thành các thành phần kỹ thuật bên trong** (Express, React, FastAPI) — khác sequence diagram (Mục 9), vốn chỉ vẽ lời gọi cho 3 luồng cụ thể; component diagram vẽ toàn bộ cấu trúc module/phụ thuộc lẫn nhau, không gắn với một luồng nào riêng.
 
-**Cấu trúc bên trong backend Express** (`api/`, TypeScript) chia theo module nghiệp vụ (`auth`, `catalog`, `cart`, `order`, `payment`...), mỗi module theo lớp: Routes và Controller (REST API) → Service (nghiệp vụ, giao dịch) → Repository (Mongoose) → MongoDB. Phần dùng chung nằm ở `core/`: middleware xác thực JWT và phân quyền, kiểm tra dữ liệu vào bằng Zod, lỗi theo ProblemDetail (RFC 9457), giao dịch, gửi email. `clients/` gọi dịch vụ ngoài (FastAPI, VNPay), `jobs.ts` chạy việc định kỳ: hủy đơn quá hạn (BR-34), hoàn tiền (BR-28), tự tặng mã (BR-43).
+**Cấu trúc bên trong backend Express** (`api/`, TypeScript) chia theo module nghiệp vụ (`auth`, `catalog`, `cart`, `order`, `payment`...), mỗi module theo lớp: Routes và Controller (REST API) → Service (nghiệp vụ, giao dịch) → Repository (Mongoose) → MongoDB. Phần dùng chung nằm ở `core/`: middleware xác thực JWT và phân quyền, kiểm tra dữ liệu vào bằng Zod, lỗi theo ProblemDetail (RFC 9457) kèm mã để trang quản trị dịch (US-27), giao dịch, gửi email. `clients/` gọi dịch vụ ngoài (FastAPI, VNPay), `jobs.ts` chạy việc định kỳ: hủy đơn quá hạn (BR-34), hoàn tiền (BR-28), tự tặng mã (BR-43).
 
 **Cấu trúc bên trong FastAPI** (`ml-service/`) gồm Recommendation Module (US-12, US-13) và Segmentation Module (US-19, K-Means/RFM). Dịch vụ này làm việc theo 2 cách:
 

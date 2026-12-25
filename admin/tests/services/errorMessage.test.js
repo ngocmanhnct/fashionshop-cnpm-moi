@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { setLanguage } from '../../src/i18n';
 import { getErrorMessage, getFieldErrors } from '../../src/services/errorMessage';
 
 describe('errorMessage', () => {
@@ -16,5 +17,22 @@ describe('errorMessage', () => {
     const error = { response: { data: { errors: { email: 'Email không hợp lệ' } } } };
     expect(getFieldErrors(error)).toEqual({ email: 'Email không hợp lệ' });
     expect(getFieldErrors(new Error('x'))).toEqual({});
+  });
+
+  it('tiếng Anh: dịch theo mã lỗi, mã chưa có bản dịch thì giữ câu của backend', () => {
+    const taken = { detail: 'Mã SKU A1 đã được dùng cho biến thể khác', code: 'SKU_TAKEN' };
+    const response = (data) => ({ response: { data } });
+    expect(getErrorMessage(response(taken))).toBe(taken.detail);
+
+    setLanguage('en');
+    expect(getErrorMessage(response({ ...taken, params: { sku: 'A1' } }))).toBe(
+      'SKU A1 is already used by another variant'
+    );
+    expect(getErrorMessage(response({ detail: 'Lỗi mới', code: 'LOI_MOI' }))).toBe('Lỗi mới');
+    const errors = { name: 'Tên không được để trống', note: 'Lỗi mới' };
+    expect(getFieldErrors(response({ errors, errorCodes: { name: 'NAME_REQUIRED' } }))).toEqual({
+      name: 'Enter a name',
+      note: 'Lỗi mới',
+    });
   });
 });

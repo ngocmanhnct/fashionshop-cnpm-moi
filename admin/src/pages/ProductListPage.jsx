@@ -4,28 +4,35 @@ import DetailTrigger from '../components/DetailTrigger';
 import Pagination from '../components/Pagination';
 import ProductDetailModal from '../components/ProductDetailModal';
 import RowAction from '../components/RowAction';
+import SearchForm from '../components/SearchForm';
+import SearchSelect from '../components/SearchSelect';
 import { useConfirm } from '../hooks/useConfirm';
 import { useToast } from '../hooks/useToast';
-import { getCategories } from '../services/catalogApi';
+import { t } from '../i18n';
+import { getBrands, getCategories } from '../services/catalogApi';
 import { getErrorMessage } from '../services/errorMessage';
 import { formatPriceRange } from '../services/format';
 import { rowNumber } from '../services/paging';
 import { deleteProduct, searchProducts } from '../services/productAdminApi';
 import { imageUrl } from '../services/shopUrl';
 
+const DEFAULT_FILTERS = { keyword: '', categoryId: '', brandId: '', includeDeleted: false };
+
 function ProductListPage() {
   const confirm = useConfirm();
   const showToast = useToast();
   const [categories, setCategories] = useState([]);
-  const [filters, setFilters] = useState({ keyword: '', categoryId: '', includeDeleted: false });
+  const [brands, setBrands] = useState([]);
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [page, setPage] = useState(0);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
 
+  // Tải riêng từng danh sách: một cái lỗi thì ô lọc kia vẫn dùng được.
   useEffect(() => {
-    getCategories()
-      .then(setCategories)
-      .catch((err) => setError(getErrorMessage(err)));
+    const showError = (err) => setError(getErrorMessage(err));
+    getCategories().then(setCategories).catch(showError);
+    getBrands().then(setBrands).catch(showError);
   }, []);
 
   // Bấm lọc/chuyển trang nhanh: chỉ nhận kết quả của lần tải mới nhất, tải được thì xóa lỗi cũ.
@@ -54,22 +61,28 @@ function ProductListPage() {
     setFilters({
       keyword: form.get('keyword').trim(),
       categoryId: form.get('categoryId'),
+      brandId: form.get('brandId'),
       includeDeleted: form.get('includeDeleted') === 'true',
     });
   };
 
+  const handleReset = () => {
+    setPage(0);
+    setFilters(DEFAULT_FILTERS);
+  };
+
   const handleDelete = async (product) => {
     const accepted = await confirm({
-      title: `Ngừng bán sản phẩm "${product.name}"?`,
-      message: 'Mã SKU của nó sẽ được giải phóng.',
-      confirmLabel: 'Ngừng bán',
+      title: t('product.stopQuestion', { name: product.name }),
+      message: t('product.stopNote'),
+      confirmLabel: t('product.discontinued'),
       danger: true,
     });
     if (!accepted) return;
     setError('');
     try {
       await deleteProduct(product.id);
-      showToast(`Đã ngừng bán "${product.name}"`);
+      showToast(t('product.stopped', { name: product.name }));
       load();
     } catch (err) {
       setError(getErrorMessage(err));
@@ -78,42 +91,43 @@ function ProductListPage() {
 
   return (
     <div>
-      <h1 className="visually-hidden">Sản phẩm</h1>
+      <h1 className="visually-hidden">{t('product.products')}</h1>
 
       <div className="list-toolbar">
-        <form className="inline-form" onSubmit={handleSearch}>
+        <SearchForm onSubmit={handleSearch} onReset={handleReset}>
           <input
             name="keyword"
-            aria-label="Tìm sản phẩm theo tên"
-            placeholder="Tìm theo tên"
+            aria-label={t('product.search')}
+            placeholder={t('common.searchByName')}
             defaultValue={filters.keyword}
           />
-          <select
+          <SearchSelect
             name="categoryId"
-            aria-label="Lọc theo danh mục"
+            label={t('product.filterCategory')}
+            allLabel={t('product.allCategories')}
+            options={categories}
             defaultValue={filters.categoryId}
-          >
-            <option value="">Tất cả danh mục</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-          <select
+          />
+          <SearchSelect
+            name="brandId"
+            label={t('product.filterBrand')}
+            allLabel={t('product.allBrands')}
+            options={brands}
+            defaultValue={filters.brandId}
+          />
+          <SearchSelect
             name="includeDeleted"
-            aria-label="Lọc theo tình trạng bán"
-            defaultValue={String(filters.includeDeleted)}
-          >
-            <option value="false">Đang bán</option>
-            <option value="true">Gồm cả ngừng bán</option>
-          </select>
-          <button type="submit" className="btn btn-ghost">
-            Tìm kiếm
-          </button>
-        </form>
+            label={t('product.filterSale')}
+            options={[
+              { id: 'false', name: t('product.onSale') },
+              { id: 'true', name: t('product.withDiscontinued') },
+            ]}
+            defaultValue={filters.includeDeleted}
+            searchable={false}
+          />
+        </SearchForm>
         <Link to="/products/new" className="btn btn-primary">
-          + Thêm sản phẩm
+          {t('product.addNew')}
         </Link>
       </div>
 
@@ -124,14 +138,14 @@ function ProductListPage() {
           <table className="table">
             <thead>
               <tr>
-                <th className="stt">STT</th>
-                <th>Ảnh</th>
-                <th>Tên</th>
-                <th>Danh mục</th>
-                <th>Thương hiệu</th>
-                <th>Giá</th>
-                <th>Tồn kho</th>
-                <th className="actions">Thao tác</th>
+                <th className="stt">{t('common.index')}</th>
+                <th>{t('product.image')}</th>
+                <th>{t('common.name')}</th>
+                <th>{t('product.category')}</th>
+                <th>{t('product.brand')}</th>
+                <th>{t('product.price')}</th>
+                <th>{t('product.stock')}</th>
+                <th className="actions">{t('common.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -149,21 +163,25 @@ function ProductListPage() {
                     <DetailTrigger detail={ProductDetailModal} id={p.id}>
                       {p.name}
                     </DetailTrigger>
-                    {p.deleted && <span className="badge">Ngừng bán</span>}
+                    {p.deleted && <span className="badge">{t('product.discontinued')}</span>}
                   </td>
                   <td>{p.categoryName}</td>
                   <td>{p.brandName || '—'}</td>
                   <td>{formatPriceRange(p.minPrice, p.maxPrice)}</td>
                   <td>
-                    {p.totalStock} ({p.variantCount} biến thể)
+                    {t('product.stockCount', { count: p.variantCount, totalStock: p.totalStock })}
                   </td>
                   <td className="actions">
                     {!p.deleted && (
                       <>
-                        <RowAction icon="pencil" label="Sửa" to={`/products/${p.id}`} />
+                        <RowAction
+                          icon="pencil"
+                          label={t('common.edit')}
+                          to={`/products/${p.id}`}
+                        />
                         <RowAction
                           icon="trash"
-                          label="Xóa"
+                          label={t('common.delete')}
                           danger
                           onClick={() => handleDelete(p)}
                         />
@@ -175,7 +193,7 @@ function ProductListPage() {
               {result.content.length === 0 && (
                 <tr>
                   <td colSpan={8} className="muted">
-                    Không có sản phẩm nào.
+                    {t('product.empty')}
                   </td>
                 </tr>
               )}

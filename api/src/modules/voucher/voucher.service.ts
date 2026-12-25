@@ -1,3 +1,4 @@
+import { coded } from '../../core/http/error-codes.js';
 import { ConflictError, InvalidRequestError, NotFoundError } from '../../core/http/errors.js';
 import { type Page, pageOf } from '../../core/http/page.js';
 import { now } from '../../core/time/clock.js';
@@ -11,7 +12,7 @@ import type { VoucherRequest } from './voucher.schemas.js';
 /** Tổng thanh toán sau giảm giá không dưới mức này (BR-32). */
 export const MIN_ORDER_TOTAL = 5_000;
 export const MAX_PAGE_SIZE = 50;
-const DUPLICATE_CODE = 'Mã này đã có, hãy chọn mã khác';
+const DUPLICATE_CODE = coded('VOUCHER_EXISTS', 'Mã này đã có, hãy chọn mã khác');
 
 /** Kết quả kiểm tra mã cho 1 đơn. */
 export interface VoucherCheck {
@@ -83,20 +84,28 @@ export type VoucherResponse = ReturnType<typeof toVoucherResponse>;
 
 function validate(r: VoucherRequest): void {
   if (r.discountType === 'PERCENT' && r.discountValue > 100) {
-    throw new InvalidRequestError('Giảm theo phần trăm chỉ từ 1 đến 100%');
+    throw new InvalidRequestError(
+      coded('VOUCHER_PERCENT_RANGE', 'Giảm theo phần trăm chỉ từ 1 đến 100%')
+    );
   }
   if (r.discountType === 'FIXED' && r.maxDiscountAmount != null) {
-    throw new InvalidRequestError('Trần giảm chỉ dùng cho mã giảm theo phần trăm');
+    throw new InvalidRequestError(
+      coded('VOUCHER_CAP_ONLY_PERCENT', 'Trần giảm chỉ dùng cho mã giảm theo phần trăm')
+    );
   }
   if (r.validUntil <= r.validFrom) {
-    throw new InvalidRequestError('Thời điểm hết hạn phải sau thời điểm bắt đầu');
+    throw new InvalidRequestError(
+      coded('VOUCHER_END_BEFORE_START', 'Thời điểm hết hạn phải sau thời điểm bắt đầu')
+    );
   }
   if (
     r.usageLimitTotal != null &&
     r.usageLimitPerAccount != null &&
     r.usageLimitPerAccount > r.usageLimitTotal
   ) {
-    throw new InvalidRequestError('Lượt dùng mỗi khách không được nhiều hơn tổng lượt dùng');
+    throw new InvalidRequestError(
+      coded('VOUCHER_EACH_OVER_TOTAL', 'Lượt dùng mỗi khách không được nhiều hơn tổng lượt dùng')
+    );
   }
 }
 
@@ -115,7 +124,7 @@ function configOf(r: VoucherRequest) {
 
 async function get(id: number): Promise<Voucher> {
   const v = await voucherRepository.findById(id);
-  if (!v) throw new NotFoundError('Không tìm thấy mã giảm giá');
+  if (!v) throw new NotFoundError(coded('VOUCHER_NOT_FOUND', 'Không tìm thấy mã giảm giá'));
   return v;
 }
 
@@ -147,10 +156,17 @@ async function problemOf(v: Voucher, accountId: number, subtotal: number): Promi
 export const voucherService = {
   async list(keyword: string | null, page: number, size: number): Promise<Page<VoucherResponse>> {
     if (page < 0 || size < 1 || size > MAX_PAGE_SIZE) {
-      throw new InvalidRequestError(`Trang bắt đầu từ 0, mỗi trang từ 1 đến ${MAX_PAGE_SIZE} mã`);
+      throw new InvalidRequestError(`Trang bắt đầu từ 0, mỗi trang từ 1 đến ${MAX_PAGE_SIZE} mã`, {
+        code: 'PAGE_RANGE',
+        params: { max: MAX_PAGE_SIZE },
+      });
     }
     const term = (keyword ?? '').trim();
-    if (term.length > 50) throw new InvalidRequestError('Từ khóa tối đa 50 ký tự');
+    if (term.length > 50)
+      throw new InvalidRequestError('Từ khóa tối đa 50 ký tự', {
+        code: 'KEYWORD_TOO_LONG',
+        params: { max: 50 },
+      });
     const { rows, total } = await voucherRepository.search(term, page * size, size);
     const at = now();
     return pageOf(
@@ -194,7 +210,9 @@ export const voucherService = {
     const code = normalizeCode(request.code);
     if (code !== voucher.code) {
       if (voucher.usedCount > 0) {
-        throw new ConflictError('Mã đã có người dùng nên không đổi được chuỗi mã');
+        throw new ConflictError(
+          coded('VOUCHER_CODE_LOCKED', 'Mã đã có người dùng nên không đổi được chuỗi mã')
+        );
       }
       if (await voucherRepository.existsByCode(code, id)) throw new ConflictError(DUPLICATE_CODE);
     }

@@ -5,10 +5,12 @@ import DetailTrigger from '../components/DetailTrigger';
 import Icon from '../components/Icon';
 import ProductDetailModal from '../components/ProductDetailModal';
 import RevenueChart from '../components/RevenueChart';
+import SearchSelect from '../components/SearchSelect';
 import StatTile from '../components/StatTile';
 import StatusDonut from '../components/StatusDonut';
 import Trend from '../components/Trend';
 import { useApiData } from '../hooks/useApiData';
+import { t } from '../i18n';
 import { getDashboard } from '../services/dashboardApi';
 import { getErrorMessage } from '../services/errorMessage';
 import { formatDay, formatNumber, formatPercent, formatPrice } from '../services/format';
@@ -67,11 +69,11 @@ function DashboardPage() {
   const handleSubmit = (event) => {
     event.preventDefault();
     if (!draft.from || !draft.to) {
-      setRangeError('Chọn đủ ngày bắt đầu và ngày kết thúc');
+      setRangeError(t('dashboard.rangeRequired'));
       return;
     }
     if (draft.from > draft.to) {
-      setRangeError('Ngày bắt đầu phải trước hoặc bằng ngày kết thúc');
+      setRangeError(t('dashboard.rangeOrder'));
       return;
     }
     applyRange(draft);
@@ -88,12 +90,12 @@ function DashboardPage() {
         <div>
           <h1>
             <Icon name="bars" size={34} />
-            Bảng điều khiển
+            {t('dashboard.title')}
           </h1>
-          <p>Tổng quan hoạt động kinh doanh của bạn</p>
+          <p>{t('dashboard.subtitle')}</p>
         </div>
-        <form className="dash-range" onSubmit={handleSubmit} aria-label="Khoảng thời gian">
-          <div className="dash-presets" role="group" aria-label="Chọn nhanh">
+        <form className="dash-range" onSubmit={handleSubmit} aria-label={t('common.period')}>
+          <div className="dash-presets" role="group" aria-label={t('dashboard.presets')}>
             {PRESETS.map((n) => (
               <button
                 key={n}
@@ -102,7 +104,7 @@ function DashboardPage() {
                 aria-pressed={activePreset === n}
                 onClick={() => applyRange(lastDays(n))}
               >
-                {n} ngày
+                {t('common.days', { count: n, n })}
               </button>
             ))}
           </div>
@@ -110,20 +112,20 @@ function DashboardPage() {
             <Icon name="calendar" />
             <input
               type="date"
-              aria-label="Từ ngày"
+              aria-label={t('dashboard.from')}
               value={draft.from}
               onChange={(event) => setDraft({ ...draft, from: event.target.value })}
             />
             <Icon name="arrowRight" size={16} />
             <input
               type="date"
-              aria-label="Đến ngày"
+              aria-label={t('dashboard.to')}
               value={draft.to}
               onChange={(event) => setDraft({ ...draft, to: event.target.value })}
             />
           </div>
           <button type="submit" className="btn btn-primary">
-            Xem
+            {t('dashboard.apply')}
           </button>
         </form>
       </div>
@@ -134,13 +136,13 @@ function DashboardPage() {
       )}
       {error && (
         <div className="alert alert-error">
-          <p>{getErrorMessage(error, 'Không tải được bảng điều khiển')}</p>
+          <p>{getErrorMessage(error, t('dashboard.loadError'))}</p>
           <button type="button" className="btn btn-ghost" onClick={reload}>
-            Thử lại
+            {t('common.retry')}
           </button>
         </div>
       )}
-      {!result && loading && <p className="muted">Đang tải số liệu...</p>}
+      {!result && loading && <p className="muted">{t('dashboard.loading')}</p>}
       {result && <DashboardContent result={result} previous={data && previous} />}
     </div>
   );
@@ -155,47 +157,50 @@ function DashboardContent({ result, previous }) {
         <StatTile
           className="is-hero"
           icon="bag"
-          label="Doanh thu"
+          label={t('common.revenue')}
           value={formatPrice(summary.revenue)}
           trend={<Trend current={summary.revenue} previous={before?.revenue} />}
-          note={`${formatNumber(summary.deliveredOrders)} đơn đã giao`}
+          note={t('dashboard.deliveredCount', {
+            count: summary.deliveredOrders,
+            n: formatNumber(summary.deliveredOrders),
+          })}
           art={<GrowthArt />}
         />
         <StatTile
           icon="box"
           tone="green"
-          label="Giá trị đơn trung bình"
+          label={t('dashboard.averageOrder')}
           value={summary.averageOrderValue == null ? '–' : formatPrice(summary.averageOrderValue)}
           trend={
             summary.averageOrderValue != null && (
               <Trend current={summary.averageOrderValue} previous={before?.averageOrderValue} />
             )
           }
-          note="Doanh thu chia số đơn đã giao"
+          note={t('dashboard.averageOrderNote')}
         />
         <StatTile
           icon="cart"
           tone="blue"
-          label="Đơn đặt"
+          label={t('dashboard.placed')}
           value={formatNumber(summary.orders)}
           trend={<Trend current={summary.orders} previous={before?.orders} />}
-          note="Mọi trạng thái, kể cả đã hủy"
+          note={t('dashboard.placedNote')}
         />
         <StatTile
           icon="user"
           tone="red"
-          label="Khách hàng mới"
+          label={t('dashboard.newCustomers')}
           value={formatNumber(summary.newCustomers)}
           trend={<Trend current={summary.newCustomers} previous={before?.newCustomers} />}
-          note="Tài khoản đăng ký trong khoảng"
+          note={t('dashboard.newCustomersNote')}
         />
       </dl>
       <RevenueSection key={`${result.from}_${result.to}`} result={result} />
       <div className="dash-orders">
         <section className="checkout-section">
-          <SectionTitle icon="receipt">Đơn hàng theo trạng thái</SectionTitle>
+          <SectionTitle icon="receipt">{t('dashboard.byStatus')}</SectionTitle>
           {summary.orders === 0 ? (
-            <p className="muted">Chưa có đơn đặt trong khoảng này.</p>
+            <p className="muted">{t('dashboard.noOrders')}</p>
           ) : (
             <StatusDonut
               rows={result.ordersByStatus}
@@ -205,7 +210,7 @@ function DashboardContent({ result, previous }) {
           )}
         </section>
         <section className="checkout-section">
-          <SectionTitle icon="box">Sản phẩm bán chạy</SectionTitle>
+          <SectionTitle icon="box">{t('dashboard.topProducts')}</SectionTitle>
           <TopProducts products={result.topProducts} />
         </section>
       </div>
@@ -244,25 +249,24 @@ function RevenueSection({ result }) {
   return (
     <section className="checkout-section">
       <div className="dash-section-head">
-        <SectionTitle icon="chart">Doanh thu theo ngày</SectionTitle>
+        <SectionTitle icon="chart">{t('dashboard.revenueByDay')}</SectionTitle>
         {shorter.length > 0 && (
-          <select
-            aria-label="Số ngày trên biểu đồ"
-            value={visible}
-            onChange={(event) => setVisible(Number(event.target.value))}
-          >
-            {[...shorter, days.length].map((n) => (
-              <option key={n} value={n}>
-                {n} ngày
-              </option>
-            ))}
-          </select>
+          <SearchSelect
+            label={t('dashboard.chartDays')}
+            options={[...shorter, days.length].map((n) => ({
+              id: n,
+              name: t('common.days', { count: n, n }),
+            }))}
+            defaultValue={visible}
+            onChange={(id) => setVisible(Number(id))}
+            searchable={false}
+          />
         )}
       </div>
       <p className="muted dash-subtitle">
         {summary.deliveredOrders === 0
-          ? 'Chưa có đơn đã giao trong khoảng này.'
-          : `Từ ${formatDay(result.from)} đến ${formatDay(result.to)}, theo ngày đặt. Chỉ tính đơn đã giao, gồm phí vận chuyển và đã trừ giảm giá.`}
+          ? t('dashboard.noDelivered')
+          : t('dashboard.revenueNote', { from: formatDay(result.from), to: formatDay(result.to) })}
       </p>
       <RevenueChart key={visible} days={days.slice(-visible)} />
     </section>
@@ -273,7 +277,7 @@ function TopProducts({ products }) {
   if (products.length === 0) {
     return (
       <>
-        <p className="muted dash-subtitle">Chưa có đơn đã giao trong khoảng này.</p>
+        <p className="muted dash-subtitle">{t('dashboard.noDelivered')}</p>
         <BagIllustration />
       </>
     );
@@ -283,10 +287,10 @@ function TopProducts({ products }) {
       <table className="table dash-top-table">
         <thead>
           <tr>
-            <th className="stt">STT</th>
-            <th>Sản phẩm</th>
-            <th>Đã bán</th>
-            <th>Doanh thu</th>
+            <th className="stt">{t('common.index')}</th>
+            <th>{t('product.product')}</th>
+            <th>{t('dashboard.sold')}</th>
+            <th>{t('common.revenue')}</th>
           </tr>
         </thead>
         <tbody>
@@ -304,7 +308,7 @@ function TopProducts({ products }) {
           ))}
         </tbody>
       </table>
-      <p className="muted small">Theo số lượng trong đơn đã giao, tiền hàng chưa trừ giảm giá.</p>
+      <p className="muted small">{t('dashboard.topProductsNote')}</p>
     </div>
   );
 }
@@ -314,59 +318,67 @@ function RecommendationSection({ recommendations, previousCtr, summary }) {
   return (
     <section className="checkout-section dash-recommendations">
       <div className="dash-section-head">
-        <SectionTitle icon="star">Hiệu quả gợi ý</SectionTitle>
+        <SectionTitle icon="star">{t('recommendation.title')}</SectionTitle>
         <Link to="/recommendations">
-          Xem chi tiết
+          {t('common.viewDetails')}
           <Icon name="arrowRight" size={16} />
         </Link>
       </div>
       <dl className="stat-tiles dash-tinted">
-        <StatTile icon="eye" label="Lượt hiện gợi ý" value={formatNumber(total.shown)} />
-        <StatTile icon="bag" tone="blue" label="Lượt bấm" value={formatNumber(total.clicked)} />
+        <StatTile
+          icon="eye"
+          label={t('recommendation.shownTitle')}
+          value={formatNumber(total.shown)}
+        />
+        <StatTile
+          icon="bag"
+          tone="blue"
+          label={t('recommendation.clicks')}
+          value={formatNumber(total.clicked)}
+        />
         <StatTile
           icon="percent"
           tone="green"
-          label="Tỷ lệ bấm"
+          label={t('recommendation.ctr')}
           value={formatPercent(total.ctr)}
           trend={total.ctr != null && <Trend current={total.ctr} previous={previousCtr} asPoints />}
-          note="Lượt bấm chia lượt hiện"
+          note={t('recommendation.ctrNote')}
         />
         <StatTile
           icon="star"
           tone="orange"
-          label="Doanh thu từ gợi ý"
+          label={t('recommendation.revenue')}
           value={formatPrice(summary.recommendedRevenue)}
           note={
             summary.recommendedShare == null
-              ? 'Chưa có tiền hàng đã giao'
-              : `${formatPercent(summary.recommendedShare)} tiền hàng đã giao`
+              ? t('recommendation.noRevenue')
+              : t('recommendation.revenueShare', {
+                  percent: formatPercent(summary.recommendedShare),
+                })
           }
         />
       </dl>
       {total.shown === 0 ? (
-        <p className="muted">Chưa có lượt hiện gợi ý nào trong khoảng này.</p>
+        <p className="muted">{t('recommendation.empty')}</p>
       ) : (
         <div className="profile-panels">
           <CtrTable
             icon="bars"
-            title="Theo vị trí"
-            column="Vị trí"
+            title={t('recommendation.byPlacement')}
+            column={t('recommendation.placementTitle')}
             rows={recommendations.byPlacement}
             labelOf={(row) => PLACEMENT_LABELS[row.placement] ?? row.placement}
           />
           <CtrTable
             icon="users"
-            title="Theo nguồn"
-            column="Nguồn"
+            title={t('recommendation.bySource')}
+            column={t('recommendation.sourceTitle')}
             rows={recommendations.bySource}
             labelOf={(row) => SOURCE_LABELS[row.source] ?? row.source}
           />
         </div>
       )}
-      <p className="muted small">
-        Doanh thu từ gợi ý: tiền hàng của sản phẩm khách đã bấm trong một khối gợi ý trong 7 ngày
-        trước khi đặt đơn (chỉ đơn đã giao).
-      </p>
+      <p className="muted small">{t('recommendation.revenueNote')}</p>
     </section>
   );
 }
@@ -382,9 +394,9 @@ function CtrTable({ icon, title, column, rows, labelOf }) {
         <thead>
           <tr>
             <th>{column}</th>
-            <th>Hiện</th>
-            <th>Bấm</th>
-            <th>Tỷ lệ</th>
+            <th>{t('recommendation.shownShort')}</th>
+            <th>{t('recommendation.clickedShort')}</th>
+            <th>{t('recommendation.rateShort')}</th>
           </tr>
         </thead>
         <tbody>

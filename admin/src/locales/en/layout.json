@@ -1,0 +1,26 @@
+{
+  "language": "Language: {{name}}",
+  "breadcrumb": "Location in the admin site",
+  "skipMenu": "Skip menu",
+  "openMenu": "Open menu",
+  "collapseMenu": "Collapse menu",
+  "expandMenu": "Expand menu",
+  "sections": "Admin sections",
+  "closeMenu": "Close menu",
+  "sidebar": "Admin menu",
+  "darkTheme": "Dark theme",
+  "themeTitle": "Switch between light and dark",
+  "backHome": "Back to dashboard",
+  "notFoundNote": "This link no longer exists or was mistyped.",
+  "notFound": "Page not found",
+  "menu": {
+    "performance": "Performance",
+    "recommendations": "Recommendations",
+    "segmentsShort": "Segments",
+    "segments": "Customer segments",
+    "list": "List",
+    "sales": "Sales",
+    "store": "Store",
+    "overview": "Overview"
+  }
+}

@@ -3,6 +3,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { env } from '../../config/env.js';
 import { expirationSeconds, issueToken } from '../../core/auth/jwt.js';
 import { afterCommit, withTransaction } from '../../core/db/transaction.js';
+import { coded } from '../../core/http/error-codes.js';
 import {
   AppError,
   ConflictError,
@@ -73,7 +74,7 @@ function sha256(token: string): string {
 
 async function findAccount(accountId: number): Promise<Account> {
   const account = await accountRepository.findById(accountId);
-  if (!account) throw new NotFoundError('Không tìm thấy tài khoản');
+  if (!account) throw new NotFoundError(coded('ACCOUNT_NOT_FOUND', 'Không tìm thấy tài khoản'));
   return account;
 }
 
@@ -113,7 +114,7 @@ export const authService = {
       recorded = true;
       if (!account || !matches) {
         attempts.recordFailure(email);
-        throw new AppError(401, 'Email hoặc mật khẩu không đúng');
+        throw new AppError(401, coded('LOGIN_FAILED', 'Email hoặc mật khẩu không đúng'));
       }
       attempts.recordSuccess(email);
       return toAuthResponse(account);
@@ -134,7 +135,7 @@ export const authService = {
       gender: request.gender ?? null,
       birthdate: request.birthdate ?? null,
     });
-    if (!updated) throw new NotFoundError('Không tìm thấy tài khoản');
+    if (!updated) throw new NotFoundError(coded('ACCOUNT_NOT_FOUND', 'Không tìm thấy tài khoản'));
     return toAccountResponse(updated);
   },
 
@@ -151,11 +152,15 @@ export const authService = {
       recorded = true;
       if (!matches) {
         attempts.recordFailure(account.email);
-        throw new InvalidRequestError('Mật khẩu hiện tại không đúng');
+        throw new InvalidRequestError(
+          coded('CURRENT_PASSWORD_WRONG', 'Mật khẩu hiện tại không đúng')
+        );
       }
       attempts.recordSuccess(account.email);
       if (request.newPassword === request.currentPassword) {
-        throw new InvalidRequestError('Mật khẩu mới phải khác mật khẩu hiện tại');
+        throw new InvalidRequestError(
+          coded('PASSWORD_UNCHANGED', 'Mật khẩu mới phải khác mật khẩu hiện tại')
+        );
       }
       const passwordHash = await hashPassword(request.newPassword);
       await withTransaction(async () => {

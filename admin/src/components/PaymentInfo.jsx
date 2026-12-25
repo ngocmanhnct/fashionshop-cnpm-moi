@@ -1,3 +1,5 @@
+import { Trans } from 'react-i18next';
+import { fromServer, t } from '../i18n';
 import { formatPrice } from '../services/format';
 import {
   formatDateTime,
@@ -14,25 +16,42 @@ function PaymentInfo({ order, children }) {
   if (order.paymentMethod !== 'ONLINE' && !order.refund) return null;
   return (
     <section className="checkout-section">
-      <h2>Thanh toán VNPay</h2>
+      <h2>{t('payment.vnpay')}</h2>
       <p>
         {PAYMENT_STATUS_LABELS[order.paymentStatus]}
-        {order.paidAt && <span className="muted small"> · lúc {formatDateTime(order.paidAt)}</span>}
+        {order.paidAt && (
+          <span className="muted small">
+            {' '}
+            {t('payment.paidAt', { paidAt: formatDateTime(order.paidAt) })}
+          </span>
+        )}
       </p>
       {order.paymentDeadline && (
         <p className="muted small">
-          Hãy thanh toán trước {formatDateTime(order.paymentDeadline)}, quá hạn đơn sẽ tự hủy.
+          {t('payment.deadline', { paymentDeadline: formatDateTime(order.paymentDeadline) })}
         </p>
       )}
       {order.refund && (
         <div className={`refund-box refund-${order.refund.status.toLowerCase()}`}>
           <p>
-            <strong>{REFUND_STATUS_LABELS[order.refund.status]}</strong>:{' '}
-            {formatPrice(order.refund.amount)} về tài khoản đã thanh toán
+            <Trans
+              i18nKey="payment.refund"
+              values={{
+                status: REFUND_STATUS_LABELS[order.refund.status],
+                amount: formatPrice(order.refund.amount),
+              }}
+              components={{ b: <strong /> }}
+            />
             {order.refund.completedAt && ` · ${formatDateTime(order.refund.completedAt)}`}
           </p>
           {order.refund.failureReason && (
-            <p className="muted small">{order.refund.failureReason}</p>
+            <p className="muted small">
+              {fromServer(
+                `error.${order.refund.failureCode}`,
+                order.refund.failureReason,
+                order.refund.failureParams
+              )}
+            </p>
           )}
         </div>
       )}

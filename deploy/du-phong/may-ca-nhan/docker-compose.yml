@@ -95,7 +95,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
-      # Lần chạy đầu với CSDL rỗng nạp 4.212 sản phẩm mẫu H&M (vài phút).
+      # Lần chạy đầu với CSDL rỗng nạp 8.712 sản phẩm mẫu trước khi nhận request.
       start_period: 300s
 
   frontend:
