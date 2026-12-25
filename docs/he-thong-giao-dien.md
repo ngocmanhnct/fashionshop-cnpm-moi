@@ -103,8 +103,15 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
   cho ô nhập, ô chọn và bảng nằm trong khối khác. Khối cần nổi nhất trang dùng `--deep-gradient` (tím than
   sang tím chàm): ô mở đầu, lời mời khảo sát, đầu thẻ khảo sát, trang 404, đầu vé ưu đãi, ô doanh thu.
 - **Trang tài khoản** (`components/AccountLayout.jsx`): hồ sơ, đơn hàng, địa chỉ, yêu thích, ưu đãi dùng
-  chung menu bên trái; dưới 960px menu thành 1 hàng vuốt ngang. Tên mục cố ý khác các liên kết trên thanh
-  trên cùng.
+  chung menu bên trái, dưới menu là khối mời mua sắm; dưới 960px menu thành 1 hàng vuốt ngang, khối mời ẩn đi.
+  Tên mục cố ý khác các liên kết trên thanh trên cùng.
+- **Đơn hàng của tôi** (`pages/OrdersPage.jsx`): ô tiêu đề có hình vẽ (`OrderArt.jsx`), hàng thẻ lọc kèm số đơn
+  (`services/orderTabs.js`, lưu ở `?tab=`), danh sách đơn (`OrderCard.jsx`: bấm vào hàng để mở, đóng ảnh sản
+  phẩm đã mua; đơn đầu trang mở sẵn), chuyển trang bằng nút số (`PageNumbers.jsx`). Thẻ có số lượng bằng 0 thì
+  ẩn, trừ "Tất cả" và thẻ đang xem. "Chờ đánh giá" đếm theo sản phẩm, không theo đơn.
+- **Chi tiết đơn hàng** (`pages/OrderDetailPage.jsx`): tiến trình đơn (`OrderTimeline.jsx`; chỉ mốc đặt hàng và
+  mốc hiện tại có giờ vì CSDL không lưu giờ từng lần đổi trạng thái), sản phẩm bên trái, giao hàng, thanh toán,
+  tổng chi phí bên phải (`OrderContent.jsx`), thanh nút hủy đơn, thanh toán ở cuối; dưới 1160px xếp 1 cột.
 - **Đăng nhập, đăng ký, quên mật khẩu** (`components/AuthLayout.jsx`): trọn màn hình, không có
   đầu trang và chân trang (bấm tên cửa hàng để về trang chủ); ảnh người mẫu (`public/anh-dang-nhap/`), khẩu hiệu bên trái, thẻ form bên phải; dưới 1200px chỉ
   còn thẻ form. Ô nhập `AuthField.jsx` có biểu tượng, nhãn nằm trong ô và thu nhỏ lên trên khi có chữ, nút

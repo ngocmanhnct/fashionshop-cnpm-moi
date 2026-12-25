@@ -32,12 +32,14 @@ test.describe('Đặt hàng', () => {
     await expect(page.getByRole('status')).toContainText('Đặt hàng thành công!');
     await expect(page).toHaveURL(/\/orders\/\d+$/);
     const orderId = Number(page.url().split('/').pop());
-    await expect(page.getByRole('heading', { name: `Đơn #${orderId}` })).toBeVisible();
-    await expect(page.locator('.order-card-head .status')).toHaveText('Chờ xử lý');
+    await expect(
+      page.getByRole('heading', { name: `Chi tiết đơn hàng #${orderId}` })
+    ).toBeVisible();
+    await expect(page.locator('.order-head .status')).toHaveText('Chờ xử lý');
 
     // Đơn có trong "Đơn hàng của tôi", giỏ hàng đã trống.
     await page.getByRole('link', { name: 'Đơn hàng', exact: true }).click();
-    await expect(page.getByRole('link', { name: new RegExp(`^Đơn #${orderId}\\b`) })).toBeVisible();
+    await expect(page.getByRole('button', { name: `Đơn #${orderId}`, exact: true })).toBeVisible();
     await expect(page.locator('.cart-badge')).toHaveCount(0);
 
     const order = await getOrder(request, customer, orderId);

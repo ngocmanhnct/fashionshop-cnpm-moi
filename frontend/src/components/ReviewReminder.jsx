@@ -15,7 +15,7 @@ function ReviewReminder() {
   if (!data?.total) return null;
   const first = data.items[0];
   return (
-    <Link to="/orders#cho-danh-gia" className="offers-banner review-reminder">
+    <Link to="/orders?tab=review" className="offers-banner review-reminder">
       <Icon name="star" size={24} />
       <span className="offers-banner-text">
         <strong>Bạn có {data.total} sản phẩm đã nhận chờ đánh giá</strong>

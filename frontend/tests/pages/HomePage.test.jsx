@@ -142,7 +142,7 @@ describe('HomePage', () => {
     });
     renderWithContext(<HomePage />, { auth: authValue({ user: users.CUSTOMER }) });
     const banner = await screen.findByRole('link', { name: /3 sản phẩm đã nhận chờ đánh giá/ });
-    expect(banner).toHaveAttribute('href', '/orders#cho-danh-gia');
+    expect(banner).toHaveAttribute('href', '/orders?tab=review');
     expect(banner).toHaveTextContent('Giày A và 2 sản phẩm khác');
   });
 

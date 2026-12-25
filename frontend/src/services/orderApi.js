@@ -29,9 +29,19 @@ export function placeOrder({
     .then((res) => res.data);
 }
 
-/** Một trang đơn hàng, mới nhất trước (PageResponse). */
-export function listOrders(page = 0, size = 10) {
-  return apiClient.get(BASE, { params: { page, size } }).then((res) => res.data);
+/**
+ * Một trang đơn hàng, mới nhất trước (PageResponse), mỗi đơn kèm ảnh vài sản phẩm đầu (thumbnails).
+ * statuses là các trạng thái cần lấy, bỏ trống là tất cả.
+ */
+export function listOrders(page = 0, size = 10, statuses = []) {
+  const params = { page, size };
+  if (statuses.length > 0) params.status = statuses.join(',');
+  return apiClient.get(BASE, { params }).then((res) => res.data);
+}
+
+/** Số đơn theo từng trạng thái: { PENDING, PROCESSING, SHIPPING, DELIVERED, CANCELLED }. */
+export function getOrderCounts() {
+  return apiClient.get(`${BASE}/counts`).then((res) => res.data);
 }
 
 export function getOrder(id) {

@@ -1398,9 +1398,15 @@ textarea:disabled {
   align-items: start;
 }
 
-.account-side {
+.account-aside {
   position: sticky;
   top: calc(var(--header-height) + 16px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.account-side {
   padding: 20px 14px;
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -1470,6 +1476,30 @@ textarea:disabled {
 
 .account-side a.active {
   font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+/* Khối mời mua sắm dưới menu */
+.account-promo {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 20px 16px 24px;
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(170deg, var(--surface), var(--primary-soft) 70%);
+  text-align: center;
+}
+
+.account-promo-art {
+  width: 116px;
+}
+
+.account-promo p {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.5;
 }
 
 .account-content {
@@ -1487,8 +1517,16 @@ textarea:disabled {
   }
 
   /* Menu thành 1 hàng vuốt ngang */
-  .account-side {
+  .account-aside {
     position: static;
+    min-width: 0;
+  }
+
+  .account-promo {
+    display: none;
+  }
+
+  .account-side {
     margin: 0 -16px;
     padding: 0;
     border-radius: 0;
@@ -1513,6 +1551,10 @@ textarea:disabled {
     background: var(--surface);
     box-shadow: var(--shadow-soft);
     font-size: 0.9rem;
+  }
+
+  .account-side a.active {
+    box-shadow: none;
   }
 }
 
@@ -3384,44 +3426,853 @@ body:has(.auth-layout) .toast {
   margin: 2px 0 0;
 }
 
+/* Đơn hàng của tôi (pages/OrdersPage.jsx) */
+.orders-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 112px;
+  margin-bottom: 20px;
+  padding: 14px 24px;
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(
+      circle at 88% 130%,
+      color-mix(in srgb, var(--primary) 20%, transparent) 0 230px,
+      transparent 231px
+    ),
+    linear-gradient(100deg, var(--primary-soft), var(--surface));
+  overflow: hidden;
+}
+
+.orders-hero h1 {
+  margin: 0 0 4px;
+  font-size: 1.7rem;
+}
+
+.orders-hero p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.orders-hero-bag {
+  flex: none;
+  width: 68px;
+}
+
+.orders-hero-box {
+  position: absolute;
+  right: 28px;
+  bottom: -8px;
+  width: 150px;
+}
+
+.art-front {
+  fill: var(--primary-fill);
+}
+
+.art-side {
+  fill: color-mix(in srgb, var(--primary-fill) 72%, var(--deep));
+}
+
+.art-shine {
+  fill: color-mix(in srgb, var(--on-primary) 16%, transparent);
+}
+
+.art-handle {
+  fill: none;
+  stroke: color-mix(in srgb, var(--primary-fill) 60%, var(--deep));
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.art-heart {
+  fill: var(--on-primary);
+}
+
+.art-spark {
+  fill: var(--primary);
+}
+
+.art-spark.is-warm {
+  fill: var(--star);
+}
+
+.art-ray {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.art-box-top {
+  fill: color-mix(in srgb, var(--warm-strong) 80%, var(--warm));
+}
+
+.art-box-left {
+  fill: var(--warm-strong);
+}
+
+.art-box-right {
+  fill: color-mix(in srgb, var(--warm-strong) 82%, var(--deep));
+}
+
+.art-box-tape {
+  fill: color-mix(in srgb, var(--warm-strong) 62%, var(--deep));
+}
+
+.order-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.order-tabs .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 11px;
+  font-size: 0.84rem;
+  text-decoration: none;
+}
+
+.order-tabs .chip[aria-current] {
+  border-color: var(--primary-fill);
+  background: var(--primary-fill);
+  color: var(--on-primary);
+}
+
+.order-tabs .chip:not([aria-current]) .icon-star {
+  color: var(--star);
+}
+
+.order-tabs .chip:not([aria-current]) .icon-checkCircle {
+  color: var(--success-text);
+}
+
+.order-tabs .chip:not([aria-current]) .icon-close {
+  color: var(--danger);
+}
+
 .order-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity var(--duration);
+}
+
+.order-list[aria-busy='true'] {
+  opacity: 0.55;
+}
+
+.order-card {
+  padding: 14px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  transition:
+    border-color var(--duration),
+    box-shadow var(--duration);
+}
+
+.order-card:hover {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+}
+
+.order-card.is-open {
+  padding: 18px 20px 20px;
+  border: 2px solid color-mix(in srgb, var(--primary) 45%, var(--border));
+  border-radius: var(--radius-lg);
+}
+
+.order-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.order-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius);
+  background: var(--primary-soft);
+}
+
+.order-mark svg {
+  width: 28px;
+}
+
+.order-id {
+  flex: 1;
+  min-width: 0;
+}
+
+.order-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* Phủ kín hàng: bấm chỗ nào cũng mở, đóng được; nút "Xem chi tiết" nằm trên lớp này */
+.order-toggle::after {
+  content: '';
+  position: absolute;
+  inset: -14px -20px;
+  border-radius: var(--radius);
+}
+
+.order-toggle:focus-visible {
+  outline: none;
+}
+
+.order-toggle:focus-visible::after {
+  outline: 2px solid var(--primary);
+}
+
+.order-row:hover .order-toggle {
+  color: var(--primary);
+}
+
+.order-id p {
+  margin: 0;
+}
+
+.order-sum {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  width: 150px;
+}
+
+.order-sum strong {
+  font-size: 1.05rem;
+}
+
+.order-card .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.order-card .status::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.order-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.order-row .order-more {
+  z-index: 1;
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+  color: var(--primary);
+}
+
+.order-detail {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+.order-thumbs {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.order-card {
-  display: block;
-  margin-bottom: 12px;
-  padding: 20px 24px;
-  color: inherit;
-  text-decoration: none;
-  background: var(--surface);
+.order-thumbs a,
+.order-thumb-more {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border: 1px solid var(--border);
   border-radius: var(--radius);
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.order-thumbs a:hover {
+  border-color: var(--primary);
+}
+
+.order-thumbs .product-image,
+.order-thumbs svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.order-thumb-more {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.order-total {
+  display: grid;
+  align-self: stretch;
+  align-content: center;
+  min-width: 170px;
+  margin: 0;
+  padding-left: 24px;
+  border-left: 1px solid color-mix(in srgb, var(--primary) 45%, var(--border));
+}
+
+.order-total strong {
+  color: var(--primary);
+  font-size: 1.3rem;
+}
+
+.page-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.page-numbers button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.page-numbers button:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.page-numbers button[aria-current] {
+  border-color: var(--primary-fill);
+  background: var(--primary-fill);
+  color: var(--on-primary);
+}
+
+.page-numbers button[aria-current]:hover {
+  color: var(--on-primary);
+}
+
+.page-numbers button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.page-numbers .is-prev .icon {
+  transform: rotate(90deg);
+}
+
+.page-numbers .is-next .icon {
+  transform: rotate(-90deg);
+}
+
+@media (max-width: 960px) {
+  /* Thẻ lọc thành 1 hàng vuốt ngang như menu tài khoản */
+  .order-tabs {
+    flex-wrap: nowrap;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .orders-hero {
+    gap: 14px;
+    padding: 14px 16px;
+  }
+
+  .orders-hero h1 {
+    font-size: 1.35rem;
+  }
+
+  .orders-hero-bag {
+    width: 52px;
+  }
+
+  .orders-hero-box {
+    display: none;
+  }
+
+  .order-card,
+  .order-card.is-open {
+    padding: 14px;
+  }
+
+  .order-row {
+    gap: 12px;
+  }
+
+  .order-toggle::after {
+    inset: -14px;
+  }
+
+  .order-id .order-date-label {
+    display: none;
+  }
+
+  .order-card:not(.is-open) .order-id p {
+    white-space: nowrap;
+  }
+
+  .order-sum {
+    justify-items: end;
+    width: auto;
+  }
+
+  /* Hẹp quá thì bỏ nút ở hàng, mở đơn ra mới thấy */
+  .order-row .order-more {
+    display: none;
+  }
+
+  .order-detail {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .order-thumbs {
+    flex-basis: 100%;
+  }
+
+  .order-total {
+    flex: 1;
+    min-width: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+/* Chi tiết đơn hàng (pages/OrderDetailPage.jsx) */
+.order-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.order-page > p {
+  margin: 0;
+}
+
+.order-back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  font-size: 0.92rem;
+}
+
+.order-back .icon {
+  transform: rotate(180deg);
+}
+
+.order-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.order-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.order-head-bag {
+  flex: none;
+  width: 54px;
+}
+
+.order-head h1 {
+  margin: 0 0 4px;
+  font-size: 1.7rem;
+}
+
+.order-head-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.order-head-times span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.order-head-times .icon {
+  color: var(--primary);
+}
+
+.order-head .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.order-panel {
+  padding: 20px 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
   box-shadow: var(--shadow-soft);
 }
 
-.order-card {
-  transition:
-    transform var(--duration) var(--ease-out),
-    box-shadow var(--duration);
-}
-
-.order-card:hover {
-  text-decoration: none;
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-card);
-}
-
-.order-card p {
-  margin: 8px 0;
-}
-
-.order-card-head {
+.order-panel h2 {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: 1.1rem;
+}
+
+.order-panel h2 .icon {
+  flex: none;
+  color: var(--primary);
+}
+
+.order-timeline {
+  display: flex;
+  margin: 0;
+  list-style: none;
+}
+
+.order-timeline li {
+  position: relative;
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  text-align: center;
+}
+
+/* Đoạn nối từ mốc trước tới mốc này */
+.order-timeline li + li::before {
+  content: '';
+  position: absolute;
+  top: 19px;
+  right: calc(50% + 28px);
+  left: calc(-50% + 28px);
+  height: 2px;
+  background: var(--border);
+}
+
+.order-timeline li.is-done::before,
+.order-timeline li.is-current::before {
+  background: var(--primary);
+}
+
+.order-step-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-muted);
+  color: var(--muted);
+}
+
+.is-done .order-step-mark {
+  border-color: var(--primary-fill);
+  background: var(--primary-fill);
+  color: var(--on-primary);
+}
+
+.is-current .order-step-mark {
+  border-color: var(--primary);
+  background: var(--surface);
+  color: var(--primary);
+}
+
+.order-timeline .step-cancelled::before {
+  background: var(--danger);
+}
+
+.step-cancelled .order-step-mark {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.order-timeline li > div {
+  display: grid;
+}
+
+.order-timeline strong {
+  font-weight: 600;
+}
+
+.order-timeline li:not(.is-done, .is-current) strong {
+  color: var(--muted);
+}
+
+.order-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.order-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.order-items {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+  list-style: none;
+}
+
+.order-items li {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto minmax(88px, auto);
+  gap: 0 16px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.order-items li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.order-items li > strong {
+  text-align: right;
+}
+
+.order-item-image {
+  display: grid;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.order-item-image .product-image,
+.order-item-image svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.order-item-name a {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.order-item-name a:hover {
+  color: var(--primary);
+}
+
+.order-item-name p {
+  margin: 2px 0 0;
+}
+
+.order-item-quantity {
+  min-width: 38px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  font-weight: 500;
+  text-align: center;
+}
+
+.order-items .order-item-review {
+  grid-column: 2 / -1;
+}
+
+.order-delivery {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+
+.order-delivery > div {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  column-gap: 12px;
+}
+
+.order-delivery .icon {
+  box-sizing: border-box;
+  grid-row: span 2;
+  width: 34px;
+  height: 34px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.order-delivery dt {
+  font-weight: 500;
+}
+
+.order-delivery dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.order-side .cart-summary-row {
+  align-items: center;
+  font-size: 0.92rem;
+}
+
+.order-side .cart-summary-row > :last-child {
+  text-align: right;
+}
+
+.order-side .order-grand-total {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.order-grand-total strong {
+  font-size: 1.35rem;
+}
+
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 12px;
+}
+
+.order-actions .btn {
+  min-width: 220px;
+}
+
+@media (max-width: 1160px) {
+  .order-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .order-head {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .order-head-bag {
+    display: none;
+  }
+
+  .order-head > div {
+    flex-basis: 100%;
+  }
+
+  .order-head h1 {
+    font-size: 1.35rem;
+  }
+
+  .order-panel {
+    padding: 16px;
+  }
+
+  /* Tiến trình xếp dọc */
+  .order-timeline {
+    display: grid;
+    gap: 18px;
+  }
+
+  .order-timeline li {
+    grid-template-columns: 40px minmax(0, 1fr);
+    justify-items: start;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+  }
+
+  .order-timeline li + li::before {
+    top: -18px;
+    right: auto;
+    left: 19px;
+    width: 2px;
+    height: 18px;
+  }
+
+  .order-items li {
+    grid-template-columns: 60px minmax(0, 1fr) auto;
+    gap: 6px 12px;
+  }
+
+  .order-item-image {
+    grid-row: span 2;
+    width: 60px;
+    height: 60px;
+  }
+
+  .order-item-name {
+    grid-column: 2 / -1;
+  }
+
+  .order-item-quantity {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .order-items .order-item-review {
+    grid-column: 1 / -1;
+  }
+
+  .order-actions .btn {
+    flex: 1 1 100%;
+  }
 }
 
 .status {
@@ -4677,7 +5528,7 @@ body:has(.auth-layout) .toast {
 }
 
 /* Ô đánh giá đang mở: giá và thành tiền đứng ở đầu dòng, không trôi xuống giữa */
-.order-line:has(.review-form) {
+.order-items li:has(.review-form) {
   align-items: start;
 }
 
