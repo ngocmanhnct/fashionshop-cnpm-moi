@@ -1,14 +1,19 @@
 import { useRef } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import EmptyState from '../components/EmptyState';
-import Pagination from '../components/Pagination';
+import GiftBox from '../components/GiftBox';
+import Icon from '../components/Icon';
+import PageNumbers from '../components/PageNumbers';
 import ProductFilters from '../components/ProductFilters';
 import ProductGrid from '../components/ProductGrid';
 import ProductSuggestions from '../components/ProductSuggestions';
+import ShopBanner from '../components/ShopBanner';
+import SortMenu from '../components/SortMenu';
 import { useApiData } from '../hooks/useApiData';
 import { getErrorMessage } from '../services/errorMessage';
 import { formatNumber } from '../services/format';
 import {
+  PAGE_SIZE,
   countActiveFilters,
   loadProductPage,
   parseProductQuery,
@@ -41,20 +46,65 @@ function ProductsPage() {
     }
   };
 
-  const title = criteria.keyword ? `Kết quả tìm kiếm cho “${criteria.keyword}”` : 'Sản phẩm';
-
   return (
     <div className="shop">
-      <aside className="shop-filters" aria-label="Bộ lọc sản phẩm">
+      <ShopBanner
+        keyword={criteria.keyword}
+        onStart={() => resultsRef.current?.scrollIntoView({ behavior: 'smooth' })}
+      />
+      <aside className="shop-aside" aria-label="Bộ lọc sản phẩm">
         <ProductFilters criteria={criteria} onChange={applyFilters} />
+        <OffersCard />
       </aside>
-      <section className="shop-results" ref={resultsRef} aria-busy={result.loading}>
-        <header className="shop-head">
-          <h1>{title}</h1>
-          <p>Lọc theo danh mục, thương hiệu, giá và đánh giá để tìm món hợp gu.</p>
-        </header>
+      <section
+        className="shop-results"
+        ref={resultsRef}
+        aria-label="Danh sách sản phẩm"
+        aria-busy={result.loading}
+      >
+        <ResultsToolbar
+          shown={result.error ? null : shownPage(result)}
+          sort={criteria.sort}
+          onSortChange={(sort) => applyFilters({ sort })}
+        />
         <ProductResults criteria={criteria} result={result} onPageChange={goToPage} />
       </section>
+    </div>
+  );
+}
+
+/** Trang kết quả đang hiện: trong lúc tải điều kiện mới thì là trang cũ nếu trang cũ có sản phẩm. */
+function shownPage({ data, loading, lastData }) {
+  return loading && lastData?.content?.length > 0 ? lastData : data;
+}
+
+/** Khối mời xem mã giảm giá được tặng, dưới bảng lọc; chỉ có trên màn hình rộng. */
+function OffersCard() {
+  return (
+    <div className="shop-offers">
+      <GiftBox />
+      <p>
+        <strong>Ưu đãi hấp dẫn</strong>
+        Dành riêng cho bạn!
+      </p>
+      <Link to="/offers" className="btn btn-primary">
+        Xem ngay
+        <Icon name="arrow" size={18} />
+      </Link>
+    </div>
+  );
+}
+
+/** Thanh trên danh sách: đang hiện sản phẩm thứ mấy trong tổng số, và ô sắp xếp. */
+function ResultsToolbar({ shown, sort, onSortChange }) {
+  const first = shown ? shown.page * PAGE_SIZE + 1 : 0;
+  return (
+    <div className="shop-toolbar">
+      <p>
+        {shown?.content.length > 0 &&
+          `Hiển thị ${formatNumber(first)}–${formatNumber(first + shown.content.length - 1)} trong ${formatNumber(shown.totalElements)} sản phẩm`}
+      </p>
+      <SortMenu value={sort} onChange={onSortChange} />
     </div>
   );
 }
@@ -64,7 +114,7 @@ function ProductsPage() {
  * thay vì biến mất rồi hiện lại.
  */
 function ProductResults({ criteria, result, onPageChange }) {
-  const { data, error, loading, lastData, reload } = result;
+  const { error, loading, reload } = result;
   if (error) {
     return (
       <div className="alert alert-error">
@@ -75,7 +125,7 @@ function ProductResults({ criteria, result, onPageChange }) {
       </div>
     );
   }
-  const shown = loading && lastData?.content?.length > 0 ? lastData : data;
+  const shown = shownPage(result);
   if (!shown) {
     return <p className="muted">Đang tải sản phẩm...</p>;
   }
@@ -92,9 +142,8 @@ function ProductResults({ criteria, result, onPageChange }) {
   }
   return (
     <div className={loading ? 'results is-loading' : 'results'}>
-      <p className="muted small">{formatNumber(shown.totalElements)} sản phẩm</p>
       <ProductGrid products={shown.content} />
-      <Pagination page={shown.page} totalPages={shown.totalPages} onChange={onPageChange} />
+      <PageNumbers page={shown.page} totalPages={shown.totalPages} onChange={onPageChange} />
     </div>
   );
 }

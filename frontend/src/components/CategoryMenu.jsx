@@ -88,42 +88,44 @@ function CategoryMenu() {
       onKeyDown={handleKeyDown}
     >
       <div className="container category-menu-inner">
-        <NavLink to="/products" end className="category-menu-link">
-          <Icon name="menu" size={16} />
-          Tất cả sản phẩm
-        </NavLink>
-        {groups.map((group) => {
-          const isOpen = openKey === group.key;
-          const panelId = `menu-${group.key}`;
-          return (
-            <div
-              key={group.key}
-              className="category-menu-item"
-              onMouseEnter={() => handleHover(group.key)}
-            >
-              <button
-                type="button"
-                className={isOpen ? 'category-menu-link is-open' : 'category-menu-link'}
-                data-group={group.key}
-                aria-expanded={isOpen}
-                aria-controls={panelId}
-                onClick={() => handleClick(group.key)}
+        <div className="category-menu-groups">
+          <NavLink to="/products" end className="category-menu-link">
+            <Icon name="menu" size={16} />
+            Tất cả sản phẩm
+          </NavLink>
+          {groups.map((group) => {
+            const isOpen = openKey === group.key;
+            const panelId = `menu-${group.key}`;
+            return (
+              <div
+                key={group.key}
+                className="category-menu-item"
+                onMouseEnter={() => handleHover(group.key)}
               >
-                {group.name}
-                <Icon name="chevron" size={14} />
-              </button>
-              <div id={panelId} className="category-panel" hidden={!isOpen}>
-                {group.key === MORE_KEY ? (
-                  group.groups.map((sub) => (
-                    <CategoryLinks key={sub.key} group={sub} onSelect={close} />
-                  ))
-                ) : (
-                  <CategoryLinks group={group} onSelect={close} />
-                )}
+                <button
+                  type="button"
+                  className={isOpen ? 'category-menu-link is-open' : 'category-menu-link'}
+                  data-group={group.key}
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  onClick={() => handleClick(group.key)}
+                >
+                  {group.name}
+                  <Icon name="chevron" size={14} />
+                </button>
+                <div id={panelId} className="category-panel" hidden={!isOpen}>
+                  {group.key === MORE_KEY ? (
+                    group.groups.map((sub) => (
+                      <CategoryLinks key={sub.key} group={sub} onSelect={close} />
+                    ))
+                  ) : (
+                    <CategoryLinks group={group} onSelect={close} />
+                  )}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
         <NavLink to="/survey" className="category-menu-link category-menu-survey">
           <Icon name="star" size={16} />
           <span>

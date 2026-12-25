@@ -130,7 +130,13 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
   chọn nơi lưu token: `localStorage` hoặc `sessionStorage` (mất khi đóng tab).
 - **Trạng thái trống, không tìm thấy** (`components/EmptyState.jsx`): biểu tượng trong vòng tròn tím nhạt,
   lời giải thích và 1 nút dẫn đi tiếp.
-- **Danh sách sản phẩm, chi tiết, giỏ hàng**: bảng lọc, ảnh sản phẩm và khối tạm tính đứng yên khi
+- **Danh sách sản phẩm** (`pages/ProductsPage.jsx`): ô mở đầu có hình túi mua sắm (`ShopBanner.jsx`; đang tìm theo
+  từ khóa thì thu gọn còn tiêu đề kết quả), bảng lọc bên trái (`ProductFilters.jsx`) cuộn theo trang vì dài hơn màn
+  hình, dưới là khối mời xem ưu đãi. Bấm nhóm danh mục thì lọc cả nhóm và mở danh mục con, bấm lại thì bỏ
+  (`CategoryFilter.jsx`). Thanh kéo giá tới 5 triệu, kéo hết bên phải là không giới hạn (`PriceRangeForm.jsx`). Số
+  sản phẩm đang hiện và nút sắp xếp (`SortMenu.jsx`) nằm trên danh sách; chuyển trang bằng nút số. Dưới 960px
+  bảng lọc thu sau nút "Bộ lọc".
+- **Chi tiết sản phẩm, giỏ hàng**: ảnh sản phẩm và khối tạm tính đứng yên khi
   cuộn trên màn hình rộng (`position: sticky`, cách đầu trang `--header-height`).
 - **Đăng nhập quản trị** (`admin/src/pages/LoginPage.jsx`): trọn màn hình, logo và tên cửa hàng ở trên, thẻ form
   ở giữa, nền là các hình tròn tím mờ ở 4 góc (`AuthBackdrop.jsx`), nút đăng nhập dùng `--button-gradient`.
