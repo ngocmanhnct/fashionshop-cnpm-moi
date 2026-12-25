@@ -22,14 +22,16 @@ describe('ProfilePage', () => {
 
   it('điền sẵn hồ sơ, lưu thì gửi họ tên đã bỏ khoảng trắng và cập nhật tài khoản đang hiện', async () => {
     const { auth } = renderPage();
-    expect(screen.getByText('admin@example.com')).toBeInTheDocument();
-    expect(screen.getByLabelText('Giới tính (không bắt buộc)')).toHaveValue('FEMALE');
-    expect(screen.getByLabelText('Ngày sinh (không bắt buộc)')).toHaveValue('2001-02-03');
+    expect(screen.getByLabelText('Email đăng nhập')).toHaveValue('admin@example.com');
+    expect(screen.getByLabelText('Email đăng nhập')).toHaveAttribute('readonly');
+    expect(screen.getByText('ADMIN')).toBeInTheDocument();
+    expect(screen.getByLabelText('Giới tính')).toHaveValue('FEMALE');
+    expect(screen.getByLabelText('Ngày sinh')).toHaveValue('2001-02-03');
 
     const name = screen.getByLabelText('Họ và tên');
     await userEvent.clear(name);
     await userEvent.type(name, '  Trần Thị B ');
-    await userEvent.selectOptions(screen.getByLabelText('Giới tính (không bắt buộc)'), '');
+    await userEvent.selectOptions(screen.getByLabelText('Giới tính'), '');
     await userEvent.click(screen.getByRole('button', { name: 'Lưu hồ sơ' }));
 
     expect(authApi.updateProfile).toHaveBeenCalledWith({
@@ -52,6 +54,17 @@ describe('ProfilePage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Lưu hồ sơ' }));
     expect(await screen.findByText('Họ và tên không được để trống')).toBeInTheDocument();
     expect(screen.queryByText('Đã lưu hồ sơ')).toBeNull();
+  });
+
+  it('ô mật khẩu ẩn chữ; nút con mắt chỉ hiện, ẩn đúng ô của nó', async () => {
+    renderPage();
+    const current = screen.getByLabelText('Mật khẩu hiện tại');
+    expect(current).toHaveAttribute('type', 'password');
+    await userEvent.click(screen.getByRole('button', { name: 'Hiện mật khẩu: Mật khẩu hiện tại' }));
+    expect(current).toHaveAttribute('type', 'text');
+    expect(screen.getByLabelText('Mật khẩu mới')).toHaveAttribute('type', 'password');
+    await userEvent.click(screen.getByRole('button', { name: 'Ẩn mật khẩu: Mật khẩu hiện tại' }));
+    expect(current).toHaveAttribute('type', 'password');
   });
 
   it('đổi mật khẩu: nhập lại không khớp thì không gửi, đúng thì gửi và xóa các ô', async () => {

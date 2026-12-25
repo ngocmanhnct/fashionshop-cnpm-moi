@@ -26,6 +26,9 @@
      tượng tím phải sáng hơn nền nút */
   --primary-fill: var(--primary);
   --primary-fill-hover: var(--primary-hover);
+  /* Nút ở trang hồ sơ: tím sáng, dùng cho cả 2 giao diện, chữ trắng vẫn đủ tương phản */
+  --violet-fill: #7a42ed;
+  --violet-fill-hover: #6930dc;
   /* Màu nhấn hồng đỏ: chỉ cho nhãn nhỏ cần nổi bật, không dùng làm nền lớn */
   --accent: #e11d48;
   --accent-soft: #fff0f3;
@@ -1180,6 +1183,60 @@ textarea:disabled {
   color: var(--error-text);
   font-size: 0.85rem;
   margin-top: 4px;
+}
+
+.field-label.is-required::after {
+  content: ' *' / '';
+  color: var(--danger);
+}
+
+/* Ô nhập có biểu tượng bên trái (components/IconField.jsx) */
+.icon-field-box {
+  position: relative;
+}
+
+.icon-field-box > .icon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  color: var(--muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.icon-field-box input {
+  padding-left: 42px;
+}
+
+.icon-field-box input:read-only {
+  background: var(--surface-muted);
+  color: var(--muted);
+}
+
+.icon-field-box:has(.icon-field-toggle) input {
+  padding-right: 48px;
+}
+
+.icon-field-toggle {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.icon-field-toggle:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 
 .field-row {
@@ -3746,22 +3803,134 @@ body:has(.auth-layout) .toast {
 }
 
 /* Hồ sơ cá nhân (chức năng 21) */
+.profile-page .page-header {
+  margin-bottom: 24px;
+}
+
+.profile-page .page-header p {
+  margin: 6px 0 0;
+}
+
 .profile-forms {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 16px;
-  align-items: start;
+  gap: 24px;
 }
 
+/* 2 thẻ cao bằng nhau, nút của 2 thẻ nằm cùng 1 hàng ở đáy */
 .profile-forms .checkout-section {
-  margin: 0;
-}
-
-.profile-email {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin: 0 0 12px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+}
+
+.profile-forms form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 24px;
+}
+
+.profile-card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.profile-card-head h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.profile-card-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  color: var(--tag-violet-text);
+}
+
+.profile-role {
+  margin: 0 0 0 auto;
+  color: var(--muted);
+  font-size: 0.87rem;
+  white-space: nowrap;
+}
+
+.profile-role span {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 9px;
+  border: 1px solid color-mix(in srgb, var(--tag-violet-text) 22%, transparent);
+  border-radius: 6px;
+  background: var(--tag-violet-bg);
+  color: var(--tag-violet-text);
+  font-weight: 600;
+}
+
+.profile-forms .field {
+  margin-bottom: 22px;
+}
+
+.profile-forms .field-label {
+  margin-bottom: 6px;
+}
+
+.profile-forms :is(input, select) {
+  height: 44px;
+}
+
+/* Mũi tên của ô chọn vẽ riêng cho cùng nét với các biểu tượng khác */
+.profile-select {
+  position: relative;
+  display: block;
+}
+
+.profile-select select {
+  appearance: none;
+  padding-right: 38px;
+}
+
+.profile-select .icon {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.profile-forgot {
+  margin: -8px 0 22px;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+.profile-forgot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tag-violet-text);
+  font-weight: 500;
+}
+
+.profile-forms .btn-primary {
+  align-self: flex-start;
+  margin-top: auto;
+  border-radius: var(--radius-sm);
+  background: var(--violet-fill);
+}
+
+.profile-forms .btn-primary:hover:not(:disabled) {
+  background: var(--violet-fill-hover);
 }
 
 /* Lãi tăng thêm âm (chiến dịch lỗ) ở bảng kết quả tặng mã. */
