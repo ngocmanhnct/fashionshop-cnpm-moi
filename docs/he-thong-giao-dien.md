@@ -128,7 +128,7 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
   chỉ có 1 mục là liên kết thẳng. Tên mục không trùng tên nhóm; tên dài thì menu hiện chữ ngắn (`menuLabel`).
   Chân menu và nền trang có sóng tím trang trí (`components/PageBackdrop.jsx`). Nút trên thanh trên cùng
   (`components/Layout.jsx`) thu menu còn cột biểu tượng: logo mất chữ, rê chuột hiện tên, mục con bật ra
-  bên cạnh; lựa chọn nhớ trong `localStorage` (`services/sidebarState.js`). Dưới 960px menu thành ngăn kéo
+  bên cạnh (chỉ các mục, không kèm tên nhóm); lựa chọn nhớ trong `localStorage` (`services/sidebarState.js`). Dưới 960px menu thành ngăn kéo
   trượt từ trái. Trên nội dung có đúng 1 dòng vị trí "nhóm › mục › trang con" (`components/AdminLayout.jsx`);
   mục là liên kết về danh sách, nên trang con không đặt thêm liên kết quay lại. Tên trang con khai ở `child`,
   `children` trong `services/adminMenu.js`.

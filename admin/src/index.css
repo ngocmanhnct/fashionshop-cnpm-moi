@@ -1538,13 +1538,6 @@ textarea:disabled {
   animation: panel-in 0.22s var(--ease-out);
 }
 
-.sidebar-flyout-title {
-  padding: 4px 10px 6px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--on-deep-muted);
-}
-
 .sidebar-tip {
   padding: 6px 12px;
   border-radius: var(--radius-sm);
