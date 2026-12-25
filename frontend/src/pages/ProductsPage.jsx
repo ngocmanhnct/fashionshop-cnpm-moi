@@ -95,7 +95,7 @@ function OffersCard() {
   );
 }
 
-/** Thanh trên danh sách: đang hiện sản phẩm thứ mấy trong tổng số, và ô sắp xếp. */
+/** Thanh trên danh sách: đang hiện sản phẩm thứ mấy trong tổng số, lối vào khảo sát (US-23), ô sắp xếp. */
 function ResultsToolbar({ shown, sort, onSortChange }) {
   const first = shown ? shown.page * PAGE_SIZE + 1 : 0;
   return (
@@ -104,6 +104,10 @@ function ResultsToolbar({ shown, sort, onSortChange }) {
         {shown?.content.length > 0 &&
           `Hiển thị ${formatNumber(first)}–${formatNumber(first + shown.content.length - 1)} trong ${formatNumber(shown.totalElements)} sản phẩm`}
       </p>
+      <Link to="/survey" className="shop-survey">
+        <Icon name="star" size={16} />
+        Khảo sát sở thích
+      </Link>
       <SortMenu value={sort} onChange={onSortChange} />
     </div>
   );

@@ -268,7 +268,7 @@ textarea:disabled {
   color: var(--muted);
 }
 
-/* ---- Khung trang: dải trên cùng, thanh chính, menu danh mục, ngăn kéo, chân trang ---- */
+/* ---- Khung trang: dải trên cùng, thanh chính, ngăn kéo, chân trang ---- */
 .app {
   display: flex;
   flex-direction: column;
@@ -623,140 +623,6 @@ textarea:disabled {
 
 .drawer-toggle {
   display: none;
-}
-
-/* Thấp hơn thanh trên cùng (30) để khi cuộn, bảng danh mục đang mở trượt xuống dưới thanh đó */
-.category-menu {
-  position: relative;
-  z-index: 20;
-  padding-top: 12px;
-}
-
-/* Trang danh sách sản phẩm bắt đầu ngay dưới menu này */
-.category-menu ~ .page {
-  padding-top: 18px;
-}
-
-.category-menu-inner {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  min-height: 48px;
-}
-
-/* Nền trắng bo tròn sau các nhóm, liên kết khảo sát nằm ngoài */
-.category-menu-groups {
-  display: flex;
-  align-items: center;
-  gap: inherit;
-  padding: 6px;
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-}
-
-.category-menu-item {
-  position: relative;
-}
-
-.category-menu-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-  height: 36px;
-  padding: 0 9px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: none;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  overflow: hidden;
-  transition:
-    background-color var(--duration),
-    color var(--duration);
-}
-
-/* Nền viên thuốc tím nhạt khi rê chuột, đang mở hoặc đang ở trang đó */
-.category-menu-link:hover,
-.category-menu-link.is-open,
-.category-menu-link.active {
-  text-decoration: none;
-  background: var(--primary-soft);
-  color: var(--primary);
-}
-
-.category-menu-link .icon {
-  transition: transform var(--duration) var(--ease-out);
-}
-
-.category-menu-link.is-open .icon {
-  transform: rotate(180deg);
-}
-
-/* Luôn hiện ở cuối hàng, nền màu nhấn nhạt để dễ thấy */
-.category-menu-survey {
-  margin-left: auto;
-  padding: 0 14px;
-  background: var(--accent-soft);
-  color: var(--accent-text);
-}
-
-.category-panel {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 40;
-  min-width: 280px;
-  padding: 18px 20px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
-  animation: panel-in 0.22s var(--ease-out);
-}
-
-/* Bảng của 2 nhóm cuối mở sang trái để không tràn khỏi màn hình hẹp */
-.category-menu-item:nth-last-child(-n + 2) .category-panel {
-  right: 0;
-  left: auto;
-}
-
-.category-panel-title {
-  margin: 0 0 8px;
-  font-family: var(--font-heading);
-  font-size: 1.1rem;
-  font-weight: var(--heading-weight);
-}
-
-.category-panel ul {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(150px, 1fr));
-  gap: 2px 20px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.category-panel a {
-  display: block;
-  padding: 5px 0;
-  color: var(--text);
-  font-size: 0.9rem;
-  white-space: nowrap;
-  transition:
-    color var(--duration),
-    transform var(--duration) var(--ease-out);
-}
-
-.category-panel a:hover {
-  color: var(--primary);
-  text-decoration: none;
-  transform: translateX(4px);
 }
 
 .drawer {
@@ -2777,7 +2643,32 @@ body:has(.auth-layout) .toast {
 }
 
 .shop-toolbar p {
-  margin: 0;
+  margin: 0 auto 0 0;
+}
+
+/* Lối vào khảo sát: nền màu nhấn nhạt để dễ thấy, cao bằng nút sắp xếp */
+.shop-survey {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration),
+    color var(--duration);
+}
+
+.shop-survey:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+  text-decoration: none;
 }
 
 .sort-menu {
@@ -5217,25 +5108,6 @@ body:has(.auth-layout) .toast {
   .hero-tile img {
     height: 52%;
   }
-
-  /* Thu gọn hàng menu để liên kết khảo sát vẫn đủ chỗ */
-  .category-menu-inner {
-    gap: 0;
-  }
-
-  .category-menu-link {
-    gap: 2px;
-    padding: 0 5px;
-    font-size: 0.82rem;
-  }
-
-  .category-menu-survey {
-    padding: 0 10px;
-  }
-
-  .category-menu-survey-more {
-    display: none;
-  }
 }
 
 /* ---- Màn hình vừa và hẹp: menu danh mục thu vào ngăn kéo ---- */
@@ -5267,7 +5139,6 @@ body:has(.auth-layout) .toast {
   }
 
   /* Lối tắt tài khoản nằm trong ngăn kéo, trên thanh chỉ còn giỏ hàng */
-  .category-menu,
   .header-actions > :not(.cart-link, .theme-switch) {
     display: none;
   }

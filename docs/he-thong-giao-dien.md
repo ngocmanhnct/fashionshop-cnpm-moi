@@ -80,12 +80,9 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
   nhập thấy Giỏ hàng, Đăng nhập, Đăng ký). Vạch dọc `.header-divider` ngăn ô tìm, Đơn hàng, Giỏ hàng. Bấm lời chào thì mở bảng
   Hồ sơ, Yêu thích, Ưu đãi, Sổ địa chỉ, Đăng xuất (`AccountMenu.jsx`); đăng xuất thì hỏi lại trước. Từ 961 đến 1160px, khi đã đăng nhập, các
   lối tắt chỉ còn biểu tượng. Ẩn dải thông báo thì `--header-height` giảm 36px (`.is-promo-hidden`).
-- **Menu danh mục** (`components/CategoryMenu.jsx`): chỉ có ở trang danh sách sản phẩm `/products`, nằm
-  dưới thanh trên cùng và cuộn theo trang (không dính); danh mục gom thành 9 nhóm theo từ đầu tên
-  (`services/categoryGroups.js`); nhóm đồ lót, đồ bơi, đồ ngủ nằm trong nút "Thêm",
-  liên kết "Khảo sát sở thích" luôn hiện ở cuối hàng. Rê chuột hoặc bấm nhóm để mở bảng danh mục con; Esc, bấm ra ngoài, chuyển trang thì đóng.
-  Thêm danh mục có từ đầu mới thì thêm vào `CATEGORY_GROUPS`, không thì vào nhóm Phụ kiện.
-- **Màn hình dưới 960px**: menu danh mục và lối tắt tài khoản thu vào ngăn kéo trượt từ trái, mở
+- **Danh mục** gom thành 9 nhóm theo từ đầu tên (`services/categoryGroups.js`), dùng ở bảng lọc trang sản
+  phẩm và ngăn kéo. Thêm danh mục có từ đầu mới thì thêm vào `CATEGORY_GROUPS`, không thì vào nhóm Phụ kiện.
+- **Màn hình dưới 960px**: danh mục và lối tắt tài khoản nằm trong ngăn kéo trượt từ trái, mở
   bằng nút ☰; ô tìm xuống dòng riêng; trên thanh chỉ còn biểu tượng giỏ hàng.
 - **Chân trang**: tím than, bo 2 góc trên, mảng cong tím ở góc phải, 4 cột (giới thiệu, mua sắm, giao
   hàng và thanh toán, dự án) và dòng bản quyền. Tên liên kết ở đây cố ý khác các liên kết trên thanh
@@ -134,7 +131,7 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
   từ khóa thì thu gọn còn tiêu đề kết quả), bảng lọc bên trái (`ProductFilters.jsx`) cuộn theo trang vì dài hơn màn
   hình, dưới là khối mời xem ưu đãi. Bấm nhóm danh mục thì lọc cả nhóm và mở danh mục con, bấm lại thì bỏ
   (`CategoryFilter.jsx`). Thanh kéo giá tới 5 triệu, kéo hết bên phải là không giới hạn (`PriceRangeForm.jsx`). Số
-  sản phẩm đang hiện và nút sắp xếp (`SortMenu.jsx`) nằm trên danh sách; chuyển trang bằng nút số. Dưới 960px
+  sản phẩm đang hiện, nút "Khảo sát sở thích" và nút sắp xếp (`SortMenu.jsx`) nằm trên danh sách; chuyển trang bằng nút số. Dưới 960px
   bảng lọc thu sau nút "Bộ lọc".
 - **Chi tiết sản phẩm, giỏ hàng**: ảnh sản phẩm và khối tạm tính đứng yên khi
   cuộn trên màn hình rộng (`position: sticky`, cách đầu trang `--header-height`).
@@ -174,11 +171,10 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
 | Hiệu ứng | Ở đâu |
 | --- | --- |
 | Nội dung trang hiện dần, trượt nhẹ lên khi chuyển trang | `.page-transition` trong `Layout` (theo đường dẫn); web quản trị làm ở `AdminLayout`, chỉ cho phần nội dung, menu đứng yên |
-| Gợn sóng tại điểm bấm | `hooks/usePressRipple.js`: 1 bộ lắng nghe chung cho `.btn`, `.chip`, `.icon-link`, `.product-card-link`, `.category-menu-link` |
+| Gợn sóng tại điểm bấm | `hooks/usePressRipple.js`: 1 bộ lắng nghe chung cho `.btn`, `.chip`, `.icon-link`, `.product-card-link` |
 | Nút lún nhẹ khi bấm, mũi tên trong nút chính nhích sang phải khi rê chuột | `.btn:active`, `.btn-primary .icon` |
 | Thẻ sản phẩm nhấc lên, ảnh phóng nhẹ khi rê chuột; thẻ trong lưới hiện lần lượt | `.product-card`, `.product-grid > li` |
 | Khối trang chủ hiện dần khi cuộn tới | `components/Reveal.jsx` (IntersectionObserver; không có thì hiện ngay) |
-| Bảng danh mục trượt xuống, mục menu hiện nền viên thuốc tím nhạt | `.category-panel`, `.category-menu-link` |
 | Số trên giỏ hàng nảy lên khi thêm hàng, trái tim "Yêu thích" đập 1 nhịp | `.cart-badge` (vẽ lại theo `key`), `.wishlist-btn.is-liked` |
 
 Người dùng bật "giảm chuyển động" trong hệ điều hành (`prefers-reduced-motion`) thì mọi hiệu ứng

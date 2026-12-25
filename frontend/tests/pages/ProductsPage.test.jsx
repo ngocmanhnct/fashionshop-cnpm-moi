@@ -44,6 +44,16 @@ describe('ProductsPage', () => {
     expect(screen.getByText(/Không tải được danh sách thương hiệu/)).toBeInTheDocument();
   });
 
+  it('có lối vào khảo sát sở thích, kể cả khi không có kết quả', async () => {
+    vi.mocked(productApi.searchProducts).mockResolvedValue(page([]));
+    renderPage('/products?keyword=xyz');
+    await screen.findByRole('heading', { name: /Không tìm thấy kết quả/ });
+    expect(screen.getByRole('link', { name: 'Khảo sát sở thích' })).toHaveAttribute(
+      'href',
+      '/survey'
+    );
+  });
+
   it('đổi danh mục, khoảng giá thì ghi lên URL và tải lại', async () => {
     renderPage();
     await screen.findByText('Hiển thị 1–2 trong 50 sản phẩm');

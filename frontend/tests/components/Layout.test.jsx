@@ -12,7 +12,10 @@ function renderLayout(options = {}) {
   return renderWithContext(<Layout />, { path: '/cart', ...options });
 }
 
-const categoryMenu = () => screen.getByRole('navigation', { name: 'Danh mục sản phẩm' });
+const registerButton = () =>
+  within(screen.getByRole('navigation', { name: 'Tài khoản' })).getByRole('link', {
+    name: 'Đăng ký',
+  });
 
 describe('Layout', () => {
   beforeEach(() => {
@@ -203,79 +206,9 @@ describe('Layout', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/login {"from":"/products?q=giay"}');
   });
 
-  it.each(['/', '/cart', '/products/3'])('hàng menu danh mục không hiện ở %s', (path) => {
-    renderLayout({ path });
-    expect(screen.queryByRole('navigation', { name: 'Danh mục sản phẩm' })).not.toBeInTheDocument();
-  });
-
-  it('hàng menu danh mục ở trang sản phẩm nằm ngoài thanh trên cùng nên không dính khi cuộn', () => {
-    renderLayout({ path: '/products' });
-    expect(screen.getByRole('banner')).not.toContainElement(categoryMenu());
-  });
-
-  it('menu danh mục mở bảng danh mục con khi bấm, rê chuột; Esc và bấm ra ngoài thì đóng', async () => {
-    renderLayout({ path: '/products' });
-    const menu = categoryMenu();
-    const shoes = await within(menu).findByRole('button', { name: 'Giày' });
-    expect(within(menu).getByRole('button', { name: 'Túi & ví' })).toBeInTheDocument();
-    expect(shoes).toHaveAttribute('aria-expanded', 'false');
-
-    await userEvent.click(shoes);
-    expect(shoes).toHaveAttribute('aria-expanded', 'true');
-    expect(within(menu).getByRole('link', { name: 'Giày boots nam' })).toHaveAttribute(
-      'href',
-      '/products?categoryId=1'
-    );
-
-    fireEvent.keyDown(shoes, { key: 'Escape' });
-    expect(shoes).toHaveAttribute('aria-expanded', 'false');
-    expect(shoes).toHaveFocus();
-
-    fireEvent.mouseEnter(shoes.parentElement);
-    expect(shoes).toHaveAttribute('aria-expanded', 'true');
-    fireEvent.pointerDown(document.body);
-    expect(shoes).toHaveAttribute('aria-expanded', 'false');
-
-    await userEvent.click(shoes);
-    await userEvent.click(shoes);
-    expect(shoes).toHaveAttribute('aria-expanded', 'false');
-
-    fireEvent.mouseEnter(shoes.parentElement);
-    fireEvent.mouseLeave(menu);
-    expect(shoes).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  it('nút "Thêm" chứa nhóm không đủ chỗ; liên kết khảo sát luôn hiện trên hàng menu', async () => {
-    renderLayout({ path: '/products' });
-    const menu = categoryMenu();
-    await within(menu).findByRole('button', { name: 'Giày' });
-    expect(
-      within(menu).queryByRole('button', { name: 'Đồ lót, đồ bơi, đồ ngủ' })
-    ).not.toBeInTheDocument();
-    expect(within(menu).getByRole('link', { name: 'Khảo sát sở thích' })).toBeVisible();
-    await userEvent.click(within(menu).getByRole('button', { name: 'Thêm' }));
-    expect(within(menu).getByRole('link', { name: 'Đồ bơi nữ' })).toHaveAttribute(
-      'href',
-      '/products?categoryId=4'
-    );
-    await userEvent.click(within(menu).getByRole('link', { name: 'Khảo sát sở thích' }));
-    expect(screen.getByTestId('location')).toHaveTextContent('/survey');
-  });
-
-  it('bấm danh mục con thì đóng bảng', async () => {
-    renderLayout({ path: '/products' });
-    const menu = categoryMenu();
-    const bags = await within(menu).findByRole('button', { name: 'Túi & ví' });
-    await userEvent.click(bags);
-    const link = within(menu).getByRole('link', { name: 'Ví nữ' });
-    expect(link).toHaveAttribute('href', '/products?categoryId=3');
-    await userEvent.click(link);
-    expect(bags).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  it('bấm nút thì hiện vòng gợn sóng rồi tự xóa', async () => {
-    renderLayout({ path: '/products' });
-    const button = await screen.findByRole('button', { name: 'Thêm' });
+  it('bấm nút thì hiện vòng gợn sóng rồi tự xóa', () => {
+    renderLayout();
+    const button = registerButton();
     fireEvent.pointerDown(button, { button: 0, clientX: 10, clientY: 10 });
     const ripple = button.querySelector('.ripple');
     expect(ripple).not.toBeNull();
@@ -288,11 +221,11 @@ describe('Layout', () => {
     expect(document.querySelectorAll('.ripple')).toHaveLength(0);
   });
 
-  it('không vẽ gợn sóng khi người dùng bật giảm chuyển động', async () => {
+  it('không vẽ gợn sóng khi người dùng bật giảm chuyển động', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     try {
-      renderLayout({ path: '/products' });
-      fireEvent.pointerDown(await screen.findByRole('button', { name: 'Thêm' }), { button: 0 });
+      renderLayout();
+      fireEvent.pointerDown(registerButton(), { button: 0 });
       expect(document.querySelectorAll('.ripple')).toHaveLength(0);
     } finally {
       vi.unstubAllGlobals();
