@@ -3,6 +3,7 @@ import CustomerDetailModal from '../components/CustomerDetailModal';
 import DetailTrigger from '../components/DetailTrigger';
 import Pagination from '../components/Pagination';
 import SearchForm from '../components/SearchForm';
+import SearchSelect from '../components/SearchSelect';
 import SegmentBadge from '../components/SegmentBadge';
 import { useApiData } from '../hooks/useApiData';
 import { t } from '../i18n';
@@ -62,21 +63,18 @@ function CustomerListPage() {
             placeholder={t('customer.searchHint')}
             defaultValue={filters.keyword}
           />
-          {/* Đổi key khi tải xong danh sách nhóm để ô chọn nhận đúng nhóm đang ở trên URL. */}
-          <select
-            key={`segment-${filters.segment}-${segments.length}`}
+          <SearchSelect
+            key={`segment-${filters.segment}`}
             name="segment"
-            aria-label={t('customer.filterSegment')}
+            label={t('customer.filterSegment')}
+            allLabel={t('customer.allSegments')}
+            options={[
+              ...segments.map((s) => ({ id: s.code, name: segmentText(s.code, 'name', s.name) })),
+              { id: UNSEGMENTED, name: t('customer.unsegmented') },
+            ]}
             defaultValue={filters.segment}
-          >
-            <option value="">{t('customer.allSegments')}</option>
-            {segments.map((s) => (
-              <option key={s.code} value={s.code}>
-                {segmentText(s.code, 'name', s.name)}
-              </option>
-            ))}
-            <option value={UNSEGMENTED}>{t('customer.unsegmented')}</option>
-          </select>
+            searchable={false}
+          />
         </SearchForm>
         <Link to="/segments" className="btn btn-ghost">
           {t('customer.viewSegments')}

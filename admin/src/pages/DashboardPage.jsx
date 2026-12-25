@@ -5,6 +5,7 @@ import DetailTrigger from '../components/DetailTrigger';
 import Icon from '../components/Icon';
 import ProductDetailModal from '../components/ProductDetailModal';
 import RevenueChart from '../components/RevenueChart';
+import SearchSelect from '../components/SearchSelect';
 import StatTile from '../components/StatTile';
 import StatusDonut from '../components/StatusDonut';
 import Trend from '../components/Trend';
@@ -250,17 +251,16 @@ function RevenueSection({ result }) {
       <div className="dash-section-head">
         <SectionTitle icon="chart">{t('dashboard.revenueByDay')}</SectionTitle>
         {shorter.length > 0 && (
-          <select
-            aria-label={t('dashboard.chartDays')}
-            value={visible}
-            onChange={(event) => setVisible(Number(event.target.value))}
-          >
-            {[...shorter, days.length].map((n) => (
-              <option key={n} value={n}>
-                {t('common.days', { count: n, n })}
-              </option>
-            ))}
-          </select>
+          <SearchSelect
+            label={t('dashboard.chartDays')}
+            options={[...shorter, days.length].map((n) => ({
+              id: n,
+              name: t('common.days', { count: n, n }),
+            }))}
+            defaultValue={visible}
+            onChange={(id) => setVisible(Number(id))}
+            searchable={false}
+          />
         )}
       </div>
       <p className="muted dash-subtitle">

@@ -144,9 +144,10 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
 - **Thanh công cụ trên bảng danh sách** (`.list-toolbar`): 1 hàng gồm các ô lọc rộng bằng nhau, nút kính lúp để tìm,
   nút cây chổi đặt lại bộ lọc về mặc định (3 phần này ở `components/SearchForm.jsx`), rồi nút thêm nằm cuối
   hàng, tách khỏi phần lọc. Mọi điều kiện lọc (trạng thái đơn, nhóm khách,
-  còn bán hay không) đều là ô chọn, không dùng hàng nút hay ô đánh dấu. Danh sách dài và còn tăng (danh mục,
-  thương hiệu) dùng `components/SearchSelect.jsx`: bấm vào thì sổ ra danh sách cao 8 dòng, gõ chữ (không cần
-  dấu) thì danh sách lọc theo; ô chỉ có vài lựa chọn vẫn là `<select>`.
+  còn bán hay không) đều là ô chọn, không dùng hàng nút hay ô đánh dấu. Mọi ô chọn
+  để lọc, kể cả ô chọn số ngày trên biểu đồ, dùng `components/SearchSelect.jsx`: bấm vào thì sổ ra danh sách
+  cao tối đa 8 dòng, mũi tên và hiệu ứng giống menu tài khoản, nền ô giữ màu ô nhập; danh sách dài (danh mục, thương hiệu) gõ chữ được để lọc, không cần dấu, còn ô chỉ
+  có vài lựa chọn thì đặt `searchable={false}`.
 - **Xem và sửa ở trang quản trị**: bảng danh sách chỉ để xem, không có ô nhập trong dòng. Bấm tên hoặc mã
   (sản phẩm, danh mục, thương hiệu, đơn, khách, mã giảm giá) mở hộp chi tiết chỉ xem
   (`DetailTrigger.jsx` mở `*DetailModal.jsx`, khung chung `DetailModal.jsx`). Nút cây bút để sửa: biểu mẫu dài

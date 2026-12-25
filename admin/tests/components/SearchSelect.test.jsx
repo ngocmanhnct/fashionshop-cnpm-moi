@@ -50,6 +50,63 @@ describe('SearchSelect', () => {
     expect(names()).toEqual([]);
   });
 
+  it('bấm vào không bôi đen tên đang chọn, tên đó thành chữ gợi ý và gõ là thay luôn', async () => {
+    renderSelect({ defaultValue: '5' });
+    await userEvent.click(box());
+    expect(box()).toHaveValue('');
+    expect(box()).toHaveAttribute('placeholder', 'Giày tây nam');
+    expect(box().selectionStart).toBe(box().selectionEnd);
+    await userEvent.keyboard('ao');
+    expect(box()).toHaveValue('ao');
+  });
+
+  it('vừa chọn xong gõ tiếp thì tìm theo chữ mới gõ, không dính tên mục cũ', async () => {
+    renderSelect();
+    await userEvent.click(box());
+    await userEvent.keyboard('boots{Enter}');
+    expect(box()).toHaveValue('Giày boots nữ');
+    await userEvent.keyboard('ao');
+    expect(box()).toHaveValue('ao');
+    expect(names()).toEqual(['Áo khoác nam']);
+  });
+
+  it('searchable={false}: chỉ chọn, gõ chữ không đổi gì; phím cách mở danh sách và chọn', async () => {
+    const { submitted, submit } = renderSelect({
+      allLabel: undefined,
+      options: [
+        { id: 'false', name: 'Đang bán' },
+        { id: 'true', name: 'Gồm cả ngừng bán' },
+      ],
+      defaultValue: false,
+      searchable: false,
+    });
+    expect(box()).toHaveValue('Đang bán');
+    await userEvent.click(box());
+    expect(names()).toEqual(['Đang bán', 'Gồm cả ngừng bán']);
+    await userEvent.keyboard('gom');
+    expect(box()).toHaveValue('Đang bán');
+    expect(names()).toHaveLength(2);
+    await userEvent.click(box());
+    expect(names()).toEqual([]);
+
+    await userEvent.keyboard(' {ArrowDown} ');
+    expect(box()).toHaveValue('Gồm cả ngừng bán');
+    expect(names()).toEqual([]);
+    await submit();
+    expect(submitted).toHaveBeenLastCalledWith('true');
+  });
+
+  it('onChange nhận mã mục vừa chọn, chọn lại đúng mục đang chọn thì không gọi', async () => {
+    const onChange = vi.fn();
+    renderSelect({ defaultValue: 1, onChange });
+    await userEvent.click(box());
+    await userEvent.click(screen.getByRole('option', { name: 'Áo khoác nam' }));
+    expect(onChange).not.toHaveBeenCalled();
+    await userEvent.click(box());
+    await userEvent.click(screen.getByRole('option', { name: 'Đồ bơi nữ' }));
+    expect(onChange).toHaveBeenCalledExactlyOnceWith('2');
+  });
+
   it('gõ tới đâu danh sách lọc tới đó, không cần dấu, các từ không cần liền nhau', async () => {
     renderSelect();
     await userEvent.click(box());

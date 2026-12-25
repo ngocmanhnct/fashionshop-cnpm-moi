@@ -48,8 +48,9 @@ describe('trang danh sách quản trị (issue #104)', () => {
       })
     );
     const select = screen.getByLabelText('Lọc theo trạng thái');
-    expect(select).toHaveValue('REFUND_FAILED');
-    await userEvent.selectOptions(select, 'PENDING');
+    expect(select).toHaveValue('Hoàn tiền thất bại');
+    await userEvent.click(select);
+    await userEvent.click(screen.getByRole('option', { name: 'Chờ xử lý' }));
     await userEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }));
     await waitFor(() =>
       expect(orderAdminApi.searchOrders).toHaveBeenLastCalledWith({
@@ -74,7 +75,7 @@ describe('trang danh sách quản trị (issue #104)', () => {
       })
     );
     expect(screen.getByLabelText(/^Tìm đơn/)).toHaveValue('');
-    expect(screen.getByLabelText('Lọc theo trạng thái')).toHaveValue('');
+    expect(screen.getByLabelText('Lọc theo trạng thái')).toHaveValue('Tất cả trạng thái');
   });
 
   it('khách hàng: nút chổi bỏ từ khóa và nhóm đang lọc', async () => {
@@ -83,7 +84,9 @@ describe('trang danh sách quản trị (issue #104)', () => {
     });
     vi.mocked(customerAdminApi.searchCustomers).mockResolvedValue(emptyPage);
     renderWithContext(<CustomerListPage />, { path: '/customers?keyword=lan&segment=VIP&page=2' });
-    await waitFor(() => expect(screen.getByLabelText('Lọc theo nhóm khách')).toHaveValue('VIP'));
+    await waitFor(() =>
+      expect(screen.getByLabelText('Lọc theo nhóm khách')).toHaveValue('Khách VIP')
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Đặt lại bộ lọc' }));
     await waitFor(() =>
       expect(customerAdminApi.searchCustomers).toHaveBeenLastCalledWith({
@@ -93,7 +96,7 @@ describe('trang danh sách quản trị (issue #104)', () => {
       })
     );
     expect(screen.getByLabelText(/^Tìm khách/)).toHaveValue('');
-    expect(screen.getByLabelText('Lọc theo nhóm khách')).toHaveValue('');
+    expect(screen.getByLabelText('Lọc theo nhóm khách')).toHaveValue('Tất cả nhóm');
   });
 
   it('sản phẩm: nút chổi đưa mọi ô lọc về mặc định, xóa cả chữ chưa bấm tìm', async () => {
@@ -115,7 +118,8 @@ describe('trang danh sách quản trị (issue #104)', () => {
     await userEvent.click(await screen.findByRole('option', { name: 'Giày' }));
     await userEvent.click(brand());
     await userEvent.click(await screen.findByRole('option', { name: 'Nike' }));
-    await userEvent.selectOptions(selling(), 'Gồm cả ngừng bán');
+    await userEvent.click(selling());
+    await userEvent.click(screen.getByRole('option', { name: 'Gồm cả ngừng bán' }));
     await userEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Trang sau' }));
     await waitFor(() =>
@@ -142,7 +146,7 @@ describe('trang danh sách quản trị (issue #104)', () => {
     expect(keyword()).toHaveValue('');
     expect(category()).toHaveValue('Tất cả danh mục');
     expect(brand()).toHaveValue('Tất cả thương hiệu');
-    expect(selling()).toHaveValue('false');
+    expect(selling()).toHaveValue('Đang bán');
     expect(reset).toHaveFocus();
 
     await userEvent.type(keyword(), 'gõ dở');
@@ -163,10 +167,8 @@ describe('trang danh sách quản trị (issue #104)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }));
     await userEvent.clear(screen.getByLabelText('Tìm sản phẩm theo tên'));
     await userEvent.type(screen.getByLabelText('Tìm sản phẩm theo tên'), 'giày');
-    await userEvent.selectOptions(
-      screen.getByLabelText('Lọc theo tình trạng bán'),
-      'Gồm cả ngừng bán'
-    );
+    await userEvent.click(screen.getByLabelText('Lọc theo tình trạng bán'));
+    await userEvent.click(screen.getByRole('option', { name: 'Gồm cả ngừng bán' }));
     await userEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }));
     expect(await screen.findByText('Giày mới')).toBeInTheDocument();
     expect(productAdminApi.searchProducts).toHaveBeenLastCalledWith(

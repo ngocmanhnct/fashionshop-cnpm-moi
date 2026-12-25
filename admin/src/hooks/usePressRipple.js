@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 /** Phần tử có hiệu ứng gợn sóng khi bấm. */
-export const RIPPLE_SELECTOR = '.btn, .icon-link';
+export const RIPPLE_SELECTOR = '.btn, .icon-link, .search-select-field';
 
 /** Người dùng bật "giảm chuyển động" trong hệ điều hành thì không vẽ hiệu ứng. */
 function prefersReducedMotion() {

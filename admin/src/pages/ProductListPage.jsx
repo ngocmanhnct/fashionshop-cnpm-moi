@@ -115,14 +115,16 @@ function ProductListPage() {
             options={brands}
             defaultValue={filters.brandId}
           />
-          <select
+          <SearchSelect
             name="includeDeleted"
-            aria-label={t('product.filterSale')}
-            defaultValue={String(filters.includeDeleted)}
-          >
-            <option value="false">{t('product.onSale')}</option>
-            <option value="true">{t('product.withDiscontinued')}</option>
-          </select>
+            label={t('product.filterSale')}
+            options={[
+              { id: 'false', name: t('product.onSale') },
+              { id: 'true', name: t('product.withDiscontinued') },
+            ]}
+            defaultValue={filters.includeDeleted}
+            searchable={false}
+          />
         </SearchForm>
         <Link to="/products/new" className="btn btn-primary">
           {t('product.addNew')}

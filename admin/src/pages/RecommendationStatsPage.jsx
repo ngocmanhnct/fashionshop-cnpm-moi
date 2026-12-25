@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import SearchSelect from '../components/SearchSelect';
 import { useApiData } from '../hooks/useApiData';
 import { t } from '../i18n';
 import { getErrorMessage } from '../services/errorMessage';
@@ -39,16 +40,16 @@ function CtrSection() {
     <section className="checkout-section">
       <div className="section-header ctr-header">
         <h2>{t('recommendation.ctrByPlacement')}</h2>
-        <label className="ctr-picker">
-          {t('common.period')}
-          <select value={days} onChange={(event) => setDays(Number(event.target.value))}>
-            {CTR_RANGES.map((n) => (
-              <option key={n} value={n}>
-                {t('recommendation.lastDays', { n })}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="ctr-picker">
+          <span aria-hidden="true">{t('common.period')}</span>
+          <SearchSelect
+            label={t('common.period')}
+            options={CTR_RANGES.map((n) => ({ id: n, name: t('recommendation.lastDays', { n }) }))}
+            defaultValue={days}
+            onChange={(id) => setDays(Number(id))}
+            searchable={false}
+          />
+        </div>
       </div>
       <p className="muted small">{t('recommendation.shownNote')}</p>
       {error && (

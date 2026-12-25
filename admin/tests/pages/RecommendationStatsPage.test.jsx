@@ -37,7 +37,8 @@ describe('RecommendationStatsPage', () => {
     expect(within(table).getByText('Giỏ hàng: thường được mua cùng')).toBeInTheDocument();
     expect(within(table).getByText('NEW_SOURCE')).toBeInTheDocument();
     expect(within(table).getByText('Tổng').closest('tr')).toHaveTextContent('5%');
-    await user.selectOptions(screen.getByLabelText('Khoảng thời gian'), '7');
+    await user.click(screen.getByLabelText('Khoảng thời gian'));
+    await user.click(screen.getByRole('option', { name: '7 ngày gần nhất' }));
     await waitFor(() =>
       expect(recommendationAdminApi.getRecommendationCtr).toHaveBeenCalledTimes(2)
     );

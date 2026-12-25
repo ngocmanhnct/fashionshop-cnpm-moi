@@ -4,6 +4,7 @@ import OrderDetailModal from '../components/OrderDetailModal';
 import Pagination from '../components/Pagination';
 import RowAction from '../components/RowAction';
 import SearchForm from '../components/SearchForm';
+import SearchSelect from '../components/SearchSelect';
 import { useApiData } from '../hooks/useApiData';
 import { t } from '../i18n';
 import { getErrorMessage } from '../services/errorMessage';
@@ -83,20 +84,18 @@ function OrderListPage() {
             placeholder={t('order.searchHint')}
             defaultValue={filters.keyword}
           />
-          <select
+          <SearchSelect
             key={`status-${selectedStatus}`}
             name="status"
-            aria-label={t('order.filterStatus')}
+            label={t('order.filterStatus')}
+            allLabel={t('order.allStatuses')}
+            options={[
+              ...STATUSES.map((status) => ({ id: status, name: ORDER_STATUS_LABELS[status] })),
+              { id: REFUND_FAILED, name: t('order.refundFailed') },
+            ]}
             defaultValue={selectedStatus}
-          >
-            <option value="">{t('order.allStatuses')}</option>
-            {STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {ORDER_STATUS_LABELS[status]}
-              </option>
-            ))}
-            <option value={REFUND_FAILED}>{t('order.refundFailed')}</option>
-          </select>
+            searchable={false}
+          />
         </SearchForm>
       </div>
 

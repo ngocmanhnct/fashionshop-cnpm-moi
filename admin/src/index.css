@@ -624,12 +624,14 @@ textarea:disabled {
 }
 
 .account-chevron,
-.language-chevron {
+.language-chevron,
+.search-select-chevron {
   transition: transform var(--duration) var(--ease-out);
 }
 
 .account-toggle.is-open .account-chevron,
-.language-toggle.is-open .language-chevron {
+.language-toggle.is-open .language-chevron,
+.search-select.is-open .search-select-chevron {
   transform: rotate(180deg);
 }
 
@@ -1170,8 +1172,7 @@ textarea:disabled {
 
 /* Mọi ô lọc rộng bằng nhau: 200px, hàng chật thì cùng co lại (tới 165px, vừa đủ chữ) để nút thêm vẫn
    nằm cùng hàng trên laptop 1280px, 1366px */
-.inline-form input,
-.inline-form select {
+.inline-form input {
   flex: 1 1 auto;
   width: 165px;
   max-width: 200px;
@@ -1180,7 +1181,8 @@ textarea:disabled {
   font-size: 0.9rem;
 }
 
-/* Ô chọn có tìm nhanh (components/SearchSelect.jsx): cùng cỡ với các ô lọc khác */
+/* Ô chọn (components/SearchSelect.jsx): cùng cỡ với các ô lọc khác, mở ra thì chữ đổi màu, mũi tên xoay
+   và danh sách sổ xuống giống menu tài khoản, ngôn ngữ trên thanh trên cùng; nền ô vẫn như ô nhập */
 .search-select {
   position: relative;
   flex: 1 1 auto;
@@ -1188,12 +1190,54 @@ textarea:disabled {
   max-width: 200px;
 }
 
-/* Lề trái 16px cho chữ thẳng với chữ trong <select> bên cạnh, lề phải chừa chỗ mũi tên */
+/* Cắt gợn sóng lúc bấm theo góc bo. Viền sáng khi focus vẽ ở đây vì vẽ ở input thì bị cắt mất */
+.search-select-field {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  transition: box-shadow var(--duration);
+}
+
+.search-select-field:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+/* Lề phải chừa chỗ mũi tên */
 .search-select input {
+  display: block;
   width: 100%;
   max-width: none;
+  height: 38px;
   padding: 7px 30px 7px 16px;
+  border-radius: inherit;
+  font-size: 0.9rem;
   text-overflow: ellipsis;
+  transition:
+    border-color var(--duration),
+    color var(--duration);
+}
+
+.search-select input:focus {
+  box-shadow: none;
+}
+
+.search-select input:read-only,
+.search-select:not(.is-open) input {
+  cursor: pointer;
+}
+
+/* Ô không gõ được thì bấm đúp hay Tab tới cũng không bôi đen chữ */
+.search-select input:read-only::selection {
+  background: transparent;
+}
+
+.search-select.is-open .search-select-field,
+.search-select.is-open input {
+  color: var(--primary);
+}
+
+.search-select.is-open ::placeholder {
+  color: var(--primary);
 }
 
 .search-select-chevron {
@@ -1206,7 +1250,7 @@ textarea:disabled {
 /* Cao vừa 8 dòng (mỗi dòng 26px, cộng viền), dài hơn thì cuộn */
 .search-select-list {
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + 8px);
   right: 0;
   left: 0;
   z-index: 20;
@@ -1217,10 +1261,11 @@ textarea:disabled {
   list-style: none;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   box-shadow: var(--shadow-card);
   font-size: 0.9rem;
   line-height: 20px;
+  animation: panel-in 0.22s var(--ease-out);
 }
 
 .search-select-list li,
@@ -1255,8 +1300,7 @@ textarea:disabled {
 @media (max-width: 520px) {
   .inline-form,
   .inline-form input,
-  .inline-form select,
-  .search-select {
+  .inline-form .search-select {
     width: 100%;
     max-width: none;
   }
@@ -2707,8 +2751,9 @@ body:has(.auth-layout) .toast {
   font-size: 0.9rem;
 }
 
-.ctr-picker select {
-  max-width: 100%;
+.ctr-picker .search-select {
+  flex: none;
+  width: 200px;
 }
 
 /* Bảng số liệu giữ cột đủ rộng để đọc; điện thoại cuộn ngang trong .table-scroll. */
@@ -2958,11 +3003,13 @@ body:has(.auth-layout) .toast {
   color: var(--primary);
 }
 
-.dash-section-head select {
-  width: auto;
-  padding: 7px 14px;
+.dash-section-head .search-select {
+  flex: none;
+  width: 130px;
+}
+
+.dash-section-head .search-select-field {
   border-radius: var(--radius-pill);
-  font-size: 0.9rem;
 }
 
 .checkout-section .dash-title {

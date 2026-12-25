@@ -268,7 +268,9 @@ describe('DashboardPage', () => {
       within(screen.getByRole('list', { name: 'Doanh thu theo ngày' })).getAllByRole('button');
     expect(shown()).toHaveLength(30);
     const calls = dashboardApi.getDashboard.mock.calls.length;
-    await userEvent.selectOptions(select, '7');
+    expect(select).toHaveValue('30 ngày');
+    await userEvent.click(select);
+    await userEvent.click(screen.getByRole('option', { name: '7 ngày' }));
     expect(shown()).toHaveLength(7);
     expect(dashboardApi.getDashboard).toHaveBeenCalledTimes(calls);
   });
