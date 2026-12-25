@@ -25,7 +25,10 @@ const PATHS = {
   login: 'M10 4h9v16h-9M3 12h11m-4-4 4 4-4 4',
   store: 'M4 10v10h16V10M3 9l2-5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Zm7 11v-5h4v5',
   bag: 'M5 8h14l1 13H4L5 8Zm4 3V7a3 3 0 0 1 6 0v4',
-  menu: 'M4 6h16M4 12h16M4 18h16',
+  panelClose:
+    'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 0v16m7-11-3 3 3 3',
+  panelOpen:
+    'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 0v16m5-11 3 3-3 3',
   pencil: 'M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5',
   home: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5',
@@ -35,6 +38,7 @@ const PATHS = {
   arrowRight: 'M5 12h14m-5-5 5 5-5 5',
   arrowUp: 'M12 19V5m-5 5 5-5 5 5',
   arrowDown: 'M12 5v14m-5-5 5 5 5-5',
+  sort: 'm8 10 4-4 4 4m-8 4 4 4 4-4',
   percent: 'M18 6 6 18M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm8 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
   search: 'M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Zm5-2 4 4',
   broom:

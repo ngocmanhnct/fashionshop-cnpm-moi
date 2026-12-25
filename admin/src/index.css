@@ -1538,13 +1538,6 @@ textarea:disabled {
   animation: panel-in 0.22s var(--ease-out);
 }
 
-.sidebar-flyout-title {
-  padding: 4px 10px 6px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--on-deep-muted);
-}
-
 .sidebar-tip {
   padding: 6px 12px;
   border-radius: var(--radius-sm);
@@ -1707,6 +1700,40 @@ textarea:disabled {
   background: var(--surface-muted);
 }
 
+/* Tiêu đề cột bấm để sắp xếp: mũi tên mờ khi chưa xếp theo cột đó */
+.sort-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  white-space: nowrap;
+  color: inherit;
+  cursor: pointer;
+  transition: color var(--duration);
+}
+
+.sort-header .icon {
+  opacity: 0.45;
+  transition: opacity var(--duration);
+}
+
+.sort-header:hover,
+[aria-sort='ascending'] .sort-header,
+[aria-sort='descending'] .sort-header {
+  color: var(--primary);
+}
+
+.sort-header:hover .icon,
+[aria-sort='ascending'] .sort-header .icon,
+[aria-sort='descending'] .sort-header .icon {
+  opacity: 1;
+}
+
 .table tbody tr:last-child td {
   border-bottom: none;
 }
@@ -1732,6 +1759,42 @@ textarea:disabled {
 
 .table .actions .btn + .btn {
   margin-left: 6px;
+}
+
+/* Danh sách sản phẩm: cột rộng cố định để không xê dịch khi sắp xếp, chuyển trang. Cột tên lấy phần
+   còn lại; màn hình hẹp thì cuộn ngang trong .table-scroll. */
+.product-table {
+  table-layout: fixed;
+  min-width: 980px;
+  overflow-wrap: break-word;
+}
+
+.product-table .col-stt {
+  width: 56px;
+}
+
+.product-table .col-image {
+  width: 72px;
+}
+
+.product-table .col-category {
+  width: 165px;
+}
+
+.product-table .col-brand {
+  width: 140px;
+}
+
+.product-table .col-price {
+  width: 125px;
+}
+
+.product-table .col-stock {
+  width: 165px;
+}
+
+.product-table .col-actions {
+  width: 110px;
 }
 
 .table-inputs td {

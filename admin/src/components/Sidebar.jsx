@@ -173,11 +173,6 @@ function Sidebar({ id, compact, drawer }) {
                   hidden={!isOpen}
                   ref={compact && isOpen ? placeFlyout : undefined}
                 >
-                  {compact && (
-                    <li className="sidebar-flyout-title" aria-hidden="true">
-                      {title}
-                    </li>
-                  )}
                   {links.map((link) => (
                     <li key={link.to}>
                       <NavLink
@@ -186,7 +181,7 @@ function Sidebar({ id, compact, drawer }) {
                         className="sidebar-sublink"
                         aria-label={t(link.label)}
                       >
-                        {t(link.menuLabel ?? link.label)}
+                        {t((!compact && link.menuLabel) || link.label)}
                       </NavLink>
                     </li>
                   ))}

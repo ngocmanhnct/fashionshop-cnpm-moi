@@ -147,6 +147,7 @@ const QUERIES = [
         categoryId: '',
         brandId: '',
         includeDeleted: false,
+        sort: '',
         page: 1,
       }),
     '/api/admin/products',
@@ -159,10 +160,18 @@ const QUERIES = [
         categoryId: '5',
         brandId: '4',
         includeDeleted: true,
+        sort: 'PRICE_ASC',
         page: 0,
       }),
     '/api/admin/products',
-    { categoryId: '5', brandId: '4', includeDeleted: true, page: 0, size: 20 },
+    {
+      categoryId: '5',
+      brandId: '4',
+      includeDeleted: true,
+      sort: 'PRICE_ASC',
+      page: 0,
+      size: 20,
+    },
   ],
 ];
 

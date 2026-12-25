@@ -164,6 +164,7 @@ Cài đặt (31/10/2026): trang quản trị "Mã giảm giá" (nhóm Bán hàng
 - Thêm sản phẩm mới với thuộc tính chung (tên, mô tả, danh mục, thương hiệu, ảnh) kèm tối đa 2 tầng phân loại do admin tự đặt tên (vd Màu sắc, Kích cỡ) và **ít nhất 1 biến thể** (một tổ hợp giá trị phân loại; sản phẩm không có phân loại thì đúng 1 biến thể); mỗi biến thể có giá và tồn kho riêng (mô hình SKU, xem BR-05)  
 - Sửa/xóa sản phẩm hiện có — xóa mềm (soft delete) nếu sản phẩm đã có trong đơn hàng cũ, để không phá dữ liệu lịch sử  
 - Sản phẩm bị xóa mềm hoặc hết hàng hoàn toàn khi đang nằm trong giỏ hàng của khách khác → tự động loại khỏi giỏ hàng đó kèm thông báo (xem BR-11)  
+- Danh sách sản phẩm xếp được theo giá (giá thấp nhất) hoặc tổng tồn kho, tăng hay giảm, bằng cách bấm tiêu đề cột; mặc định sản phẩm mới trước (bổ sung 25/12/2026)  
 - Chỉ admin mới truy cập được (kiểm tra phân quyền)
 
 **US-17: Quản lý đơn hàng** Là admin, tôi muốn xem danh sách đơn hàng và cập nhật trạng thái, để xử lý vận hành. Tiêu chí chấp nhận:
