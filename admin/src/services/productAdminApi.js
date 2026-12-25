@@ -3,10 +3,18 @@ import { PAGE_SIZE } from './paging';
 
 const BASE = '/api/admin/products';
 
-export function searchProducts({ keyword, categoryId, includeDeleted, page, size = PAGE_SIZE }) {
+export function searchProducts({
+  keyword,
+  categoryId,
+  brandId,
+  includeDeleted,
+  page,
+  size = PAGE_SIZE,
+}) {
   const params = { page, size, includeDeleted };
   if (keyword) params.keyword = keyword;
   if (categoryId) params.categoryId = categoryId;
+  if (brandId) params.brandId = brandId;
   return apiClient.get(BASE, { params }).then((res) => res.data);
 }
 

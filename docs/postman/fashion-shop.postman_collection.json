@@ -2562,6 +2562,11 @@
                       "disabled": true
                     },
                     {
+                      "key": "brandId",
+                      "value": "{{brandId}}",
+                      "disabled": true
+                    },
+                    {
                       "key": "includeDeleted",
                       "value": "false"
                     },

@@ -132,6 +132,7 @@ export const productService = {
   async search(
     keyword: string | null,
     categoryId: number | null,
+    brandId: number | null,
     includeDeleted: boolean,
     page: number,
     size: number
@@ -140,6 +141,7 @@ export const productService = {
     const k = keyword?.trim();
     if (k) filter.searchName = { $regex: escapeRegex(fold(k)) };
     if (categoryId !== null) filter.categoryId = categoryId;
+    if (brandId !== null) filter.brandId = brandId;
     if (!includeDeleted) filter.deletedAt = null;
     const { rows, total } = await productRepository.page(filter, { _id: -1 }, page * size, size);
     const names = await lookupNames(rows);

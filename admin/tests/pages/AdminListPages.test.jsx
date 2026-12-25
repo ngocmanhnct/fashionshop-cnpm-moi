@@ -32,6 +32,7 @@ describe('trang danh sách quản trị (issue #104)', () => {
   beforeEach(() => {
     vi.mocked(orderAdminApi.searchOrders).mockResolvedValue(emptyPage);
     vi.mocked(catalogApi.getCategories).mockResolvedValue([]);
+    vi.mocked(catalogApi.getBrands).mockResolvedValue([]);
   });
 
   it('lọc đơn bằng ô chọn: giữ bộ lọc trên URL, đổi trạng thái thì về trang 1', async () => {
@@ -97,6 +98,7 @@ describe('trang danh sách quản trị (issue #104)', () => {
 
   it('sản phẩm: nút chổi đưa mọi ô lọc về mặc định, xóa cả chữ chưa bấm tìm', async () => {
     vi.mocked(catalogApi.getCategories).mockResolvedValue([{ id: 5, name: 'Giày' }]);
+    vi.mocked(catalogApi.getBrands).mockResolvedValue([{ id: 4, name: 'Nike' }]);
     vi.mocked(productAdminApi.searchProducts).mockImplementation(async ({ page }) => ({
       content: [product(1, 'Giày mới')],
       page,
@@ -105,11 +107,14 @@ describe('trang danh sách quản trị (issue #104)', () => {
     }));
     renderWithContext(<ProductListPage />);
     await screen.findByRole('option', { name: 'Giày' });
+    await screen.findByRole('option', { name: 'Nike' });
     const keyword = () => screen.getByLabelText('Tìm sản phẩm theo tên');
     const category = () => screen.getByLabelText('Lọc theo danh mục');
+    const brand = () => screen.getByLabelText('Lọc theo thương hiệu');
     const selling = () => screen.getByLabelText('Lọc theo tình trạng bán');
     await userEvent.type(keyword(), 'giày');
     await userEvent.selectOptions(category(), 'Giày');
+    await userEvent.selectOptions(brand(), 'Nike');
     await userEvent.selectOptions(selling(), 'Gồm cả ngừng bán');
     await userEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Trang sau' }));
@@ -117,6 +122,7 @@ describe('trang danh sách quản trị (issue #104)', () => {
       expect(productAdminApi.searchProducts).toHaveBeenLastCalledWith({
         keyword: 'giày',
         categoryId: '5',
+        brandId: '4',
         includeDeleted: true,
         page: 1,
       })
@@ -128,12 +134,14 @@ describe('trang danh sách quản trị (issue #104)', () => {
       expect(productAdminApi.searchProducts).toHaveBeenLastCalledWith({
         keyword: '',
         categoryId: '',
+        brandId: '',
         includeDeleted: false,
         page: 0,
       })
     );
     expect(keyword()).toHaveValue('');
     expect(category()).toHaveValue('');
+    expect(brand()).toHaveValue('');
     expect(selling()).toHaveValue('false');
     expect(reset).toHaveFocus();
 

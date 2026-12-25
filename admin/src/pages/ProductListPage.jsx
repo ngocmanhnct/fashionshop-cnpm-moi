@@ -7,28 +7,30 @@ import RowAction from '../components/RowAction';
 import SearchForm from '../components/SearchForm';
 import { useConfirm } from '../hooks/useConfirm';
 import { useToast } from '../hooks/useToast';
-import { getCategories } from '../services/catalogApi';
+import { getBrands, getCategories } from '../services/catalogApi';
 import { getErrorMessage } from '../services/errorMessage';
 import { formatPriceRange } from '../services/format';
 import { rowNumber } from '../services/paging';
 import { deleteProduct, searchProducts } from '../services/productAdminApi';
 import { imageUrl } from '../services/shopUrl';
 
-const DEFAULT_FILTERS = { keyword: '', categoryId: '', includeDeleted: false };
+const DEFAULT_FILTERS = { keyword: '', categoryId: '', brandId: '', includeDeleted: false };
 
 function ProductListPage() {
   const confirm = useConfirm();
   const showToast = useToast();
   const [categories, setCategories] = useState([]);
+  const [brands, setBrands] = useState([]);
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [page, setPage] = useState(0);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
 
+  // Tải riêng từng danh sách: một cái lỗi thì ô lọc kia vẫn dùng được.
   useEffect(() => {
-    getCategories()
-      .then(setCategories)
-      .catch((err) => setError(getErrorMessage(err)));
+    const showError = (err) => setError(getErrorMessage(err));
+    getCategories().then(setCategories).catch(showError);
+    getBrands().then(setBrands).catch(showError);
   }, []);
 
   // Bấm lọc/chuyển trang nhanh: chỉ nhận kết quả của lần tải mới nhất, tải được thì xóa lỗi cũ.
@@ -57,6 +59,7 @@ function ProductListPage() {
     setFilters({
       keyword: form.get('keyword').trim(),
       categoryId: form.get('categoryId'),
+      brandId: form.get('brandId'),
       includeDeleted: form.get('includeDeleted') === 'true',
     });
   };
@@ -105,6 +108,14 @@ function ProductListPage() {
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
+              </option>
+            ))}
+          </select>
+          <select name="brandId" aria-label="Lọc theo thương hiệu" defaultValue={filters.brandId}>
+            <option value="">Tất cả thương hiệu</option>
+            {brands.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
               </option>
             ))}
           </select>

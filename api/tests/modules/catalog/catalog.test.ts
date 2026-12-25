@@ -106,6 +106,36 @@ describe('admin sản phẩm', () => {
     expect(list.body).toMatchObject({ totalElements: 1, page: 0, size: 20, totalPages: 1 });
   });
 
+  it('danh sách lọc theo thương hiệu, kết hợp được với danh mục và hàng ngừng bán', async () => {
+    const { token } = await createAdmin();
+    const shirt = await createProduct({ name: 'Áo thun' });
+    const brandId = shirt.brand!.id;
+    const shoes = await createProduct({ name: 'Giày chạy', brandId });
+    const stopped = await createProduct({ name: 'Giày da', brandId });
+    await api().delete(`/api/admin/products/${stopped.id}`).set(bearer(token)).expect(204);
+    // Cùng danh mục với áo thun nhưng khác thương hiệu; và 1 sản phẩm không có thương hiệu.
+    await createProduct({ name: 'Áo khoác', categoryId: shirt.category.id });
+    await createProduct({ name: 'Túi vải', brandId: null });
+    const ids = async (query: string) => {
+      const res = await api().get(`/api/admin/products?${query}`).set(bearer(token)).expect(200);
+      return res.body.content.map((p: { id: number }) => p.id);
+    };
+    expect(await ids(`brandId=${brandId}`)).toEqual([shoes.id, shirt.id]);
+    expect(await ids(`brandId=${brandId}&categoryId=${shirt.category.id}`)).toEqual([shirt.id]);
+    expect(await ids(`brandId=${brandId}&includeDeleted=true`)).toEqual([
+      stopped.id,
+      shoes.id,
+      shirt.id,
+    ]);
+    expect(await ids('brandId=')).toHaveLength(4);
+  });
+
+  it('danh sách lọc theo thương hiệu sai kiểu thì 400', async () => {
+    const { token } = await createAdmin();
+    const res = await api().get('/api/admin/products?brandId=abc').set(bearer(token)).expect(400);
+    expect(res.body.detail).toBe('Giá trị của tham số brandId không hợp lệ');
+  });
+
   it('sai quy tắc phân loại thì 400', async () => {
     const { token } = await createAdmin();
     const cat = await api().post('/api/admin/categories').set(bearer(token)).send({ name: 'Túi' });

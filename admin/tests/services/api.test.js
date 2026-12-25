@@ -145,11 +145,24 @@ const QUERIES = [
       productAdminApi.searchProducts({
         keyword: 'giày',
         categoryId: '',
+        brandId: '',
         includeDeleted: false,
         page: 1,
       }),
     '/api/admin/products',
     { keyword: 'giày', includeDeleted: false, page: 1, size: 20 },
+  ],
+  [
+    () =>
+      productAdminApi.searchProducts({
+        keyword: '',
+        categoryId: '5',
+        brandId: '4',
+        includeDeleted: true,
+        page: 0,
+      }),
+    '/api/admin/products',
+    { categoryId: '5', brandId: '4', includeDeleted: true, page: 0, size: 20 },
   ],
 ];
 
