@@ -3,18 +3,27 @@ import { Link, NavLink, useLocation } from 'react-router';
 import { t } from '../i18n';
 import { ADMIN_SECTIONS, findAdminLocation } from '../services/adminMenu';
 import Icon from './Icon';
+import SettingsMenu from './SettingsMenu';
 
 /** Chỗ trống tối thiểu giữa bảng mục con bật ra và mép dưới màn hình. */
 const FLYOUT_MARGIN = 12;
 
+/** Khung của mọi biểu tượng trên menu: khung 24px thì nét vẽ đúng 16x16px. */
+const ICON_SIZE = 24;
+
+/** Tên viết trên ảnh logo, cho trình đọc màn hình. */
+const SHOP_NAME = 'Aura Boutique';
+
 /**
- * Menu quản trị sát mép trái: tên cửa hàng ở trên cùng, bên dưới là các nhóm. Nhóm có nhiều mục thì
- * đóng mở được (lúc đầu mở hết), nhóm chỉ có 1 mục là liên kết thẳng.
+ * Menu quản trị sát mép trái: ảnh logo ở trên cùng, bên dưới là các nhóm. Nhóm có nhiều mục thì
+ * đóng mở được (lúc đầu mở hết), nhóm chỉ có 1 mục là liên kết thẳng. Chân menu có nút cài đặt
+ * (SettingsMenu) và nút thu nhỏ, mở rộng menu.
  *
- * compact: thu nhỏ còn cột biểu tượng, mục con của nhóm bật ra bên cạnh.
- * drawer: null trên màn hình rộng; màn hình hẹp là { isOpen, onClose }, menu thành ngăn kéo.
+ * compact: thu nhỏ còn cột biểu tượng, logo đổi sang biểu tượng vuông, mục con của nhóm bật ra bên cạnh; onToggleCompact đổi qua lại.
+ * drawer: null trên màn hình rộng; màn hình hẹp là { isOpen, onClose }, menu thành ngăn kéo,
+ * không thu nhỏ được.
  */
-function Sidebar({ id, compact, drawer }) {
+function Sidebar({ id, compact, onToggleCompact, drawer }) {
   const location = useLocation();
   const { pathname } = location;
   const currentKey = findAdminLocation(pathname)?.section.key;
@@ -96,6 +105,15 @@ function Sidebar({ id, compact, drawer }) {
     return { onMouseEnter: show, onMouseLeave: hide, onFocus: show, onBlur: hide };
   };
 
+  // Nút chỉ có biểu tượng ở chân menu: menu mở rộng thì dùng nhãn của trình duyệt.
+  const toolTip = (label) => (compact ? tipHandlers(label) : { title: label });
+
+  const compactLabel = compact ? t('layout.expandMenu') : t('layout.collapseMenu');
+  const handleToggleCompact = () => {
+    setTip(null);
+    onToggleCompact();
+  };
+
   const className = ['sidebar', compact && 'is-compact', isDrawerOpen && 'is-open']
     .filter(Boolean)
     .join(' ');
@@ -104,8 +122,25 @@ function Sidebar({ id, compact, drawer }) {
     <aside id={id} className={className} aria-label={t('layout.sidebar')} onKeyDown={handleKeyDown}>
       <div className="sidebar-head">
         <Link to="/" className="brand">
-          <img className="brand-mark" src="/favicon.png" alt="" width={40} height={40} />
-          <span className="sidebar-label">Fashion Shop</span>
+          {compact ? (
+            <img
+              key="icon"
+              className="brand-mark"
+              src="/favicon.png"
+              alt={SHOP_NAME}
+              width={40}
+              height={40}
+            />
+          ) : (
+            <img
+              key="logo"
+              className="sidebar-logo"
+              src="/logo-ngang.webp"
+              alt={SHOP_NAME}
+              width={244}
+              height={137}
+            />
+          )}
         </Link>
         {drawer && (
           <button
@@ -115,7 +150,7 @@ function Sidebar({ id, compact, drawer }) {
             onClick={drawer.onClose}
             ref={closeRef}
           >
-            <Icon name="close" />
+            <Icon name="closeMenu" size={ICON_SIZE} />
           </button>
         )}
       </div>
@@ -143,7 +178,7 @@ function Sidebar({ id, compact, drawer }) {
                     aria-label={t(link.label)}
                     {...tipHandlers(t(link.label))}
                   >
-                    <Icon name={icon} />
+                    <Icon name={icon} size={ICON_SIZE} />
                     <span className="sidebar-label">{t(link.menuLabel ?? link.label)}</span>
                   </NavLink>
                 </li>
@@ -161,7 +196,7 @@ function Sidebar({ id, compact, drawer }) {
                   onClick={(event) => toggleSection(section, event)}
                   {...tipHandlers(title)}
                 >
-                  <Icon name={icon} />
+                  <Icon name={icon} size={ICON_SIZE} />
                   <span className="sidebar-label">{title}</span>
                   <Icon name="chevron" size={16} className="sidebar-chevron" />
                 </button>
@@ -191,6 +226,25 @@ function Sidebar({ id, compact, drawer }) {
           })}
         </ul>
       </nav>
+      <div className="sidebar-foot">
+        <SettingsMenu
+          tipProps={toolTip(t('layout.settings.title'))}
+          onToggle={() => setTip(null)}
+        />
+        {!drawer && (
+          <button
+            type="button"
+            className="sidebar-tool"
+            aria-label={compactLabel}
+            aria-expanded={!compact}
+            aria-controls={id}
+            onClick={handleToggleCompact}
+            {...toolTip(compactLabel)}
+          >
+            <Icon name={compact ? 'panelOpen' : 'panelClose'} size={ICON_SIZE} />
+          </button>
+        )}
+      </div>
       <svg
         className="sidebar-waves"
         viewBox="0 0 220 230"

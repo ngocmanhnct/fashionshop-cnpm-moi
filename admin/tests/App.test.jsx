@@ -70,11 +70,11 @@ describe('App', () => {
     expect(api.requests).toHaveLength(0);
   });
 
-  it('chọn cờ Anh thì cả trang đổi sang tiếng Anh, chữ đang gõ giữ nguyên', async () => {
+  it('chọn tiếng Anh ở bảng cài đặt thì cả trang đổi sang tiếng Anh, chữ đang gõ giữ nguyên', async () => {
     renderApp('/products/new');
     await userEvent.type(screen.getByLabelText('Tên sản phẩm'), 'Áo thun');
-    await userEvent.click(screen.getByRole('button', { name: 'Ngôn ngữ: Tiếng Việt' }));
-    await userEvent.click(screen.getByRole('button', { name: 'English' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cài đặt' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'English' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Add product' })).toBeInTheDocument();
     expect(screen.getByRole('complementary', { name: 'Admin menu' })).toBeInTheDocument();
     expect(screen.getByLabelText('Product name')).toHaveValue('Áo thun');

@@ -19,7 +19,7 @@ function HomeHero({ balosPath, autumnPath }) {
             mỗi ngày.
           </h1>
           <p className="hero-lead">
-            Thời trang hiện đại, phong cách hơn, tự tin hơn cùng Fashion Shop.
+            Thời trang hiện đại, phong cách hơn, tự tin hơn cùng Aura Boutique.
           </p>
           <div className="hero-actions">
             <Link to="/products" className="btn btn-lg hero-cta">

@@ -51,7 +51,7 @@ describe('Khung trang', () => {
       'src',
       `/anh-dang-nhap/${art}.webp`
     );
-    expect(screen.getByRole('link', { name: 'Fashion Shop' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Aura Boutique' })).toHaveAttribute('href', '/');
   });
 
   it('trang 404 có đường về trang chủ', () => {

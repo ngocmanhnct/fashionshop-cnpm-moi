@@ -80,7 +80,7 @@ function RegisterPage() {
   };
 
   return (
-    <AuthCard title="Đăng ký" lead="Bắt đầu hành trình mua sắm cùng Fashion Shop!">
+    <AuthCard title="Đăng ký" lead="Bắt đầu hành trình mua sắm cùng Aura Boutique!">
       <form onSubmit={handleSubmit} noValidate>
         <AuthField
           icon="user"

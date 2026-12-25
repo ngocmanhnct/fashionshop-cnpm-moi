@@ -34,7 +34,7 @@ const dummyHash = bcrypt.hashSync(randomUUID(), BCRYPT_ROUNDS);
 export const TOKEN_LIFETIME_MS = 30 * 60_000;
 export const RESEND_INTERVAL_MS = 60_000;
 export const MAX_EMAILS_PER_HOUR = 5;
-export const RESET_SUBJECT = 'Đặt lại mật khẩu Fashion Shop';
+export const RESET_SUBJECT = 'Đặt lại mật khẩu Aura Boutique';
 export const INVALID_LINK =
   'Liên kết đặt lại mật khẩu không hợp lệ, đã dùng hoặc đã hết hạn. Hãy xin liên kết mới.';
 
@@ -242,14 +242,14 @@ function resetEmailText(account: Account, link: string): string {
   return [
     `Xin chào ${account.fullName},`,
     '',
-    `Bạn (hoặc ai đó) vừa yêu cầu đặt lại mật khẩu cho tài khoản ${account.email} tại Fashion Shop.`,
+    `Bạn (hoặc ai đó) vừa yêu cầu đặt lại mật khẩu cho tài khoản ${account.email} tại Aura Boutique.`,
     'Mở liên kết dưới đây để đặt mật khẩu mới:',
     '',
     link,
     '',
     `Liên kết dùng được 1 lần và hết hạn sau ${TOKEN_LIFETIME_MS / 60_000} phút. Nếu bạn không yêu cầu, hãy bỏ qua email này, mật khẩu của bạn vẫn giữ nguyên.`,
     '',
-    'Fashion Shop',
+    'Aura Boutique',
     '',
   ].join('\n');
 }

@@ -84,7 +84,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         db.client.close()
 
 
-app = FastAPI(title="Fashion Shop ML Service", lifespan=lifespan)
+app = FastAPI(title="Aura Boutique ML Service", lifespan=lifespan)
 app.include_router(recommendation_api.router)
 
 

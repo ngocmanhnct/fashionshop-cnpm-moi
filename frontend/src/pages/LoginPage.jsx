@@ -41,7 +41,7 @@ function LoginPage() {
   };
 
   return (
-    <AuthCard title="Đăng nhập" lead="Chào mừng bạn quay trở lại Fashion Shop!">
+    <AuthCard title="Đăng nhập" lead="Chào mừng bạn quay trở lại Aura Boutique!">
       <form onSubmit={handleSubmit} noValidate>
         <AuthField
           icon="mail"
