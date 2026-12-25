@@ -16,8 +16,8 @@ const NARROW_SCREEN = '(max-width: 959px)';
 
 /**
  * Khung chung của mọi trang sau khi đăng nhập: menu sát mép trái (Sidebar), bên phải là thanh trên
- * cùng (nút thu nhỏ menu, lời chào, công tắc sáng/tối) và nội dung (AdminLayout). Đăng xuất xong thì
- * RequireAdmin tự đưa về trang đăng nhập.
+ * cùng (nút thu nhỏ menu, tên tài khoản, công tắc sáng/tối) và nội dung (AdminLayout). Đăng xuất
+ * xong thì RequireAdmin tự đưa về trang đăng nhập.
  */
 function Layout() {
   const { user, logout } = useAuth();

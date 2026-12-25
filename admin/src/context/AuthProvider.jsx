@@ -49,7 +49,7 @@ function AuthProvider({ children }) {
     return auth.account;
   }, []);
 
-  // Sửa hồ sơ xong: thay thông tin tài khoản đang hiện (vd tên ở "Xin chào, ..."), token giữ nguyên.
+  // Sửa hồ sơ xong: đổi thông tin tài khoản đang hiện (vd tên ở thanh trên cùng), token giữ nguyên.
   const updateUser = useCallback((account) => setUser(account), []);
 
   const logout = useCallback(() => {

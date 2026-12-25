@@ -3,8 +3,8 @@ import { Link, useLocation } from 'react-router';
 import Icon from './Icon';
 
 /**
- * Lời chào trên thanh trên cùng, bấm vào thì mở bảng nhỏ: hồ sơ, đăng xuất. Esc, bấm ra ngoài hay
- * chuyển trang thì đóng.
+ * Tên tài khoản trên thanh trên cùng, bấm vào thì mở bảng nhỏ: hồ sơ, đăng xuất. Esc, bấm ra ngoài
+ * hay chuyển trang thì đóng.
  */
 function AccountMenu({ user, onLogout }) {
   const location = useLocation();
@@ -32,7 +32,7 @@ function AccountMenu({ user, onLogout }) {
     }
   };
 
-  // Đóng bảng và đưa con trỏ về lời chào trước khi hỏi: chọn "Không" thì con trỏ quay lại đúng đó.
+  // Đóng bảng và đưa con trỏ về nút tên trước khi hỏi: chọn "Không" thì con trỏ quay lại đúng đó.
   const handleLogout = () => {
     buttonRef.current?.focus();
     close();
@@ -50,7 +50,7 @@ function AccountMenu({ user, onLogout }) {
         ref={buttonRef}
       >
         <Icon name="user" />
-        <span className="account-greeting">Xin chào, {user.fullName}</span>
+        <span className="account-name">{user.fullName}</span>
         <Icon name="chevron" size={14} className="account-chevron" />
       </button>
       <ul id={panelId} className="account-panel" hidden={!isOpen}>

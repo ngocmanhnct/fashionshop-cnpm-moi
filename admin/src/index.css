@@ -533,13 +533,13 @@ textarea:disabled {
   position: relative;
 }
 
-/* Vạch ngăn lời chào với công tắc sáng/tối */
+/* Vạch ngăn tên tài khoản với công tắc sáng/tối */
 .header-actions .account-menu {
   padding-right: 14px;
   border-right: 1px solid var(--border);
 }
 
-.account-greeting {
+.account-name {
   max-width: 190px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2320,7 +2320,7 @@ body:has(.auth-layout) .toast {
   }
 }
 
-/* ---- Màn hình hẹp: lời chào chỉ còn biểu tượng, lề nhỏ lại ---- */
+/* ---- Màn hình hẹp: tên tài khoản chỉ còn biểu tượng, lề nhỏ lại ---- */
 @media (max-width: 640px) {
   .masthead {
     gap: 8px;
@@ -2331,7 +2331,7 @@ body:has(.auth-layout) .toast {
     padding: 20px 16px 48px;
   }
 
-  .account-greeting {
+  .account-name {
     position: absolute;
     width: 1px;
     height: 1px;

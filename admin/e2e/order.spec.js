@@ -21,7 +21,7 @@ test.describe('Quản trị đơn hàng', () => {
 
     await page.goto('/login');
     await fillLoginForm(page, ADMIN.email, ADMIN.password);
-    await expect(page.getByText('Xin chào, Quản trị viên')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Quản trị viên' })).toBeVisible();
     await expect(page).toHaveURL('/');
     await expect(page.getByRole('heading', { name: 'Bảng điều khiển' })).toBeVisible();
 
