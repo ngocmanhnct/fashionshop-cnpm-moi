@@ -43,7 +43,6 @@ describe('App', () => {
     ['/customers', 'Khách hàng'],
     ['/vouchers', 'Mã giảm giá'],
     ['/recommendations', 'Hiệu quả gợi ý'],
-    ['/profile', 'Hồ sơ cá nhân'],
     ['/khong-co', 'Không tìm thấy trang'],
   ])('%s mở trang "%s"', (path, heading) => {
     renderApp(path);

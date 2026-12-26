@@ -1,4 +1,3 @@
-import { Link } from 'react-router';
 import { t } from '../i18n';
 
 function NotFoundPage() {
@@ -9,9 +8,6 @@ function NotFoundPage() {
       </p>
       <h1>{t('layout.notFound')}</h1>
       <p>{t('layout.notFoundNote')}</p>
-      <Link to="/" className="btn btn-lg btn-ghost">
-        {t('layout.backHome')}
-      </Link>
     </div>
   );
 }

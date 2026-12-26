@@ -34,6 +34,21 @@
   --accent-soft: #fff0f3;
   /* Nền chuyển tím than sang tím chàm của các ô lớn */
   --deep-gradient: linear-gradient(120deg, var(--deep), var(--primary-fill) 62%);
+  /* Nền trang 404: từ thanh trên cùng xuống chân trang. Nhiều mốc màu để chuyển mượt, không thành vệt */
+  --not-found-gradient: linear-gradient(
+    #e6e2f8,
+    #d5ccf7 7%,
+    #b5aaee 15%,
+    #9d87e9 23%,
+    #7d5cdf 33%,
+    #6e48d9 38%,
+    #5d3bc3 46%,
+    #4e2fb0 54%,
+    #392596 65%,
+    #2c1e75 80%,
+    #23185e 91%,
+    var(--deep)
+  );
   /* Nút đăng nhập: tím chàm chuyển sang tím sáng, chữ trắng vẫn đủ tương phản */
   --button-gradient: linear-gradient(100deg, var(--primary-fill) 20%, #8647ee);
   --star: #f59e0b;
@@ -127,6 +142,19 @@
   --accent: #e94b78;
   --accent-soft: #3a1a32;
   --deep-gradient: linear-gradient(120deg, #2a1670, var(--primary-fill) 72%);
+  --not-found-gradient: linear-gradient(
+    var(--header-bg),
+    #1c1740 8%,
+    #2f2169 17%,
+    #472f97 27%,
+    #5a3bbd 36%,
+    #5a39bb 42%,
+    #4c2fa6 51%,
+    #392589 63%,
+    #271b60 78%,
+    #1a1540 90%,
+    var(--deep)
+  );
   --star: #fbbf24;
   --deep: #121126;
   --on-deep: #f8f7ff;
@@ -325,7 +353,9 @@ textarea:disabled {
 
 /* Thanh trên cùng và nội dung, bên phải menu */
 .app-main {
+  display: flex;
   flex: 1;
+  flex-direction: column;
   min-width: 0;
 }
 
@@ -753,7 +783,22 @@ textarea:disabled {
 }
 
 .page {
+  /* Trang ngắn thì đẩy chân trang xuống sát đáy màn hình */
+  flex-grow: 1;
   padding: 28px 24px 64px;
+}
+
+/* Cao bằng thanh trên cùng */
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--header-height);
+  padding: 8px 24px;
+  background: var(--deep);
+  color: var(--on-deep-muted);
+  font-size: 15px;
+  text-align: center;
 }
 
 .muted {
@@ -764,11 +809,26 @@ textarea:disabled {
   font-size: 0.85rem;
 }
 
-/* Trang 404 */
+/* Trang 404: nền phủ kín từ thanh trên cùng tới chân trang, chữ ở chính giữa */
+.page:has(.not-found),
+.admin-content:has(.not-found) {
+  display: flex;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-content:has(.not-found) {
+  flex: 1;
+}
+
 .not-found {
-  padding: 56px 24px 64px;
-  border-radius: var(--radius-lg);
-  background: var(--deep-gradient);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  background: var(--not-found-gradient);
   color: var(--on-primary);
   text-align: center;
 }
@@ -784,7 +844,7 @@ textarea:disabled {
 }
 
 .not-found > p:not(.not-found-code) {
-  margin: 0 0 24px;
+  margin: 0;
 }
 
 /* ---- Nút ---- */
@@ -3807,53 +3867,38 @@ body:has(.auth-layout) .toast {
   margin: 12px 0 0;
 }
 
-/* Hồ sơ cá nhân (chức năng 21) */
-.profile-page .page-header {
-  margin-bottom: 24px;
-}
-
-.profile-page .page-header p {
-  margin: 6px 0 0;
-}
-
-.profile-forms {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 24px;
-}
-
-/* 2 thẻ cao bằng nhau, nút của 2 thẻ nằm cùng 1 hàng ở đáy */
-.profile-forms .checkout-section {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
+/* Hộp hồ sơ của tài khoản đang đăng nhập (components/ProfileDialog.jsx) */
+.profile-dialog {
+  width: min(1000px, 100%);
   padding: 0;
-  border: 1px solid var(--border);
 }
 
-.profile-forms form {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
+.profile-dialog form {
   padding: 24px;
 }
 
-.profile-card-head {
+/* Đầu hộp đứng yên khi nội dung dài phải cuộn: nút đóng luôn bấm được */
+.profile-dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 20px 24px;
+  padding: 16px 24px;
   border-bottom: 1px solid var(--border);
+  background: var(--surface);
 }
 
-.profile-card-head h2 {
-  margin: 0;
+.profile-dialog-head h2 {
+  margin: 0 auto 0 0;
+  font-size: 1.15rem;
   font-family: var(--font-body);
   font-weight: 600;
   letter-spacing: 0;
 }
 
-.profile-card-icon {
+.profile-dialog-icon {
   display: grid;
   flex: none;
   place-items: center;
@@ -3864,14 +3909,35 @@ body:has(.auth-layout) .toast {
   color: var(--tag-violet-text);
 }
 
-.profile-role {
-  margin: 0 0 0 auto;
+.profile-dialog-head .icon-btn {
+  flex: none;
+  margin-right: -8px;
+}
+
+/* Màn hình hẹp: bỏ biểu tượng trang trí, nhường chỗ cho tiêu đề và nút đóng */
+@media (max-width: 480px) {
+  .profile-dialog-head {
+    gap: 10px;
+    padding: 14px 20px;
+  }
+
+  .profile-dialog-icon {
+    display: none;
+  }
+
+  .profile-dialog form {
+    padding: 20px;
+  }
+}
+
+.profile-dialog-role {
+  margin: 0;
   color: var(--muted);
   font-size: 0.87rem;
   white-space: nowrap;
 }
 
-.profile-role span {
+.profile-dialog-role span {
   display: inline-block;
   margin-left: 6px;
   padding: 1px 9px;
@@ -3882,30 +3948,30 @@ body:has(.auth-layout) .toast {
   font-weight: 600;
 }
 
-.profile-forms .field {
+.profile-dialog .field {
   margin-bottom: 22px;
 }
 
-.profile-forms .field-label {
+.profile-dialog .field-label {
   margin-bottom: 6px;
 }
 
-.profile-forms :is(input, select) {
+.profile-dialog :is(input, select) {
   height: 44px;
 }
 
 /* Mũi tên của ô chọn vẽ riêng cho cùng nét với các biểu tượng khác */
-.profile-select {
+.profile-dialog-select {
   position: relative;
   display: block;
 }
 
-.profile-select select {
+.profile-dialog-select select {
   appearance: none;
   padding-right: 38px;
 }
 
-.profile-select .icon {
+.profile-dialog-select .icon {
   position: absolute;
   top: 14px;
   right: 14px;
@@ -3913,13 +3979,13 @@ body:has(.auth-layout) .toast {
   pointer-events: none;
 }
 
-.profile-forgot {
+.profile-dialog-forgot {
   margin: -8px 0 22px;
   color: var(--muted);
   font-size: 0.87rem;
 }
 
-.profile-forgot a {
+.profile-dialog-forgot a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -3927,15 +3993,88 @@ body:has(.auth-layout) .toast {
   font-weight: 500;
 }
 
-.profile-forms .btn-primary {
-  align-self: flex-start;
-  margin-top: auto;
+.profile-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.profile-dialog-actions .btn {
   border-radius: var(--radius-sm);
+}
+
+.profile-dialog .btn-primary {
   background: var(--violet-fill);
 }
 
-.profile-forms .btn-primary:hover:not(:disabled) {
+.profile-dialog .btn-primary:hover:not(:disabled) {
   background: var(--violet-fill-hover);
+}
+
+/* Màn hình rộng: hộp 1000x800, hàng nút nằm sát đáy hộp */
+@media (min-width: 768px) {
+  .profile-dialog {
+    display: flex;
+    flex-direction: column;
+    height: min(800px, 100dvh - 32px);
+  }
+
+  .profile-dialog form {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+
+  .profile-dialog-actions {
+    margin-top: auto;
+  }
+}
+
+/* Đủ cao cho hộp 800px thì ô nhập và khoảng cách lớn theo; thấp hơn thì giữ cỡ thường để khỏi phải cuộn */
+@media (min-width: 768px) and (min-height: 832px) {
+  .profile-dialog-head {
+    padding: 24px 40px;
+  }
+
+  .profile-dialog-head h2 {
+    font-size: 1.4rem;
+  }
+
+  .profile-dialog-icon {
+    width: 52px;
+    height: 52px;
+  }
+
+  .profile-dialog form {
+    padding: 32px 40px;
+    font-size: 1.05rem;
+  }
+
+  .profile-dialog .field {
+    margin-bottom: 26px;
+  }
+
+  .profile-dialog .field-label {
+    margin-bottom: 10px;
+  }
+
+  .profile-dialog :is(input, select) {
+    height: 56px;
+    font-size: 1.05rem;
+  }
+
+  .profile-dialog-select .icon {
+    top: 20px;
+  }
+
+  .profile-dialog-forgot {
+    margin-top: -12px;
+    font-size: 0.95rem;
+  }
+
+  .profile-dialog-actions .btn {
+    padding: 14px 28px;
+  }
 }
 
 /* Lãi tăng thêm âm (chiến dịch lỗ) ở bảng kết quả tặng mã. */
