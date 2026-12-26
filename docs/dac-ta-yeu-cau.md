@@ -238,8 +238,8 @@ Cài đặt (31/10/2026): trang quản trị "Mã giảm giá" (nhóm Bán hàng
 
 **US-04, US-05 (mở rộng): Hồ sơ cá nhân, đổi mật khẩu và quên mật khẩu** *(bổ sung 31/10/2026)* Là người dùng đã có tài khoản, tôi muốn sửa thông tin cá nhân, đổi mật khẩu và lấy lại mật khẩu khi quên, để tự quản lý tài khoản mà không cần nhờ quản trị viên. Tiêu chí chấp nhận:
 
-- Trang `/profile` (liên kết "Hồ sơ" ở thanh trên cùng, cả Khách hàng lẫn Quản trị viên): sửa họ tên (bắt buộc), giới tính, ngày sinh (phải trước hôm nay); email chỉ xem, không đổi được
-- Đổi mật khẩu: nhập mật khẩu hiện tại, mật khẩu mới theo BR-02 và nhập lại; mật khẩu hiện tại sai thì báo lỗi và tính như 1 lần đăng nhập sai (NFR-03); mật khẩu mới trùng mật khẩu hiện tại thì báo lỗi; đổi xong thì mọi liên kết đặt lại mật khẩu chưa dùng mất hiệu lực
+- Hồ sơ (mục "Hồ sơ" ở thanh trên cùng; Khách hàng: trang `/profile`, Quản trị viên: hộp thoại mở trên trang đang xem): sửa họ tên (bắt buộc), giới tính, ngày sinh (phải trước hôm nay); email chỉ xem, không đổi được
+- Đổi mật khẩu (Khách hàng: ngay trên trang `/profile`; Quản trị viên: ngay trong hộp hồ sơ, lưu chung 1 nút, không có ô nhập lại): nhập mật khẩu hiện tại, mật khẩu mới theo BR-02 và nhập lại; mật khẩu hiện tại sai thì báo lỗi và tính như 1 lần đăng nhập sai (NFR-03); mật khẩu mới trùng mật khẩu hiện tại thì báo lỗi; đổi xong thì mọi liên kết đặt lại mật khẩu chưa dùng mất hiệu lực
 - Trang đăng nhập có liên kết "Quên mật khẩu?" dẫn tới `/forgot-password`: nhập email, hệ thống gửi email có liên kết `/reset-password?token=…`; luôn báo "nếu email có tài khoản thì sẽ nhận được thư", kể cả email chưa đăng ký, để không lộ email nào có tài khoản (như US-05)
 - Liên kết hết hạn sau 30 phút và chỉ dùng được 1 lần (BR-47); liên kết sai, đã dùng hoặc hết hạn thì báo lỗi kèm nút xin liên kết mới
 - Đặt mật khẩu mới thành công thì chuyển về trang đăng nhập với thông báo, đồng thời gỡ khóa đăng nhập tạm thời (NFR-03) của tài khoản đó

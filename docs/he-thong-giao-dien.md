@@ -152,9 +152,14 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
   Chân menu và nền trang có sóng tím trang trí (`components/PageBackdrop.jsx`). Chân menu có nút cài đặt bên trái,
   nút thu nhỏ bên phải (khi thu nhỏ thì xếp dọc, cài đặt ở trên). Thu nhỏ thì menu còn cột biểu tượng: logo đổi sang biểu tượng vuông `favicon.png`, rê chuột hiện tên, mục con bật ra
   bên cạnh (chỉ các mục, không kèm tên nhóm); lựa chọn nhớ trong `localStorage` (`services/sidebarState.js`). Dưới 960px menu thành ngăn kéo
-  trượt từ trái, mở bằng nút trên thanh trên cùng, chân menu chỉ còn nút cài đặt. Trên nội dung có đúng 1 dòng vị trí "nhóm › mục › trang con" (`components/AdminLayout.jsx`);
+  trượt từ trái, mở bằng nút trên thanh trên cùng, chân menu chỉ còn nút cài đặt. Thanh trên cùng có dải sóng và nét vẽ thời trang mờ để trang trí (`components/HeaderArt.jsx`, màu nét `--header-drawing`), dưới 960px chỉ còn sóng. Chân trang (`.site-footer` trong `components/Layout.jsx`) nền `--deep` cùng tông menu, cao bằng thanh trên cùng (`--header-height`), đúng 1 dòng bản quyền căn giữa, luôn ở cuối trang. Trang 404 phủ kín phần giữa thanh trên cùng và chân trang, nền `--not-found-gradient` chuyển dọc từ thanh trên cùng qua các sắc tím tới màu chân trang, chữ ở chính giữa, không có nút. Trên nội dung có đúng 1 dòng vị trí "nhóm › mục › trang con" (`components/AdminLayout.jsx`);
   mục là liên kết về danh sách, nên trang con không đặt thêm liên kết quay lại. Tên trang con khai ở `child`,
   `children` trong `services/adminMenu.js`.
+- **Hồ sơ quản trị** (`components/ProfileDialog.jsx` của `admin/`): hộp thoại mở từ bảng tài khoản trên thanh trên cùng, ngay
+  trên trang đang xem, không có trang riêng. Rộng 1000px, cao 800px (màn hình nhỏ hơn thì co theo, dưới 768px cao theo nội
+  dung). Hồ sơ và đổi mật khẩu chung 1 form: nút Lưu chỉ gửi phần có thay đổi rồi đóng hộp, báo bằng toast; nút Hủy trả các ô
+  về như đã lưu. Chưa sửa gì thì 2 nút bị khóa. Ô nhập có biểu tượng bên trái, ô mật khẩu có nút hiện, ẩn
+  (`components/IconField.jsx`); ô bắt buộc có dấu sao đỏ, email chỉ xem. Nút dùng tím sáng `--violet-fill`, bo góc `--radius-sm`.
 - **Bảng điều khiển** (`pages/DashboardPage.jsx`): trang duy nhất có tiêu đề lớn thay cho dòng vị trí. Hàng ô số
   liệu có biểu tượng tròn (`StatTile.jsx`, màu theo `tone`), ô doanh thu nền tím; cạnh số là mức tăng giảm so
   với khoảng liền trước cùng số ngày (`Trend.jsx`), "—" khi kỳ trước không có số liệu. Doanh thu theo ngày là đường

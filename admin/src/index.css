@@ -26,11 +26,29 @@
      tượng tím phải sáng hơn nền nút */
   --primary-fill: var(--primary);
   --primary-fill-hover: var(--primary-hover);
+  /* Nút ở trang hồ sơ: tím sáng, dùng cho cả 2 giao diện, chữ trắng vẫn đủ tương phản */
+  --violet-fill: #7a42ed;
+  --violet-fill-hover: #6930dc;
   /* Màu nhấn hồng đỏ: chỉ cho nhãn nhỏ cần nổi bật, không dùng làm nền lớn */
   --accent: #e11d48;
   --accent-soft: #fff0f3;
   /* Nền chuyển tím than sang tím chàm của các ô lớn */
   --deep-gradient: linear-gradient(120deg, var(--deep), var(--primary-fill) 62%);
+  /* Nền trang 404: từ thanh trên cùng xuống chân trang. Nhiều mốc màu để chuyển mượt, không thành vệt */
+  --not-found-gradient: linear-gradient(
+    #e6e2f8,
+    #d5ccf7 7%,
+    #b5aaee 15%,
+    #9d87e9 23%,
+    #7d5cdf 33%,
+    #6e48d9 38%,
+    #5d3bc3 46%,
+    #4e2fb0 54%,
+    #392596 65%,
+    #2c1e75 80%,
+    #23185e 91%,
+    var(--deep)
+  );
   /* Nút đăng nhập: tím chàm chuyển sang tím sáng, chữ trắng vẫn đủ tương phản */
   --button-gradient: linear-gradient(100deg, var(--primary-fill) 20%, #8647ee);
   --star: #f59e0b;
@@ -59,6 +77,7 @@
   --header-text: var(--text);
   --header-link: var(--text);
   --header-border: var(--border);
+  --header-drawing: color-mix(in srgb, var(--primary) 26%, transparent);
   /* Ô nhập */
   --field-bg: var(--surface);
   /* Trạng thái */
@@ -123,6 +142,19 @@
   --accent: #e94b78;
   --accent-soft: #3a1a32;
   --deep-gradient: linear-gradient(120deg, #2a1670, var(--primary-fill) 72%);
+  --not-found-gradient: linear-gradient(
+    var(--header-bg),
+    #1c1740 8%,
+    #2f2169 17%,
+    #472f97 27%,
+    #5a3bbd 36%,
+    #5a39bb 42%,
+    #4c2fa6 51%,
+    #392589 63%,
+    #271b60 78%,
+    #1a1540 90%,
+    var(--deep)
+  );
   --star: #fbbf24;
   --deep: #121126;
   --on-deep: #f8f7ff;
@@ -321,7 +353,9 @@ textarea:disabled {
 
 /* Thanh trên cùng và nội dung, bên phải menu */
 .app-main {
+  display: flex;
   flex: 1;
+  flex-direction: column;
   min-width: 0;
 }
 
@@ -347,6 +381,64 @@ textarea:disabled {
   background: color-mix(in srgb, var(--header-bg) 88%, transparent);
   border-bottom: 1px solid var(--header-border);
   backdrop-filter: saturate(1.4) blur(14px);
+}
+
+/* Trang trí (components/HeaderArt.jsx): nằm giữa nền và chữ của thanh, tự cắt phần tràn vì bảng tài khoản
+   phải tràn được ra ngoài thanh */
+.header-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.header-waves {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 75%;
+  height: 100%;
+  fill: var(--wave);
+}
+
+/* Bên phải chừa chỗ cho tên tài khoản dài nhất (.account-name) */
+.header-drawings {
+  position: absolute;
+  inset: 0 280px 0 20%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-drawing {
+  width: 46px;
+  height: 46px;
+  fill: none;
+  stroke: var(--header-drawing);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.header-star {
+  width: 11px;
+  height: 11px;
+  fill: var(--header-drawing);
+  transform: translateY(12px);
+}
+
+.header-star.is-high {
+  width: 15px;
+  height: 15px;
+  transform: translateY(-10px);
+}
+
+/* Cùng mốc với NARROW_SCREEN trong Layout.jsx */
+@media (max-width: 959px) {
+  .header-drawings {
+    display: none;
+  }
 }
 
 .masthead {
@@ -612,6 +704,16 @@ textarea:disabled {
   white-space: nowrap;
 }
 
+/* Nền riêng để nổi trên sóng trang trí của thanh trên cùng */
+.account-toggle,
+.account-toggle:hover {
+  background: var(--surface);
+}
+
+.account-toggle:hover {
+  color: var(--primary);
+}
+
 .account-toggle.is-open,
 .language-toggle.is-open {
   background: var(--primary-soft);
@@ -681,7 +783,22 @@ textarea:disabled {
 }
 
 .page {
+  /* Trang ngắn thì đẩy chân trang xuống sát đáy màn hình */
+  flex-grow: 1;
   padding: 28px 24px 64px;
+}
+
+/* Cao bằng thanh trên cùng */
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--header-height);
+  padding: 8px 24px;
+  background: var(--deep);
+  color: var(--on-deep-muted);
+  font-size: 15px;
+  text-align: center;
 }
 
 .muted {
@@ -692,11 +809,26 @@ textarea:disabled {
   font-size: 0.85rem;
 }
 
-/* Trang 404 */
+/* Trang 404: nền phủ kín từ thanh trên cùng tới chân trang, chữ ở chính giữa */
+.page:has(.not-found),
+.admin-content:has(.not-found) {
+  display: flex;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-content:has(.not-found) {
+  flex: 1;
+}
+
 .not-found {
-  padding: 56px 24px 64px;
-  border-radius: var(--radius-lg);
-  background: var(--deep-gradient);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  background: var(--not-found-gradient);
   color: var(--on-primary);
   text-align: center;
 }
@@ -712,7 +844,7 @@ textarea:disabled {
 }
 
 .not-found > p:not(.not-found-code) {
-  margin: 0 0 24px;
+  margin: 0;
 }
 
 /* ---- Nút ---- */
@@ -1111,6 +1243,60 @@ textarea:disabled {
   color: var(--error-text);
   font-size: 0.85rem;
   margin-top: 4px;
+}
+
+.field-label.is-required::after {
+  content: ' *' / '';
+  color: var(--danger);
+}
+
+/* Ô nhập có biểu tượng bên trái (components/IconField.jsx) */
+.icon-field-box {
+  position: relative;
+}
+
+.icon-field-box > .icon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  color: var(--muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.icon-field-box input {
+  padding-left: 42px;
+}
+
+.icon-field-box input:read-only {
+  background: var(--surface-muted);
+  color: var(--muted);
+}
+
+.icon-field-box:has(.icon-field-toggle) input {
+  padding-right: 48px;
+}
+
+.icon-field-toggle {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.icon-field-toggle:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 
 .field-row {
@@ -3681,23 +3867,214 @@ body:has(.auth-layout) .toast {
   margin: 12px 0 0;
 }
 
-/* Hồ sơ cá nhân (chức năng 21) */
-.profile-forms {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 16px;
-  align-items: start;
+/* Hộp hồ sơ của tài khoản đang đăng nhập (components/ProfileDialog.jsx) */
+.profile-dialog {
+  width: min(1000px, 100%);
+  padding: 0;
 }
 
-.profile-forms .checkout-section {
-  margin: 0;
+.profile-dialog form {
+  padding: 24px;
 }
 
-.profile-email {
+/* Đầu hộp đứng yên khi nội dung dài phải cuộn: nút đóng luôn bấm được */
+.profile-dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 0 0 12px;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.profile-dialog-head h2 {
+  margin: 0 auto 0 0;
+  font-size: 1.15rem;
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.profile-dialog-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  color: var(--tag-violet-text);
+}
+
+.profile-dialog-head .icon-btn {
+  flex: none;
+  margin-right: -8px;
+}
+
+/* Màn hình hẹp: bỏ biểu tượng trang trí, nhường chỗ cho tiêu đề và nút đóng */
+@media (max-width: 480px) {
+  .profile-dialog-head {
+    gap: 10px;
+    padding: 14px 20px;
+  }
+
+  .profile-dialog-icon {
+    display: none;
+  }
+
+  .profile-dialog form {
+    padding: 20px;
+  }
+}
+
+.profile-dialog-role {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.87rem;
+  white-space: nowrap;
+}
+
+.profile-dialog-role span {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 9px;
+  border: 1px solid color-mix(in srgb, var(--tag-violet-text) 22%, transparent);
+  border-radius: 6px;
+  background: var(--tag-violet-bg);
+  color: var(--tag-violet-text);
+  font-weight: 600;
+}
+
+.profile-dialog .field {
+  margin-bottom: 22px;
+}
+
+.profile-dialog .field-label {
+  margin-bottom: 6px;
+}
+
+.profile-dialog :is(input, select) {
+  height: 44px;
+}
+
+/* Mũi tên của ô chọn vẽ riêng cho cùng nét với các biểu tượng khác */
+.profile-dialog-select {
+  position: relative;
+  display: block;
+}
+
+.profile-dialog-select select {
+  appearance: none;
+  padding-right: 38px;
+}
+
+.profile-dialog-select .icon {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.profile-dialog-forgot {
+  margin: -8px 0 22px;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+.profile-dialog-forgot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tag-violet-text);
+  font-weight: 500;
+}
+
+.profile-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.profile-dialog-actions .btn {
+  border-radius: var(--radius-sm);
+}
+
+.profile-dialog .btn-primary {
+  background: var(--violet-fill);
+}
+
+.profile-dialog .btn-primary:hover:not(:disabled) {
+  background: var(--violet-fill-hover);
+}
+
+/* Màn hình rộng: hộp 1000x800, hàng nút nằm sát đáy hộp */
+@media (min-width: 768px) {
+  .profile-dialog {
+    display: flex;
+    flex-direction: column;
+    height: min(800px, 100dvh - 32px);
+  }
+
+  .profile-dialog form {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+
+  .profile-dialog-actions {
+    margin-top: auto;
+  }
+}
+
+/* Đủ cao cho hộp 800px thì ô nhập và khoảng cách lớn theo; thấp hơn thì giữ cỡ thường để khỏi phải cuộn */
+@media (min-width: 768px) and (min-height: 832px) {
+  .profile-dialog-head {
+    padding: 24px 40px;
+  }
+
+  .profile-dialog-head h2 {
+    font-size: 1.4rem;
+  }
+
+  .profile-dialog-icon {
+    width: 52px;
+    height: 52px;
+  }
+
+  .profile-dialog form {
+    padding: 32px 40px;
+    font-size: 1.05rem;
+  }
+
+  .profile-dialog .field {
+    margin-bottom: 26px;
+  }
+
+  .profile-dialog .field-label {
+    margin-bottom: 10px;
+  }
+
+  .profile-dialog :is(input, select) {
+    height: 56px;
+    font-size: 1.05rem;
+  }
+
+  .profile-dialog-select .icon {
+    top: 20px;
+  }
+
+  .profile-dialog-forgot {
+    margin-top: -12px;
+    font-size: 0.95rem;
+  }
+
+  .profile-dialog-actions .btn {
+    padding: 14px 28px;
+  }
 }
 
 /* Lãi tăng thêm âm (chiến dịch lỗ) ở bảng kết quả tặng mã. */
