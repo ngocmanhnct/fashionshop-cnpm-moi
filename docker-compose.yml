@@ -63,8 +63,9 @@ services:
     environment:
       MONGODB_URI: mongodb://mongo:27017/fashionshop?replicaSet=rs0
       ML_SERVICE_URL: http://ml-service:8000
-      # Cửa hàng (npm run dev, Docker) và trang quản trị (npm run dev, Docker).
-      CORS_ALLOWED_ORIGINS: http://localhost:5173,http://localhost:3000,http://localhost:5174,http://localhost:3001
+      # Cửa hàng (npm run dev, Docker), trang quản trị (npm run dev, Docker), rồi tên miền công khai
+      # nếu .env có đặt (xem .env.example).
+      CORS_ALLOWED_ORIGINS: http://localhost:5173,http://localhost:3000,http://localhost:5174,http://localhost:3001,${PUBLIC_SHOP_URL:-http://localhost:3000},${PUBLIC_ADMIN_URL:-http://localhost:3001}
       # Bước 2 Tuần 5: lấy từ .env, để trống thì backend tự xử lý (xem api/src/config/env.ts)
       JWT_SECRET: ${JWT_SECRET:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
@@ -74,9 +75,9 @@ services:
       # Bước 8 Tuần 6: VNPay sandbox, để trống thì chỉ có COD
       VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-}
       VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
-      VNPAY_RETURN_URL: http://localhost:3000/payment/vnpay-return
+      VNPAY_RETURN_URL: ${PUBLIC_SHOP_URL:-http://localhost:3000}/payment/vnpay-return
       # Chức năng 21: email đặt lại mật khẩu (Gmail SMTP), để trống MAIL_HOST thì không gửi
-      FRONTEND_URL: http://localhost:3000
+      FRONTEND_URL: ${PUBLIC_SHOP_URL:-http://localhost:3000}
       MAIL_HOST: ${MAIL_HOST:-}
       MAIL_PORT: ${MAIL_PORT:-587}
       MAIL_USERNAME: ${MAIL_USERNAME:-}
@@ -103,7 +104,7 @@ services:
       context: ./frontend
       args:
         # Trình duyệt (ngoài Docker) gọi backend, nên đây là địa chỉ nhìn từ máy host.
-        VITE_API_BASE_URL: http://localhost:8080
+        VITE_API_BASE_URL: ${PUBLIC_API_URL:-http://localhost:8080}
     container_name: fashionshop-frontend
     restart: unless-stopped
     # Cổng 3000 để không đụng cổng 5173 của "npm run dev" khi vẫn code frontend trên máy.
@@ -116,9 +117,9 @@ services:
     build:
       context: ./admin
       args:
-        VITE_API_BASE_URL: http://localhost:8080
+        VITE_API_BASE_URL: ${PUBLIC_API_URL:-http://localhost:8080}
         # Trang quản trị lấy ảnh sản phẩm từ cửa hàng.
-        VITE_SHOP_URL: http://localhost:3000
+        VITE_SHOP_URL: ${PUBLIC_SHOP_URL:-http://localhost:3000}
     container_name: fashionshop-admin
     restart: unless-stopped
     ports:
