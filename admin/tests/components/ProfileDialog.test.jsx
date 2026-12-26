@@ -6,6 +6,11 @@ import * as authApi from '../../src/services/authApi';
 import { ADMIN, authValue, renderWithContext } from '../renderWithContext';
 
 vi.mock('../../src/services/authApi');
+vi.mock('../../src/services/avatarImage', async (importOriginal) => ({
+  ...(await importOriginal()),
+  readImage: vi.fn().mockResolvedValue({ url: 'blob:anh', width: 40, height: 30 }),
+  releaseImage: vi.fn(),
+}));
 
 const USER = { ...ADMIN, gender: 'FEMALE', birthdate: '2001-02-03' };
 const badRequest = (detail, errors) => ({ response: { status: 400, data: { detail, errors } } });
@@ -49,6 +54,21 @@ describe('ProfileDialog', () => {
       'href',
       'http://localhost:5173/forgot-password'
     );
+  });
+
+  it('khung cắt ảnh mở chồng lên: Esc chỉ đóng khung cắt, hộp hồ sơ dùng tiếp được', async () => {
+    const { onClose } = renderDialog();
+    const profile = screen.getByRole('dialog', { name: 'Thông tin cá nhân' });
+    const file = new File(['x'], 'anh.png', { type: 'image/png' });
+    await userEvent.upload(field('Chọn ảnh đại diện'), file);
+    expect(await screen.findByRole('dialog', { name: 'Cắt ảnh đại diện' })).toBeInTheDocument();
+    expect(profile.parentElement).toHaveAttribute('inert');
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'Cắt ảnh đại diện' })).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(profile.parentElement).not.toHaveAttribute('inert');
+    await userEvent.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('chỉ sửa hồ sơ thì chỉ gửi hồ sơ (họ tên đã bỏ khoảng trắng), xong thì đóng hộp', async () => {

@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from 'react-router';
+import Avatar from '../components/Avatar';
 import CustomerDetailModal from '../components/CustomerDetailModal';
 import DetailTrigger from '../components/DetailTrigger';
 import Pagination from '../components/Pagination';
@@ -108,10 +109,15 @@ function CustomerListPage() {
                 <tr key={c.id}>
                   <td className="stt">{rowNumber(result.page, index)}</td>
                   <td>
-                    <DetailTrigger detail={CustomerDetailModal} id={c.id}>
-                      {c.fullName}
-                    </DetailTrigger>
-                    <div className="muted small">{c.email}</div>
+                    <div className="customer-who">
+                      <Avatar name={c.fullName} url={c.avatarUrl} />
+                      <div>
+                        <DetailTrigger detail={CustomerDetailModal} id={c.id}>
+                          {c.fullName}
+                        </DetailTrigger>
+                        <div className="muted small">{c.email}</div>
+                      </div>
+                    </div>
                   </td>
                   <td>{formatDateTime(c.createdAt)}</td>
                   <td>{c.orderCount}</td>

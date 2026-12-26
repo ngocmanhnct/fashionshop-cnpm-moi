@@ -4,6 +4,7 @@ import { type Page, pageOf } from '../../core/http/page.js';
 import { toLocalDateTime } from '../../core/time/vn.js';
 import type { Account } from '../auth/account.model.js';
 import { accountRepository } from '../auth/account.repository.js';
+import { avatarUrl } from '../auth/auth.mapper.js';
 import { toOrderSummary } from '../order/order.mapper.js';
 import { orderQueries } from '../order/order.queries.js';
 import { orderRepository } from '../order/order.repository.js';
@@ -72,6 +73,7 @@ export const customerService = {
         id: a._id,
         fullName: a.fullName,
         email: a.email,
+        avatarUrl: avatarUrl(a),
         createdAt: toLocalDateTime(a.createdAt),
         orderCount: counts.get(a._id) ?? 0,
         segment: segmentOf.get(a._id) ?? null,
@@ -94,6 +96,7 @@ export const customerService = {
       id: account._id,
       fullName: account.fullName,
       email: account.email,
+      avatarUrl: avatarUrl(account),
       gender: account.gender,
       birthdate: account.birthdate,
       createdAt: toLocalDateTime(account.createdAt),

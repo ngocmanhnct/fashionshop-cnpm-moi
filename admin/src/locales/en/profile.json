@@ -12,5 +12,18 @@
   "saveError": "Could not save the profile",
   "saved": "Profile saved",
   "savedWithPassword": "Profile saved and password changed. Use the new password the next time you log in.",
-  "role": "Role:"
+  "role": "Role:",
+  "avatarChoose": "Choose a profile picture",
+  "avatarChange": "Change picture",
+  "avatarRemove": "Remove picture",
+  "avatarSaved": "Profile picture updated",
+  "avatarRemoved": "Profile picture removed",
+  "avatarSaveError": "Could not save the profile picture",
+  "avatarRemoveError": "Could not remove the profile picture",
+  "avatarUnreadable": "This picture could not be read. Choose a JPG, PNG or WebP picture.",
+  "avatarCrop": "Crop profile picture",
+  "avatarCropHint": "Drag the picture to choose the part to show, and use the slider to zoom in.",
+  "avatarCropFrame": "Crop area",
+  "avatarZoom": "Zoom",
+  "avatarSave": "Save picture"
 }

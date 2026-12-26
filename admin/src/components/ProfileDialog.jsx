@@ -6,6 +6,8 @@ import { t } from '../i18n';
 import { changePassword, updateProfile } from '../services/authApi';
 import { getErrorMessage, getFieldErrors } from '../services/errorMessage';
 import { shopUrl } from '../services/shopUrl';
+import Avatar from './Avatar';
+import AvatarActions from './AvatarActions';
 import FormField from './FormField';
 import Icon from './Icon';
 import IconField from './IconField';
@@ -34,7 +36,7 @@ function ForgotLink({ children }) {
 /**
  * Hộp hồ sơ (chức năng 21): quản trị viên sửa họ tên, giới tính, ngày sinh và đổi mật khẩu của mình trong
  * cùng 1 form; email không đổi được. Nút Lưu chỉ gửi phần có thay đổi, xong thì đóng hộp. Nút Hủy trả
- * các ô về như đã lưu, hộp vẫn mở.
+ * các ô về như đã lưu, hộp vẫn mở. Ảnh đại diện có hộp cắt và nút lưu riêng.
  */
 function ProfileDialog({ onClose }) {
   const { user, updateUser } = useAuth();
@@ -120,6 +122,10 @@ function ProfileDialog({ onClose }) {
         </button>
       </div>
       <form onSubmit={handleSubmit} noValidate>
+        <div className="profile-dialog-avatar">
+          <Avatar name={user.fullName} url={user.avatarUrl} />
+          <AvatarActions />
+        </div>
         <IconField
           ref={nameRef}
           icon="user"

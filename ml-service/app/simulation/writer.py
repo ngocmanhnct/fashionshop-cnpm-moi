@@ -43,7 +43,7 @@ RESET_BY_ACCOUNT_ID = (
 )
 """Collection có trường `accountId`."""
 
-RESET_BY_ID = ("survey_result", "segment_entry", "account_segment")
+RESET_BY_ID = ("survey_result", "segment_entry", "account_segment", "account_avatar")
 """Collection có `_id` là mã tài khoản."""
 
 BCRYPT_ROUNDS = 12  # cùng mức với backend, cũng là mức tối thiểu SonarQube chấp nhận

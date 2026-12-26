@@ -2,6 +2,9 @@
   "error": {
     "ACCOUNT_NOT_FOUND": "Account not found",
     "AUTO_RUNNING": "This segment already has automatic gifting running. Stop it before starting a new one",
+    "AVATAR_INVALID": "The profile picture must be a JPG, PNG or WebP file",
+    "AVATAR_NOT_FOUND": "Profile picture not found",
+    "AVATAR_TOO_LARGE": "The profile picture can be at most 500 KB",
     "BIRTHDATE_FUTURE": "The date of birth must be before today",
     "BRAND_EXISTS": "This brand name already exists",
     "BRAND_IN_USE": "This brand still has products and cannot be deleted",

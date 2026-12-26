@@ -2,6 +2,7 @@ import { t } from '../i18n';
 import { GENDER_LABELS, segmentText } from '../services/customerLabels';
 import { formatNumber, formatPrice } from '../services/format';
 import { formatDateTime } from '../services/orderLabels';
+import Avatar from './Avatar';
 
 /** Ngày sinh (LocalDate "2004-05-01") dạng "01/05/2004", không qua Date để khỏi lệch múi giờ. */
 function formatBirthdate(value) {
@@ -14,12 +15,15 @@ function formatBirthdate(value) {
 function CustomerSummary({ customer }) {
   return (
     <>
-      <p className="muted small">
-        {t('customer.registeredAt', {
-          email: customer.email,
-          createdAt: formatDateTime(customer.createdAt),
-        })}
-      </p>
+      <div className="customer-who">
+        <Avatar name={customer.fullName} url={customer.avatarUrl} />
+        <p className="muted small">
+          {t('customer.registeredAt', {
+            email: customer.email,
+            createdAt: formatDateTime(customer.createdAt),
+          })}
+        </p>
+      </div>
 
       <section className="checkout-section">
         <h2>{t('customer.info')}</h2>
