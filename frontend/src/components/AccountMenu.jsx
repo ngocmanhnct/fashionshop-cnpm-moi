@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
+import Avatar from './Avatar';
 import Icon from './Icon';
 
 /**
@@ -49,7 +50,7 @@ function AccountMenu({ user, onLogout }) {
         onClick={() => setOpenedFor(isOpen ? null : location.key)}
         ref={buttonRef}
       >
-        <Icon name="user" />
+        <Avatar name={user.fullName} url={user.avatarUrl} />
         <span className="account-greeting">Xin chào, {user.fullName}</span>
         <Icon name="chevron" size={14} className="account-chevron" />
       </button>

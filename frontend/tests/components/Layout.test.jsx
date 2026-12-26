@@ -89,7 +89,7 @@ describe('Layout', () => {
     await userEvent.click(within(header).getByRole('button', { name: 'Đăng xuất' }));
     await answerConfirm('Đăng xuất');
     expect(auth.logout).toHaveBeenCalledOnce();
-    expect(screen.getByTestId('location').textContent.trim()).toBe('/');
+    expect((await screen.findByTestId('location')).textContent.trim()).toBe('/');
   });
 
   it('lối tắt của khách hàng xếp theo thứ tự đơn hàng, giỏ hàng, lời chào', () => {
@@ -98,7 +98,10 @@ describe('Layout', () => {
       cart: cartValue({ mode: 'account' }),
     });
     const header = screen.getByRole('navigation', { name: 'Tài khoản' });
-    const labels = [...header.querySelectorAll('.icon-link')].map((item) => item.textContent);
+    // Lời chào đứng sau ảnh đại diện (chữ cái đầu của tên), chỉ so phần chữ.
+    const labels = [...header.querySelectorAll('.icon-link')].map(
+      (item) => (item.querySelector('.account-greeting') ?? item).textContent
+    );
     expect(labels).toEqual(['Đơn hàng', 'Giỏ hàng', 'Xin chào, Khách Thử']);
   });
 

@@ -18,6 +18,11 @@ export function formatPrice(value) {
   return value == null ? '—' : formatWith(value, { style: 'currency', currency: 'VND' });
 }
 
+/** Chữ cái đầu của tên gọi (từ cuối trong họ tên) để hiện trong ảnh đại diện: "Trần Bình" → "B". */
+export function nameInitial(fullName) {
+  return fullName.trim().split(/\s+/).at(-1).charAt(0).toUpperCase();
+}
+
 /** Khoảng giá của sản phẩm nhiều biến thể: "100.000 ₫" hoặc "100.000 ₫ – 150.000 ₫". */
 export function formatPriceRange(min, max) {
   if (min == null) return '—';

@@ -12,5 +12,18 @@
   "saveError": "Không lưu được hồ sơ",
   "saved": "Đã lưu hồ sơ",
   "savedWithPassword": "Đã lưu hồ sơ và đổi mật khẩu. Lần đăng nhập sau dùng mật khẩu mới.",
-  "role": "Vai trò:"
+  "role": "Vai trò:",
+  "avatarChoose": "Chọn ảnh đại diện",
+  "avatarChange": "Đổi ảnh",
+  "avatarRemove": "Gỡ ảnh",
+  "avatarSaved": "Đã đổi ảnh đại diện",
+  "avatarRemoved": "Đã gỡ ảnh đại diện",
+  "avatarSaveError": "Không lưu được ảnh đại diện",
+  "avatarRemoveError": "Không gỡ được ảnh đại diện",
+  "avatarUnreadable": "Không đọc được ảnh này. Hãy chọn ảnh JPG, PNG hoặc WebP.",
+  "avatarCrop": "Cắt ảnh đại diện",
+  "avatarCropHint": "Kéo ảnh để chọn phần muốn hiện, dùng thanh trượt để phóng to.",
+  "avatarCropFrame": "Khung cắt ảnh",
+  "avatarZoom": "Phóng to",
+  "avatarSave": "Lưu ảnh"
 }

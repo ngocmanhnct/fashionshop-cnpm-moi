@@ -12,6 +12,8 @@ export interface Account {
   gender: Gender | null;
   /** Ngày sinh YYYY-MM-DD. */
   birthdate: string | null;
+  /** Mã ảnh đại diện đang dùng (account_avatar.key); null là chưa đặt ảnh. */
+  avatarKey: string | null;
   role: Role;
   /**
    * Tăng mỗi khi giao dịch cần "khóa" tài khoản (giỏ hàng, đặt đơn...): 2 giao dịch cùng ghi trường
@@ -30,6 +32,7 @@ const schema = new Schema<Account>(
     fullName: { type: String, required: true },
     gender: { type: String, enum: ['MALE', 'FEMALE', 'OTHER'], default: null },
     birthdate: { type: String, default: null },
+    avatarKey: { type: String, default: null },
     role: { type: String, enum: ['CUSTOMER', 'ADMIN'], required: true, default: 'CUSTOMER' },
     lockVersion: { type: Number, default: 0 },
   },

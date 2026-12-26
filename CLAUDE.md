@@ -16,7 +16,7 @@ Monorepo 4 service (API, 2 web, học máy) + 1 CSDL, chạy bằng Docker Compo
 
 ## CSDL: quy ước và chỗ dễ sai
 
-- Tên collection = tên bảng cũ (`orders`, `product_variant`, `account_segment`...), trường camelCase, `_id` là số nguyên lấy từ collection `counters` (`nextId` trong `core/db/counters.ts`, `next_id` trong `ml-service/app/db.py`: 2 nơi dùng chung bộ đếm). Vài collection có `_id` là mã tài khoản: `survey_result`, `account_segment`, `segment_entry`.
+- Tên collection = tên bảng cũ (`orders`, `product_variant`, `account_segment`...), trường camelCase, `_id` là số nguyên lấy từ collection `counters` (`nextId` trong `core/db/counters.ts`, `next_id` trong `ml-service/app/db.py`: 2 nơi dùng chung bộ đếm). Vài collection có `_id` là mã tài khoản: `survey_result`, `account_segment`, `segment_entry`, `account_avatar`.
 - Thời gian lưu `Date` UTC. API trả chuỗi giờ Việt Nam không kèm múi giờ (`toLocalDateTime`), frontend hiện nguyên giá trị. ml-service đổi sang giờ Việt Nam ngay khi đọc, đổi về UTC ngay trước khi ghi (`app/clock.py`). `account.birthdate` là chuỗi `YYYY-MM-DD`.
 - Tiền luôn là số nguyên VNĐ, không dùng số thực.
 - Giao dịch: `withTransaction` (`core/db/transaction.ts`), session truyền ngầm bằng AsyncLocalStorage nên repository không cần tham số session. Hàm bên trong có thể bị chạy lại khi xung đột: phải chạy lại được, không gửi email hay gọi HTTP bên trong (dùng `afterCommit`). Lệnh `count` (`estimatedDocumentCount`) bị cấm trong giao dịch.
@@ -33,6 +33,7 @@ Monorepo 4 service (API, 2 web, học máy) + 1 CSDL, chạy bằng Docker Compo
 - Lỗi mà trang quản trị có thể gặp phải kèm mã để dịch sang tiếng Anh: câu cố định bọc bằng `coded('MÃ', 'câu')` (`core/http/error-codes.ts`), câu có số liệu truyền `{ code, params }` vào lớp lỗi. Thêm mã thì thêm câu vào `admin/src/locales/en/server.json`, thiếu thì test của `admin/` đỏ.
 - Mọi `/api/admin/*` nằm sau `requireRole('ADMIN')` trong `app.ts`; route mới khai trong `routes.ts`.
 - JWT HS256, hết hạn 24 giờ. `JWT_SECRET` trống thì sinh khóa ngẫu nhiên mỗi lần khởi động (phải đăng nhập lại); đặt thì tối thiểu 32 ký tự. Admin tạo từ `ADMIN_EMAIL`, `ADMIN_PASSWORD` lúc khởi động, không đăng ký được qua API.
+- Ảnh đại diện lưu trong MongoDB (`account_avatar`), `account.avatarKey` giữ mã ảnh đang dùng: ghi cả 2 trong 1 giao dịch (`auth/avatar.service.ts`). `GET /api/avatars/:key` công khai vì thẻ `<img>` không gửi được token.
 - Bộ đếm đăng nhập sai nằm trong bộ nhớ: chỉ đúng khi chạy 1 bản backend.
 - Biến môi trường khai và kiểm tra ở `src/config/env.ts`; chuỗi rỗng coi như không đặt. API không tự đọc `.env`: chạy trên máy thì nạp biến vào terminal trước.
 - `trust proxy` đang bật cho mọi nguồn: backend phải đứng sau Caddy khi mở ra internet.

@@ -3,6 +3,7 @@ import { useLocation } from 'react-router';
 import { useClickOutside } from '../hooks/useClickOutside';
 import { t } from '../i18n';
 import vietnamese from '../locales/vi/auth.json';
+import Avatar from './Avatar';
 import Icon from './Icon';
 import ProfileDialog from './ProfileDialog';
 
@@ -62,7 +63,7 @@ function AccountMenu({ user, onLogout }) {
           onClick={() => setOpenedFor(isOpen ? null : location.key)}
           ref={buttonRef}
         >
-          <Icon name="user" />
+          <Avatar name={nameOf(user)} url={user.avatarUrl} />
           <span className="account-name">{nameOf(user)}</span>
           <Icon name="chevron" size={14} className="account-chevron" />
         </button>

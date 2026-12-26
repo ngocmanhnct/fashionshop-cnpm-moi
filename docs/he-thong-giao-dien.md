@@ -112,6 +112,8 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
 - **Hồ sơ cá nhân** (`pages/ProfilePage.jsx`): thẻ thông tin mặc định chỉ xem, bấm "Chỉnh sửa thông tin" mới hiện
   ô nhập; thẻ đổi mật khẩu bên cạnh, dải nhắc bảo mật ở dưới; dưới 1160px xếp 1 cột. Ô nhập dùng chung với
   trang đăng ký (`AuthField`, `BirthdateField`, `GenderField`).
+- **Ảnh đại diện** (cả 2 web): `Avatar.jsx` hiện ảnh tròn, chưa có ảnh thì chữ cái đầu của tên trên nền
+  `--deep-gradient`; `AvatarActions.jsx` là nút đổi, gỡ ảnh; `AvatarCropDialog.jsx` là khung cắt mở ra sau khi chọn ảnh.
 - **Sổ địa chỉ** (`pages/AddressesPage.jsx`): mỗi địa chỉ 1 thẻ (`AddressCard.jsx`), địa chỉ mặc định có viền
   tím, nhãn và hình vẽ (`MapPinArt.jsx`); thêm, sửa trong hộp thoại (`AddressDialog.jsx`). Chưa có địa chỉ thì
   chỉ còn khối mời thêm; dưới 640px ẩn hình vẽ, nút xuống dưới địa chỉ.

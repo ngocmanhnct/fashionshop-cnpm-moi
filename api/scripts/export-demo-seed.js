@@ -1,7 +1,7 @@
 // Xuất dữ liệu của các khách thử nghiệm (email @e2e.test) trong CSDL máy dev thành file mà backend
 // tự nạp (src/modules/demo/demo-seed.service.ts). Chạy trong api/:
 //   node scripts/export-demo-seed.js
-// Không xuất mật khẩu, tài khoản thật hay kết quả của ml-service (phân nhóm, gợi ý tự tính lại).
+// Không xuất mật khẩu, ảnh đại diện, tài khoản thật hay kết quả của ml-service (phân nhóm, gợi ý tự tính lại).
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -23,7 +23,7 @@ const names = (rows, field) => Object.fromEntries(rows.map((r) => [r._id, r[fiel
 const account = await all(
   'account',
   { role: 'CUSTOMER', email: /@e2e\.test$/ },
-  { projection: { passwordHash: 0, lockVersion: 0 } }
+  { projection: { passwordHash: 0, lockVersion: 0, avatarKey: 0 } }
 );
 const ids = account.map((a) => a._id);
 const collections = { account };

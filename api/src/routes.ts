@@ -1,6 +1,7 @@
 import type { Router } from 'express';
 import { addressRouter } from './modules/address/address.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
+import { avatarRouter, myAvatarRouter } from './modules/auth/avatar.routes.js';
 import { cartRouter } from './modules/cart/cart.routes.js';
 import {
   brandAdminRouter,
@@ -26,7 +27,9 @@ import { wishlistRouter } from './modules/wishlist/wishlist.routes.js';
 /** Router không thuộc /api/admin (mỗi route tự khai quyền). */
 export function publicRouters(): [string, Router][] {
   return [
+    ['/api/auth/me/avatar', myAvatarRouter],
     ['/api/auth', authRouter],
+    ['/api/avatars', avatarRouter],
     ['/api', taxonomyRouter],
     ['/api/products/:productId/reviews', productReviewRouter],
     ['/api/products', productRouter],

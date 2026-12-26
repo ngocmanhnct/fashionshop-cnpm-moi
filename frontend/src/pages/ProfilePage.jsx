@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import AuthField from '../components/AuthField';
+import Avatar from '../components/Avatar';
+import AvatarActions from '../components/AvatarActions';
 import BirthdateField from '../components/BirthdateField';
 import GenderField from '../components/GenderField';
 import Icon from '../components/Icon';
@@ -8,7 +10,6 @@ import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
 import { changePassword, updateProfile } from '../services/authApi';
 import { getErrorMessage, getFieldErrors } from '../services/errorMessage';
-import { nameInitial } from '../services/format';
 import {
   birthdateError,
   birthdateFromIso,
@@ -21,7 +22,7 @@ const EMPTY_PASSWORDS = { currentPassword: '', newPassword: '', confirmPassword:
 
 /**
  * Trang /profile (chức năng 21): xem thông tin, bấm "Chỉnh sửa thông tin" để sửa họ tên, giới tính,
- * ngày sinh; đổi mật khẩu ở khối bên cạnh. Email không đổi được.
+ * ngày sinh; đổi ảnh đại diện ở đầu thẻ, đổi mật khẩu ở khối bên cạnh. Email không đổi được.
  */
 function ProfilePage() {
   const { user } = useAuth();
@@ -35,12 +36,11 @@ function ProfilePage() {
       <div className="profile-grid">
         <section className="profile-card" aria-labelledby="ho-so-thong-tin">
           <div className="profile-who">
-            <span className="account-avatar" aria-hidden="true">
-              {nameInitial(user.fullName)}
-            </span>
+            <Avatar name={user.fullName} url={user.avatarUrl} />
             <div>
               <strong>{user.fullName}</strong>
               <span className="muted">{user.email}</span>
+              <AvatarActions />
             </div>
           </div>
           <h2 id="ho-so-thong-tin">

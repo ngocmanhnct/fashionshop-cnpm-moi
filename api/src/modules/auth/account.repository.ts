@@ -77,7 +77,9 @@ export const accountRepository = {
 
   async update(
     id: number,
-    fields: Partial<Pick<Account, 'fullName' | 'gender' | 'birthdate' | 'passwordHash'>>
+    fields: Partial<
+      Pick<Account, 'fullName' | 'gender' | 'birthdate' | 'passwordHash' | 'avatarKey'>
+    >
   ): Promise<Account | null> {
     return AccountModel.findByIdAndUpdate(id, { $set: fields }, { returnDocument: 'after' })
       .lean<Account>()

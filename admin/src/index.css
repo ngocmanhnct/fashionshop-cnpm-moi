@@ -704,6 +704,126 @@ textarea:disabled {
   white-space: nowrap;
 }
 
+/* Ảnh đại diện (components/Avatar.jsx) */
+.account-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--deep-gradient);
+  color: var(--on-primary);
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: var(--heading-weight);
+}
+
+.account-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.account-toggle .account-avatar {
+  width: 26px;
+  height: 26px;
+  font-size: 0.8rem;
+}
+
+/* Nút đổi, gỡ ảnh đại diện (components/AvatarActions.jsx) */
+.avatar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.avatar-actions .btn {
+  padding: 6px 14px;
+  font-size: 0.875rem;
+}
+
+.avatar-actions .alert {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* Hộp cắt ảnh đại diện (components/AvatarCropDialog.jsx) */
+.avatar-crop h2 {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+}
+
+.avatar-crop > p {
+  margin: 0 0 14px;
+}
+
+.avatar-crop-frame {
+  position: relative;
+  aspect-ratio: 1;
+  width: min(300px, 100%);
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.avatar-crop-frame:active {
+  cursor: grabbing;
+}
+
+.avatar-crop-frame:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.avatar-crop-frame img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* Vòng tròn: phần ngoài tối đi là phần không hiện */
+.avatar-crop-frame::after {
+  position: absolute;
+  inset: 0;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 100px color-mix(in srgb, var(--scrim) 55%, transparent);
+  content: '';
+  pointer-events: none;
+}
+
+.avatar-crop-zoom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 0;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.avatar-crop-zoom input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  accent-color: var(--primary);
+}
+
+/* Ảnh đại diện cạnh tên, email của khách (danh sách và chi tiết khách hàng) */
+.customer-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.customer-who p {
+  margin: 0;
+}
+
 /* Nền riêng để nổi trên sóng trang trí của thanh trên cùng */
 .account-toggle,
 .account-toggle:hover {
@@ -3948,6 +4068,19 @@ body:has(.auth-layout) .toast {
   font-weight: 600;
 }
 
+.profile-dialog-avatar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.profile-dialog-avatar .account-avatar {
+  width: 72px;
+  height: 72px;
+  font-size: 1.8rem;
+}
+
 .profile-dialog .field {
   margin-bottom: 22px;
 }
@@ -4011,12 +4144,12 @@ body:has(.auth-layout) .toast {
   background: var(--violet-fill-hover);
 }
 
-/* Màn hình rộng: hộp 1000x800, hàng nút nằm sát đáy hộp */
+/* Màn hình rộng: hộp 1000x830, hàng nút nằm sát đáy hộp */
 @media (min-width: 768px) {
   .profile-dialog {
     display: flex;
     flex-direction: column;
-    height: min(800px, 100dvh - 32px);
+    height: min(830px, 100dvh - 32px);
   }
 
   .profile-dialog form {
@@ -4030,8 +4163,8 @@ body:has(.auth-layout) .toast {
   }
 }
 
-/* Đủ cao cho hộp 800px thì ô nhập và khoảng cách lớn theo; thấp hơn thì giữ cỡ thường để khỏi phải cuộn */
-@media (min-width: 768px) and (min-height: 832px) {
+/* Đủ cao cho hộp 830px thì ô nhập và khoảng cách lớn theo; thấp hơn thì giữ cỡ thường để khỏi phải cuộn */
+@media (min-width: 768px) and (min-height: 862px) {
   .profile-dialog-head {
     padding: 24px 40px;
   }

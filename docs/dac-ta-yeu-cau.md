@@ -239,6 +239,7 @@ Cài đặt (31/10/2026): trang quản trị "Mã giảm giá" (nhóm Bán hàng
 **US-04, US-05 (mở rộng): Hồ sơ cá nhân, đổi mật khẩu và quên mật khẩu** *(bổ sung 31/10/2026)* Là người dùng đã có tài khoản, tôi muốn sửa thông tin cá nhân, đổi mật khẩu và lấy lại mật khẩu khi quên, để tự quản lý tài khoản mà không cần nhờ quản trị viên. Tiêu chí chấp nhận:
 
 - Hồ sơ (mục "Hồ sơ" ở thanh trên cùng; Khách hàng: trang `/profile`, Quản trị viên: hộp thoại mở trên trang đang xem): sửa họ tên (bắt buộc), giới tính, ngày sinh (phải trước hôm nay); email chỉ xem, không đổi được
+- Ảnh đại diện *(bổ sung 26/12/2026)*: đổi hoặc gỡ ngay ở phần hồ sơ, chọn ảnh xong thì mở khung cắt để kéo, phóng to rồi bấm lưu; nhận JPG, PNG, WebP, trình duyệt cắt và thu nhỏ trước khi gửi (backend nhận tối đa 500 KB). Chưa đặt ảnh thì hiện chữ cái đầu của tên. Mỗi người chỉ đổi được ảnh của mình; Quản trị viên xem được ảnh của khách ở danh sách và chi tiết khách hàng (US-18), không sửa được. Phần đánh giá sản phẩm không hiện ảnh của khách
 - Đổi mật khẩu (Khách hàng: ngay trên trang `/profile`; Quản trị viên: ngay trong hộp hồ sơ, lưu chung 1 nút, không có ô nhập lại): nhập mật khẩu hiện tại, mật khẩu mới theo BR-02 và nhập lại; mật khẩu hiện tại sai thì báo lỗi và tính như 1 lần đăng nhập sai (NFR-03); mật khẩu mới trùng mật khẩu hiện tại thì báo lỗi; đổi xong thì mọi liên kết đặt lại mật khẩu chưa dùng mất hiệu lực
 - Trang đăng nhập có liên kết "Quên mật khẩu?" dẫn tới `/forgot-password`: nhập email, hệ thống gửi email có liên kết `/reset-password?token=…`; luôn báo "nếu email có tài khoản thì sẽ nhận được thư", kể cả email chưa đăng ký, để không lộ email nào có tài khoản (như US-05)
 - Liên kết hết hạn sau 30 phút và chỉ dùng được 1 lần (BR-47); liên kết sai, đã dùng hoặc hết hạn thì báo lỗi kèm nút xin liên kết mới
@@ -435,6 +436,7 @@ Từ điển dữ liệu dưới đây suy trực tiếp từ Mục 1-2: mỗi c
 | fullName | String | Có | Hiện ở US-18 |
 | gender | String | null | MALE, FEMALE, OTHER (BR-03: tùy chọn) |
 | birthdate | String | null | Dạng `YYYY-MM-DD` (BR-03: tùy chọn), không phải Date để không lệch ngày theo múi giờ |
+| avatarKey | String | null | Mã ảnh đại diện đang dùng, trùng `account_avatar.key` (Mục 3.21); null là chưa đặt ảnh |
 | role | String | Có | CUSTOMER (mặc định), ADMIN. BR-04: không bao giờ nhận từ client khi đăng ký |
 | lockVersion | Number | Có | Mặc định 0. Tăng khi giao dịch cần "khóa" tài khoản: 2 giao dịch cùng tăng trường này thì một giao dịch bị xung đột và chạy lại (BR-40) |
 | createdAt, updatedAt | Date | Có | `createdAt` là "ngày đăng ký" ở US-18 |
@@ -879,9 +881,23 @@ Chỉ mục: `tokenHash` (duy nhất); `accountId, createdAt`.
 | counters | \_id (String), seq (Number) | `_id` là tên bộ đếm, `seq` là số đã cấp gần nhất. Cấp số chạy ngoài giao dịch nên giao dịch bị hủy thì số đó bỏ trống |
 | worker\_lock | \_id (String), owner (String), expiresAt (Date) | Khóa có hạn 30 giây của dịch vụ học máy: mỗi CSDL chỉ có 1 tiến trình lấy việc từ `recompute_request` |
 
+### 3.21 Ảnh đại diện — `account_avatar`
+
+*Nguồn: US-04, US-05 (mở rộng), bổ sung 26/12/2026*
+
+| Trường | Kiểu | Bắt buộc | Ghi chú |
+| :---- | :---- | :---- | :---- |
+| \_id | Number → account | Có | Chính là mã tài khoản: mỗi tài khoản tối đa 1 ảnh |
+| key | String | Có | 16 byte ngẫu nhiên (hex) trong địa chỉ xem ảnh `/api/avatars/{key}`, đổi mỗi lần đặt ảnh |
+| contentType | String | Có | `image/jpeg`, `image/png`, `image/webp`; xác định theo nội dung file |
+| data | Binary | Có | Nội dung ảnh, tối đa 500 KB |
+| updatedAt | Date | Có |  |
+
+Chỉ mục: `key` (duy nhất). Tách khỏi `account` để đọc tài khoản không kéo theo ảnh; 2 nơi ghi trong cùng một giao dịch.
+
 ---
 
-**Tổng cộng: 27 collection**, gồm 25 collection nghiệp vụ và 2 collection kỹ thuật, bao phủ toàn bộ Mục 1-2.
+**Tổng cộng: 28 collection**, gồm 26 collection nghiệp vụ và 2 collection kỹ thuật, bao phủ toàn bộ Mục 1-2.
 
 ## 4\. Context diagram
 
@@ -989,7 +1005,7 @@ Từ lúc có yêu cầu hủy đơn (khách tự hủy hoặc admin hủy thay)
 
 ## 8\. ERD (Entity-Relationship Diagram)
 
-Sơ đồ vẽ các collection nghiệp vụ và tham chiếu giữa chúng, chỉ ghi các trường chính (đủ trường xem Mục 3). `orders_items` và `orders_refund` không phải collection riêng mà là phần nhúng trong `orders`. `recommendation`, `recompute_request`, `product_event_log`, `password_reset_token` và 2 collection kỹ thuật không vẽ để sơ đồ dễ đọc. FK trong sơ đồ là tham chiếu do tầng ứng dụng kiểm tra, không phải khóa ngoại của CSDL.
+Sơ đồ vẽ các collection nghiệp vụ và tham chiếu giữa chúng, chỉ ghi các trường chính (đủ trường xem Mục 3). `orders_items` và `orders_refund` không phải collection riêng mà là phần nhúng trong `orders`. `recommendation`, `recompute_request`, `product_event_log`, `password_reset_token`, `account_avatar` và 2 collection kỹ thuật không vẽ để sơ đồ dễ đọc. FK trong sơ đồ là tham chiếu do tầng ứng dụng kiểm tra, không phải khóa ngoại của CSDL.
 
 ### 8.1 Bán hàng
 

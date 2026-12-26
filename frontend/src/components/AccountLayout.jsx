@@ -1,8 +1,8 @@
 import { Link, NavLink, Outlet } from 'react-router';
 import { useAuth } from '../hooks/useAuth';
+import Avatar from './Avatar';
 import Icon from './Icon';
 import { BagArt } from './OrderArt';
-import { nameInitial } from '../services/format';
 
 // Tên ở đây cố ý khác các liên kết trên thanh trên cùng: test E2E tìm liên kết theo tên.
 const LINKS = [
@@ -25,9 +25,7 @@ function AccountLayout() {
       <aside className="account-aside">
         <div className="account-side">
           <div className="account-who">
-            <span className="account-avatar" aria-hidden="true">
-              {nameInitial(user.fullName)}
-            </span>
+            <Avatar name={user.fullName} url={user.avatarUrl} />
             <div>
               <strong>{user.fullName}</strong>
               <span className="muted small">{user.email}</span>

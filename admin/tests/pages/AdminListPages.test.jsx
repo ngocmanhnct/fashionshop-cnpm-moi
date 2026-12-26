@@ -323,6 +323,7 @@ describe('trang danh sách quản trị (issue #104)', () => {
         fullName: 'Nguyễn Lan',
         email: 'lan@example.com',
         createdAt: '2026-12-01T08:00:00',
+        avatarUrl: '/api/avatars/aa',
         gender: 'FEMALE',
         birthdate: '2004-05-01',
         orderCount: 2,
@@ -336,6 +337,12 @@ describe('trang danh sách quản trị (issue #104)', () => {
     expect(await within(dialog).findByText('Không tải được chi tiết')).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Thử lại' }));
     expect(await within(dialog).findByText('01/05/2004')).toBeInTheDocument();
+    // Ảnh đại diện của khách: chỉ xem, không có nút đổi.
+    expect(dialog.querySelector('.account-avatar img')).toHaveAttribute(
+      'src',
+      'http://localhost:8080/api/avatars/aa'
+    );
+    expect(within(dialog).queryByRole('button', { name: 'Đổi ảnh' })).toBeNull();
     expect(within(dialog).getByRole('link', { name: 'Xem lịch sử đơn hàng' })).toHaveAttribute(
       'href',
       '/customers/9'
