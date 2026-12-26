@@ -1563,13 +1563,18 @@ textarea:disabled {
   gap: 12px;
   width: 100%;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 10px;
   border: 0;
   background: none;
   font: inherit;
   font-weight: 500;
   text-align: left;
   cursor: pointer;
+}
+
+/* Thu nhỏ: đệm 12px để biểu tượng nằm giữa cột */
+.sidebar.is-compact .sidebar-item {
+  padding: 0 12px;
 }
 
 .sidebar-item .icon {
@@ -1627,7 +1632,7 @@ textarea:disabled {
 }
 
 .sidebar-nav .sidebar-sub {
-  margin: 2px 0 6px 23px;
+  margin: 2px 0 6px 21px;
   padding-left: 14px;
   border-left: 1px solid rgb(255 255 255 / 16%);
 }
@@ -1660,7 +1665,7 @@ textarea:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  padding: 10px 14px;
+  padding: 10px 12px;
 }
 
 .sidebar.is-compact .sidebar-foot {
@@ -1694,10 +1699,10 @@ textarea:disabled {
 .settings-panel {
   position: fixed;
   bottom: 68px;
-  left: 14px;
+  left: 12px;
   z-index: 1;
   grid-template-columns: auto 1fr;
-  width: calc(var(--sidebar-width) - 28px);
+  width: calc(var(--sidebar-width) - 24px);
   column-gap: 16px;
   padding: 6px 16px;
   border: 1px solid rgb(255 255 255 / 14%);
