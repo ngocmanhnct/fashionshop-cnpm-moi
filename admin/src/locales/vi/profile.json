@@ -1,23 +1,16 @@
 {
   "forgot": "Quên mật khẩu hiện tại? <a>Lấy lại qua email</a>",
-  "changePassword": "Đổi mật khẩu",
-  "changing": "Đang đổi...",
-  "confirmPassword": "Nhập lại mật khẩu mới",
   "newPassword": "Mật khẩu mới",
   "currentPassword": "Mật khẩu hiện tại",
-  "passwordError": "Không đổi được mật khẩu",
   "passwordChanged": "Đã đổi mật khẩu. Lần đăng nhập sau dùng mật khẩu mới.",
-  "passwordMismatch": "Mật khẩu nhập lại không khớp",
-  "save": "Lưu hồ sơ",
   "birthdate": "Ngày sinh",
   "noGender": "Không chọn",
   "gender": "Giới tính",
   "fullName": "Họ và tên",
-  "email": "Email đăng nhập",
+  "email": "Email",
   "info": "Thông tin cá nhân",
   "saveError": "Không lưu được hồ sơ",
   "saved": "Đã lưu hồ sơ",
-  "role": "Vai trò:",
-  "subtitle": "Quản lý thông tin cá nhân và bảo mật tài khoản.",
-  "title": "Hồ sơ cá nhân"
+  "savedWithPassword": "Đã lưu hồ sơ và đổi mật khẩu. Lần đăng nhập sau dùng mật khẩu mới.",
+  "role": "Vai trò:"
 }

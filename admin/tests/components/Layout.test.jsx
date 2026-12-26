@@ -17,13 +17,13 @@ describe('Layout', () => {
     expect(screen.queryByRole('switch')).toBeNull();
   });
 
-  it('bấm tên tài khoản thì mở bảng có hồ sơ; Esc, bấm ra ngoài, chọn mục thì đóng', async () => {
+  it('bấm tên tài khoản thì mở bảng có hồ sơ; Esc, bấm ra ngoài thì đóng', async () => {
     renderWithContext(<Layout />);
-    const profile = () => screen.queryByRole('link', { name: 'Hồ sơ' });
+    const profile = () => screen.queryByRole('button', { name: 'Hồ sơ' });
     expect(profile()).toBeNull();
 
     await userEvent.click(accountButton());
-    expect(profile()).toHaveAttribute('href', '/profile');
+    expect(profile()).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     expect(profile()).toBeNull();
     expect(accountButton()).toHaveFocus();
@@ -31,10 +31,19 @@ describe('Layout', () => {
     await userEvent.click(accountButton());
     await userEvent.click(document.body);
     expect(profile()).toBeNull();
+  });
 
+  it('chọn hồ sơ thì mở hộp thoại trên trang đang xem, đóng thì con trỏ về tên tài khoản', async () => {
+    renderWithContext(<Layout />);
     await userEvent.click(accountButton());
-    await userEvent.click(profile());
-    expect(screen.getByTestId('location')).toHaveTextContent('/profile');
+    await userEvent.click(screen.getByRole('button', { name: 'Hồ sơ' }));
+    expect(screen.getByRole('dialog', { name: 'Thông tin cá nhân' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Hồ sơ' })).toBeNull();
+    expect(screen.queryByTestId('location')).toBeNull();
+
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(accountButton()).toHaveFocus();
   });
 
   it('tiếng Anh: tên mặc định của tài khoản quản trị được dịch, tên đã đổi thì giữ nguyên', () => {

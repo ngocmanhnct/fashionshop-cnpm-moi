@@ -15,7 +15,6 @@ import OrderListPage from './pages/OrderListPage';
 import ProductCreatePage from './pages/ProductCreatePage';
 import ProductEditPage from './pages/ProductEditPage';
 import ProductListPage from './pages/ProductListPage';
-import ProfilePage from './pages/ProfilePage';
 import RecommendationStatsPage from './pages/RecommendationStatsPage';
 import SegmentDetailPage from './pages/SegmentDetailPage';
 import SegmentPage from './pages/SegmentPage';
@@ -53,7 +52,6 @@ function App() {
           <Route path="vouchers/new" element={<VoucherCreatePage />} />
           <Route path="vouchers/:id" element={<VoucherEditPage />} />
           <Route path="recommendations" element={<RecommendationStatsPage />} />
-          <Route path="profile" element={<ProfilePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

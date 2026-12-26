@@ -1,23 +1,16 @@
 {
   "forgot": "Forgot your current password? <a>Reset it by email</a>",
-  "changePassword": "Change password",
-  "changing": "Changing...",
-  "confirmPassword": "Confirm new password",
   "newPassword": "New password",
   "currentPassword": "Current password",
-  "passwordError": "Could not change the password",
   "passwordChanged": "Password changed. Use the new one the next time you log in.",
-  "passwordMismatch": "The passwords do not match",
-  "save": "Save profile",
   "birthdate": "Date of birth",
   "noGender": "Not selected",
   "gender": "Gender",
   "fullName": "Full name",
-  "email": "Login email",
+  "email": "Email",
   "info": "Personal information",
   "saveError": "Could not save the profile",
   "saved": "Profile saved",
-  "role": "Role:",
-  "subtitle": "Manage your personal information and security settings.",
-  "title": "My profile"
+  "savedWithPassword": "Profile saved and password changed. Use the new password the next time you log in.",
+  "role": "Role:"
 }
