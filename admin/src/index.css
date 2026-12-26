@@ -34,6 +34,21 @@
   --accent-soft: #fff0f3;
   /* Nền chuyển tím than sang tím chàm của các ô lớn */
   --deep-gradient: linear-gradient(120deg, var(--deep), var(--primary-fill) 62%);
+  /* Nền trang 404: từ thanh trên cùng xuống chân trang. Nhiều mốc màu để chuyển mượt, không thành vệt */
+  --not-found-gradient: linear-gradient(
+    #e6e2f8,
+    #d5ccf7 7%,
+    #b5aaee 15%,
+    #9d87e9 23%,
+    #7d5cdf 33%,
+    #6e48d9 38%,
+    #5d3bc3 46%,
+    #4e2fb0 54%,
+    #392596 65%,
+    #2c1e75 80%,
+    #23185e 91%,
+    var(--deep)
+  );
   /* Nút đăng nhập: tím chàm chuyển sang tím sáng, chữ trắng vẫn đủ tương phản */
   --button-gradient: linear-gradient(100deg, var(--primary-fill) 20%, #8647ee);
   --star: #f59e0b;
@@ -127,6 +142,19 @@
   --accent: #e94b78;
   --accent-soft: #3a1a32;
   --deep-gradient: linear-gradient(120deg, #2a1670, var(--primary-fill) 72%);
+  --not-found-gradient: linear-gradient(
+    var(--header-bg),
+    #1c1740 8%,
+    #2f2169 17%,
+    #472f97 27%,
+    #5a3bbd 36%,
+    #5a39bb 42%,
+    #4c2fa6 51%,
+    #392589 63%,
+    #271b60 78%,
+    #1a1540 90%,
+    var(--deep)
+  );
   --star: #fbbf24;
   --deep: #121126;
   --on-deep: #f8f7ff;
@@ -781,11 +809,26 @@ textarea:disabled {
   font-size: 0.85rem;
 }
 
-/* Trang 404 */
+/* Trang 404: nền phủ kín từ thanh trên cùng tới chân trang, chữ ở chính giữa */
+.page:has(.not-found),
+.admin-content:has(.not-found) {
+  display: flex;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-content:has(.not-found) {
+  flex: 1;
+}
+
 .not-found {
-  padding: 56px 24px 64px;
-  border-radius: var(--radius-lg);
-  background: var(--deep-gradient);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  background: var(--not-found-gradient);
   color: var(--on-primary);
   text-align: center;
 }
@@ -801,7 +844,7 @@ textarea:disabled {
 }
 
 .not-found > p:not(.not-found-code) {
-  margin: 0 0 24px;
+  margin: 0;
 }
 
 /* ---- Nút ---- */
