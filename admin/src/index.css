@@ -760,11 +760,16 @@ textarea:disabled {
   padding: 28px 24px 64px;
 }
 
+/* Cao bằng thanh trên cùng */
 .site-footer {
-  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--header-height);
+  padding: 8px 24px;
   background: var(--deep);
   color: var(--on-deep-muted);
-  font-size: 13px;
+  font-size: 15px;
   text-align: center;
 }
 
