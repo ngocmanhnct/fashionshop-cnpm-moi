@@ -15,10 +15,13 @@ import Sidebar from './Sidebar';
 // Cùng mốc với @media của .sidebar trong index.css: dưới mốc này menu thành ngăn kéo.
 const NARROW_SCREEN = '(max-width: 959px)';
 
+// Giữ nguyên ở cả 2 ngôn ngữ nên không đặt trong locales.
+const COPYRIGHT = 'Aura Boutique CMS - © Copyright 2026. All Rights Reserved.';
+
 /**
  * Khung chung của mọi trang sau khi đăng nhập: menu sát mép trái (Sidebar, chân menu có cài đặt và nút
  * thu nhỏ), bên phải là thanh trên cùng (tên tài khoản, màn hình hẹp có thêm nút mở menu) và nội dung
- * (AdminLayout). Đăng xuất xong thì RequireAdmin tự đưa về trang đăng nhập.
+ * (AdminLayout), cuối cùng là chân trang 1 dòng bản quyền. Đăng xuất xong thì RequireAdmin tự đưa về trang đăng nhập.
  */
 function Layout() {
   const { user, logout } = useAuth();
@@ -95,6 +98,7 @@ function Layout() {
         <main id="noi-dung" className="page">
           <Outlet />
         </main>
+        <footer className="site-footer">{COPYRIGHT}</footer>
       </div>
     </div>
   );

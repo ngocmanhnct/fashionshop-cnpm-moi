@@ -17,6 +17,16 @@ describe('Layout', () => {
     expect(screen.queryByRole('switch')).toBeNull();
   });
 
+  it('chân trang có đúng 1 dòng bản quyền, tiếng Anh cũng giữ nguyên', () => {
+    const copyright = 'Aura Boutique CMS - © Copyright 2026. All Rights Reserved.';
+    const { unmount } = renderWithContext(<Layout />);
+    expect(screen.getByRole('contentinfo').textContent).toBe(copyright);
+    unmount();
+    setLanguage('en');
+    renderWithContext(<Layout />);
+    expect(screen.getByRole('contentinfo').textContent).toBe(copyright);
+  });
+
   it('bấm tên tài khoản thì mở bảng có hồ sơ; Esc, bấm ra ngoài thì đóng', async () => {
     renderWithContext(<Layout />);
     const profile = () => screen.queryByRole('button', { name: 'Hồ sơ' });

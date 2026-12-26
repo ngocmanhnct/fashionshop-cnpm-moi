@@ -325,7 +325,9 @@ textarea:disabled {
 
 /* Thanh trên cùng và nội dung, bên phải menu */
 .app-main {
+  display: flex;
   flex: 1;
+  flex-direction: column;
   min-width: 0;
 }
 
@@ -753,7 +755,17 @@ textarea:disabled {
 }
 
 .page {
+  /* Trang ngắn thì đẩy chân trang xuống sát đáy màn hình */
+  flex-grow: 1;
   padding: 28px 24px 64px;
+}
+
+.site-footer {
+  padding: 14px 24px;
+  background: var(--deep);
+  color: var(--on-deep-muted);
+  font-size: 13px;
+  text-align: center;
 }
 
 .muted {
