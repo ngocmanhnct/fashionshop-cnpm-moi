@@ -6593,3 +6593,158 @@ body:has(.auth-layout) .toast {
     width: 100%;
   }
 }
+
+/* Hóa đơn bán hàng /orders/:id/invoice: tờ giấy luôn nền trắng chữ đen, kể cả giao diện tối. */
+:root {
+  --paper: #ffffff;
+  --ink: #111111;
+}
+
+.invoice-state,
+.invoice-screen {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.invoice-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.invoice {
+  padding: 40px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--border);
+}
+
+.invoice h1,
+.invoice-date {
+  margin: 4px 0;
+  text-align: center;
+  color: var(--ink);
+}
+
+.invoice-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.invoice-head .invoice-info {
+  flex: 1;
+  margin: 0;
+}
+
+.invoice-info div {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.invoice-info dd {
+  margin: 0;
+}
+
+.invoice-info dd.invoice-blank {
+  flex: 1;
+  max-width: 360px;
+  border-bottom: 1px dotted var(--ink);
+}
+
+.invoice-number {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.invoice-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.invoice-table th,
+.invoice-table td {
+  padding: 6px 8px;
+  border: 1px solid var(--ink);
+  text-align: center;
+}
+
+.invoice-table .invoice-name,
+.invoice-table tfoot th {
+  text-align: left;
+}
+
+.invoice-table .invoice-money {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.invoice-table .invoice-index th {
+  padding: 2px 8px;
+  font-weight: 400;
+  font-style: italic;
+  text-align: center;
+}
+
+.invoice-total {
+  font-weight: 700;
+}
+
+.invoice-signs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 130px;
+  margin-top: 24px;
+  text-align: center;
+  break-inside: avoid;
+}
+
+.invoice-signs div {
+  display: flex;
+  flex-direction: column;
+}
+
+.invoice-note {
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  /* Giao diện tối không được lan ra lề giấy khi in: bộ chọn phải đủ mạnh để thắng
+     :root[data-theme='dark']. */
+  :root,
+  :root[data-theme='dark'] {
+    color-scheme: light;
+    background: var(--paper);
+  }
+
+  body {
+    background: var(--paper);
+  }
+
+  .invoice-toolbar {
+    display: none;
+  }
+
+  .invoice-screen {
+    max-width: none;
+    padding: 0;
+  }
+
+  .invoice {
+    padding: 0;
+    border: 0;
+  }
+}

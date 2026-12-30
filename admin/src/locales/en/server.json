@@ -76,6 +76,7 @@
     "REFUND_NOT_FAILED": "Only a failed refund can be confirmed manually",
     "REFUND_NOT_FOUND": "This order has no refund",
     "REFUND_NO_DATA": "VNPay returned no data",
+    "REFUND_NO_TRANSACTION": "The order has no VNPay transaction, refund it manually",
     "REFUND_REFUSED": "VNPay refused the refund (code {{status}}): {{message}}",
     "REFUND_UNREACHABLE": "Could not reach VNPay: {{message}}",
     "SECOND_OPTION_NOT_ALLOWED": "This product has only 1 option, so leave option 2 empty",

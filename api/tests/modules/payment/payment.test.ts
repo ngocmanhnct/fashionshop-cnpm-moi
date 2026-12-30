@@ -1,9 +1,13 @@
 import { createHmac } from 'node:crypto';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { refundReasonCode, setRefundOverride } from '../../../src/clients/vnpay.client.js';
+import { vnPayClient } from '../../../src/clients/vnpay.client.js';
 import { env } from '../../../src/config/env.js';
+import { logger } from '../../../src/core/logger.js';
 import { variantRepository } from '../../../src/modules/catalog/catalog.repository.js';
 import { OrderModel } from '../../../src/modules/order/order.model.js';
+import { orderRepository } from '../../../src/modules/order/order.repository.js';
+import { orderService } from '../../../src/modules/order/order.service.js';
 import { paymentService } from '../../../src/modules/payment/payment.service.js';
 import { refundService } from '../../../src/modules/payment/refund.service.js';
 import { api, bearer, createAdmin } from '../../helpers.js';
@@ -73,6 +77,7 @@ afterEach(() => {
   env.VNPAY_TMN_CODE = undefined;
   env.VNPAY_HASH_SECRET = undefined;
   setRefundOverride(null);
+  vi.restoreAllMocks();
 });
 
 describe('thanh toán VNPay', () => {
@@ -287,5 +292,84 @@ describe('thanh toán VNPay', () => {
     const own = await api().post(`/api/orders/${fresh.id}/cancel`).set(bearer(customer.token));
     expect(own.body).toMatchObject({ paymentStatus: 'FAILED', refund: null });
     expect((await variantRepository.findById(variantId))!.stock).toBe(5);
+  });
+});
+
+/** Đơn ONLINE đã trả tiền rồi khách hủy: có lần hoàn tiền đang xử lý. */
+async function refundingOrder() {
+  const shop = await onlineOrder(100_000, 5, 1);
+  const { token } = shop.customer;
+  await ipn(callback(queryOf(await paymentUrl(token, shop.order.id)), '00', '00'));
+  await api().post(`/api/orders/${shop.order.id}/cancel`).set(bearer(token)).expect(200);
+  return shop;
+}
+
+const refundOf = async (id: number) => (await OrderModel.findById(id).lean())!.refund!;
+
+describe('VNPay: độ ổn định', () => {
+  it('một đơn hoàn tiền bị lỗi không chặn đơn phía sau', async () => {
+    const first = await refundingOrder();
+    const second = await refundingOrder();
+    setRefundOverride(async (r) => {
+      if (r.orderInfo.endsWith(` ${first.order.id}`)) throw new Error('Lỗi giả lập');
+      return { succeeded: true, failureReason: null };
+    });
+    await refundService.processPending();
+    expect((await refundOf(second.order.id)).status).toBe('COMPLETED');
+    expect((await refundOf(first.order.id)).status).toBe('PROCESSING');
+    await OrderModel.updateOne({ _id: first.order.id }, { $set: { 'refund.status': 'COMPLETED' } });
+  });
+
+  it('một đơn quá hạn hủy bị lỗi không chặn đơn phía sau', async () => {
+    const first = await onlineOrder(100_000, 5, 1);
+    const second = await onlineOrder(100_000, 5, 1);
+    await OrderModel.updateMany(
+      { _id: { $in: [first.order.id, second.order.id] } },
+      { $set: { createdAt: new Date(Date.now() - 31 * 60_000) } }
+    );
+    vi.spyOn(orderService, 'cancelWithPayment').mockRejectedValueOnce(new Error('Lỗi giả lập'));
+    expect(await paymentService.cancelExpiredOnlineOrders()).toBe(1);
+    expect((await OrderModel.findById(second.order.id).lean())!.status).toBe('CANCELLED');
+  });
+
+  it('khách trả tiền lần 2 cho đơn đã thanh toán thì ghi cảnh báo để hoàn tay', async () => {
+    const { customer, order } = await onlineOrder(100_000, 5, 1);
+    const paid = callback(queryOf(await paymentUrl(customer.token, order.id)), '00', '00');
+    await ipn(paid);
+    const warn = vi.spyOn(logger, 'warn');
+    await ipn(paid);
+    expect(warn).not.toHaveBeenCalled();
+    const again = signed({ ...paid, vnp_TransactionNo: '14000002' });
+    expect((await ipn(again)).body.RspCode).toBe('02');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('14000002'));
+  });
+
+  it('IPN gặp lỗi nội bộ trả RspCode 99 để VNPay gọi lại', async () => {
+    const { customer, order } = await onlineOrder(100_000, 5, 1);
+    const paid = callback(queryOf(await paymentUrl(customer.token, order.id)), '00', '00');
+    vi.spyOn(orderRepository, 'findById').mockRejectedValueOnce(new Error('Lỗi giả lập'));
+    expect((await ipn(paid)).body).toEqual({ RspCode: '99', Message: 'Unknown error' });
+    expect((await ipn(paid)).body.RspCode).toBe('00');
+  });
+
+  it('hoàn tiền đơn thiếu mã giao dịch chuyển thất bại để admin xử lý tay', async () => {
+    const { customer, order } = await refundingOrder();
+    await OrderModel.updateOne({ _id: order.id }, { $set: { paymentTxnRef: null } });
+    await refundService.processPending();
+    const res = await api().get(`/api/orders/${order.id}`).set(bearer(customer.token));
+    expect(res.body.refund).toMatchObject({
+      status: 'FAILED',
+      failureCode: 'REFUND_NO_TRANSACTION',
+    });
+  });
+
+  it('chỉ điền 1 trong 2 biến VNPAY_* thì cảnh báo', () => {
+    const warn = vi.spyOn(logger, 'warn');
+    vnPayClient.warnIfHalfConfigured();
+    env.VNPAY_HASH_SECRET = undefined;
+    vnPayClient.warnIfHalfConfigured();
+    env.VNPAY_TMN_CODE = undefined;
+    vnPayClient.warnIfHalfConfigured();
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 });

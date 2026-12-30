@@ -11,6 +11,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useConfirm } from '../hooks/useConfirm';
 import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../services/errorMessage';
+import { canInvoice } from '../services/invoice';
 import { cancelOrder, getOrder } from '../services/orderApi';
 import { getPendingReviews } from '../services/reviewApi';
 import { goToVnPay } from '../services/vnpayRedirect';
@@ -131,8 +132,14 @@ function OrderDetail({ id }) {
           {cancelError}
         </p>
       )}
-      {(order.cancellable || order.paymentDeadline) && (
+      {(order.cancellable || order.paymentDeadline || canInvoice(order)) && (
         <div className="order-actions">
+          {canInvoice(order) && (
+            <Link to={`/orders/${order.id}/invoice`} className="btn btn-ghost btn-lg">
+              <Icon name="receipt" />
+              Xuất hóa đơn
+            </Link>
+          )}
           {order.cancellable && (
             <button
               type="button"

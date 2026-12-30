@@ -275,3 +275,27 @@ describe('DashboardPage', () => {
     expect(dashboardApi.getDashboard).toHaveBeenCalledTimes(calls);
   });
 });
+
+describe('xuất Excel', () => {
+  beforeEach(() => {
+    vi.mocked(dashboardApi.getDashboard).mockResolvedValue(DATA);
+    URL.createObjectURL = vi.fn(() => 'blob:report');
+    URL.revokeObjectURL = vi.fn();
+  });
+
+  it('tải tệp của đúng khoảng ngày đang xem, lỗi thì báo', async () => {
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    vi.mocked(dashboardApi.exportDashboard).mockResolvedValue(new Blob(['x']));
+    renderWithContext(<DashboardPage />);
+    const button = await screen.findByRole('button', { name: 'Xuất Excel' });
+    await userEvent.click(button);
+    await waitFor(() => expect(click).toHaveBeenCalled());
+    const [range] = vi.mocked(dashboardApi.getDashboard).mock.calls[0];
+    expect(dashboardApi.exportDashboard).toHaveBeenCalledWith(range);
+    expect(click.mock.contexts[0].download).toBe(`bao-cao-${range.from}_${range.to}.xlsx`);
+
+    vi.mocked(dashboardApi.exportDashboard).mockRejectedValue(new Error('x'));
+    await userEvent.click(button);
+    expect(await screen.findByText('Không xuất được tệp Excel')).toBeInTheDocument();
+  });
+});
