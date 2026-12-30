@@ -51,9 +51,17 @@ export const paymentController = {
 
   /** VNPay gọi máy chủ tới máy chủ (chỉ tới được khi backend có địa chỉ công khai). */
   async handleIpn(req: Request, res: Response) {
-    const r = await paymentService.handleCallback(params(req));
-    logger.info(`Nhận IPN VNPay: đơn ${r.orderId}, kết quả ${r.outcome}`);
-    const [RspCode, Message] = IPN_RESPONSES[r.outcome];
+    let answer: [string, string];
+    try {
+      const r = await paymentService.handleCallback(params(req));
+      logger.info(`Nhận IPN VNPay: đơn ${r.orderId}, kết quả ${r.outcome}`);
+      answer = IPN_RESPONSES[r.outcome];
+    } catch (err) {
+      // VNPay chờ JSON có RspCode, không đọc ProblemDetail của errorHandler.
+      logger.error({ err }, 'Xử lý IPN VNPay lỗi');
+      answer = ['99', 'Unknown error'];
+    }
+    const [RspCode, Message] = answer;
     res.json({ RspCode, Message });
   },
 };

@@ -5,6 +5,7 @@ import { env } from '../../../src/config/env.js';
 import { logger } from '../../../src/core/logger.js';
 import { variantRepository } from '../../../src/modules/catalog/catalog.repository.js';
 import { OrderModel } from '../../../src/modules/order/order.model.js';
+import { orderRepository } from '../../../src/modules/order/order.repository.js';
 import { orderService } from '../../../src/modules/order/order.service.js';
 import { paymentService } from '../../../src/modules/payment/payment.service.js';
 import { refundService } from '../../../src/modules/payment/refund.service.js';
@@ -341,5 +342,13 @@ describe('VNPay: độ ổn định', () => {
     const again = signed({ ...paid, vnp_TransactionNo: '14000002' });
     expect((await ipn(again)).body.RspCode).toBe('02');
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('14000002'));
+  });
+
+  it('IPN gặp lỗi nội bộ trả RspCode 99 để VNPay gọi lại', async () => {
+    const { customer, order } = await onlineOrder(100_000, 5, 1);
+    const paid = callback(queryOf(await paymentUrl(customer.token, order.id)), '00', '00');
+    vi.spyOn(orderRepository, 'findById').mockRejectedValueOnce(new Error('Lỗi giả lập'));
+    expect((await ipn(paid)).body).toEqual({ RspCode: '99', Message: 'Unknown error' });
+    expect((await ipn(paid)).body.RspCode).toBe('00');
   });
 });
