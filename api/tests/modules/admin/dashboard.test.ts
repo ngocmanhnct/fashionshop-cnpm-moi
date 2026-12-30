@@ -1,4 +1,5 @@
 import ExcelJS from 'exceljs';
+import JSZip from 'jszip';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ProductEventLogModel } from '../../../src/modules/activity/activity.model.js';
 import { AccountModel } from '../../../src/modules/auth/account.model.js';
@@ -162,7 +163,7 @@ const download = (query: Record<string, string>, token = admin) =>
     });
 
 describe('xuất Excel bảng điều khiển', () => {
-  it('đủ 6 trang tính, số liệu là số, đúng khoảng ngày', async () => {
+  it('1 trang tính, 2 biểu đồ, số liệu là số, đúng khoảng ngày', async () => {
     const buyer = await customerSince('2032-03-02T09:00');
     const shoe = await createProduct({ name: '=Giày xuất Excel' });
     await insertOrder(buyer, {
@@ -178,38 +179,50 @@ describe('xuất Excel bảng điều khiển', () => {
     );
     const book = new ExcelJS.Workbook();
     await book.xlsx.load(res.body as never);
-    expect(book.worksheets.map((s) => s.name)).toEqual([
-      'Tổng quan',
-      'Theo ngày',
-      'Trạng thái đơn',
-      'Sản phẩm bán chạy',
-      'Gợi ý theo vị trí',
-      'Gợi ý theo nguồn',
-    ]);
-    const rows = (name: string) => {
-      const values: unknown[][] = [];
-      book.getWorksheet(name)!.eachRow((r) => values.push((r.values as unknown[]).slice(1)));
-      return values;
-    };
-    expect(rows('Tổng quan')).toContainEqual(['Doanh thu', 230_000]);
-    expect(rows('Theo ngày')).toContainEqual(['03/03/2032', 230_000, 1, 1]);
-    expect(rows('Trạng thái đơn')).toContainEqual(['Đã giao', 1]);
-    expect(rows('Theo ngày')).toContainEqual(['Tổng cộng', 230_000, 1, 1]);
-    expect(rows('Trạng thái đơn')).toContainEqual(['Tổng cộng', 1]);
-    const first = book.getWorksheet('Theo ngày')!;
-    expect(first.getCell('A1').value).toBe('AURA BOUTIQUE');
-    expect(first.getCell('A2').value).toBe('BÁO CÁO DOANH THU THEO NGÀY');
-    expect(rows('Theo ngày').flat()).toContain('Người lập biểu');
-    // Chỉ trang có tiền mới ghi đơn vị tính.
-    expect(rows('Theo ngày').flat()).toContain('Đơn vị tính: VNĐ');
-    expect(rows('Trạng thái đơn').flat()).not.toContain('Đơn vị tính: VNĐ');
+    expect(book.worksheets.map((s) => s.name)).toEqual(['Báo cáo']);
+    const values: unknown[][] = [];
+    book.worksheets[0].eachRow((r) =>
+      r.eachCell((c) => values.push([c.address.replace(/\d+/, ''), c.value]))
+    );
+    const texts = values.map(([, v]) => v);
+    expect(texts).toContain('BÁO CÁO KINH DOANH');
+    expect(texts).toContain('Doanh thu theo ngày (triệu đồng)');
+    expect(texts).toContain('03/03');
+    expect(texts).toContain(230_000);
     // Tên bắt đầu bằng "=" vẫn là chữ, không thành công thức.
-    expect(rows('Sản phẩm bán chạy')).toContainEqual([
-      1,
-      '=Giày xuất Excel',
-      2,
-      expect.any(Number),
-    ]);
+    expect(texts).toContain('=Giày xuất Excel');
+    expect(texts).toContain('Người lập biểu');
+
+    const zip = await JSZip.loadAsync(res.body as Buffer);
+    const bar = await zip.file('xl/charts/chart1.xml')!.async('string');
+    const pie = await zip.file('xl/charts/chart2.xml')!.async('string');
+    expect(bar).toContain('<c:barChart>');
+    // Nhãn nằm ở cột ẩn: Excel phải vẫn vẽ.
+    expect(bar).toContain('<c:plotVisOnly val="0"/>');
+    expect(bar).toContain('<c:v>230000</c:v>');
+    expect(pie).toContain('<c:pieChart>');
+    expect(pie).toContain('<c:v>Đã giao</c:v>');
+  });
+
+  it('khoảng dài gộp theo tuần, dài hơn nữa gộp theo tháng', async () => {
+    const title = async (from: string, to: string) => {
+      const res = await download({ from, to }).expect(200);
+      const book = new ExcelJS.Workbook();
+      await book.xlsx.load(res.body as never);
+      return book.worksheets[0].getCell('A10').value;
+    };
+    expect(await title('2033-01-01', '2033-03-31')).toBe(
+      'Doanh thu theo tuần (triệu đồng, ghi theo ngày đầu tuần)'
+    );
+    expect(await title('2033-01-01', '2033-12-31')).toBe('Doanh thu theo tháng (triệu đồng)');
+  });
+
+  it('không có đơn thì không vẽ biểu đồ tròn', async () => {
+    const res = await download({ from: '2034-01-01', to: '2034-01-05' }).expect(200);
+    const zip = await JSZip.loadAsync(res.body as Buffer);
+    expect(zip.file('xl/charts/chart2.xml')).toBeNull();
+    const book = new ExcelJS.Workbook();
+    await book.xlsx.load(res.body as never);
   });
 
   it('chỉ quản trị viên tải được; khoảng ngày sai thì 400', async () => {
