@@ -49,6 +49,18 @@ describe('CheckoutPage', () => {
     vi.mocked(getMyVouchers).mockResolvedValue([]);
   });
 
+  it('mua ngay: xem trước và đặt đúng món đó', async () => {
+    renderWithContext(<CheckoutPage />, {
+      cart: cartValue({ mode: 'customer' }),
+      path: '/checkout?variantId=11&quantity=2',
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Đặt hàng' }));
+    const buyNow = { variantId: 11, quantity: 2 };
+    expect(orderApi.getCheckoutPreview).toHaveBeenCalledWith('', buyNow);
+    expect(orderApi.placeOrder).toHaveBeenCalledWith(expect.objectContaining({ buyNow }));
+    expect(screen.queryByRole('link', { name: 'Sửa giỏ hàng' })).not.toBeInTheDocument();
+  });
+
   it('mã được tặng hiện thành nút, bấm là áp dụng (US-24)', async () => {
     vi.mocked(getMyVouchers).mockResolvedValue([
       { code: 'LOYAL-3110', discountType: 'FIXED', discountValue: 50000, minOrderAmount: 250000 },

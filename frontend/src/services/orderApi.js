@@ -6,15 +6,17 @@ const BASE = '/api/orders';
 /**
  * Tóm tắt trước khi đặt: { items, notices, subtotal, shippingFee, discount, total, voucherCode,
  * voucherError }. Có voucherCode thì backend kiểm tra mã: hợp lệ thì trả mã đã chuẩn hóa kèm số
- * tiền giảm, không hợp lệ thì voucherError nói lý do (US-21).
+ * tiền giảm, không hợp lệ thì voucherError nói lý do (US-21). Có buyNow { variantId, quantity } thì
+ * tóm tắt đúng món đó thay cho giỏ ("Mua ngay").
  */
-export function getCheckoutPreview(voucherCode) {
-  const params = voucherCode ? { voucherCode } : undefined;
+export function getCheckoutPreview(voucherCode, buyNow) {
+  const params =
+    voucherCode || buyNow ? { ...(voucherCode && { voucherCode }), ...buyNow } : undefined;
   return apiClient.get(`${BASE}/preview`, { params }).then((res) => res.data);
 }
 
 /**
- * Đặt toàn bộ giỏ hàng. Gửi lại cùng idempotencyKey thì nhận lại đúng đơn đã tạo (BR-10), nên bấm
+ * Đặt toàn bộ giỏ hàng, hoặc đúng món buyNow (giỏ giữ nguyên). Gửi lại cùng idempotencyKey thì nhận lại đúng đơn đã tạo (BR-10), nên bấm
  * lại sau khi mất mạng không tạo thêm đơn.
  */
 export function placeOrder({
@@ -23,9 +25,10 @@ export function placeOrder({
   addressId,
   expectedTotal,
   voucherCode = null,
+  buyNow,
 }) {
   return apiClient
-    .post(BASE, { idempotencyKey, paymentMethod, addressId, expectedTotal, voucherCode })
+    .post(BASE, { idempotencyKey, paymentMethod, addressId, expectedTotal, voucherCode, buyNow })
     .then((res) => res.data);
 }
 

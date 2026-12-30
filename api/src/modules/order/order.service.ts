@@ -6,6 +6,7 @@ import { now } from '../../core/time/clock.js';
 import { addressRepository } from '../address/address.repository.js';
 import { accountRepository } from '../auth/account.repository.js';
 import { cartRepository } from '../cart/cart.repository.js';
+import type { CartItemRequest } from '../cart/cart.schemas.js';
 import { cartService } from '../cart/cart.service.js';
 import {
   productRepository,
@@ -121,9 +122,14 @@ async function applySold(items: OrderItem[], sign: 1 | -1): Promise<void> {
 
 /** Đặt hàng, xem, hủy đơn của khách (US-08–US-11; BR-08–BR-16, BR-35). */
 export const orderService = {
-  /** Xem trước đơn: giỏ hiện tại, phí ship, mã giảm giá (mã sai không chặn, chỉ báo). */
-  async preview(accountId: number, voucherCode: string | null) {
-    const cart = await cartService.getCart(accountId);
+  /**
+   * Xem trước đơn: giỏ hiện tại (hoặc món "mua ngay"), phí ship, mã giảm giá (mã sai không chặn,
+   * chỉ báo).
+   */
+  async preview(accountId: number, voucherCode: string | null, buyNow: CartItemRequest | null) {
+    const cart = buyNow
+      ? await cartService.preview([buyNow])
+      : await cartService.getCart(accountId);
     const subtotal = cart.subtotal;
     const shippingFee = cart.items.length === 0 ? 0 : shippingFeeFor(subtotal);
     const check: VoucherCheck | null =
@@ -145,7 +151,7 @@ export const orderService = {
   },
 
   /**
-   * Đặt toàn bộ giỏ hàng. Trừ kho có điều kiện trong cùng giao dịch: thiếu hàng thì 409 cả đơn,
+   * Đặt toàn bộ giỏ hàng, hoặc đúng món "mua ngay" (giỏ giữ nguyên). Trừ kho có điều kiện trong cùng giao dịch: thiếu hàng thì 409 cả đơn,
    * 2 đơn cùng mua biến thể cuối thì 1 đơn xung đột ghi, chạy lại và thấy hết hàng (BR-08).
    * idempotencyKey trùng trả đơn cũ (BR-10).
    */
@@ -168,7 +174,7 @@ export const orderService = {
       }
       const address = await addressRepository.findOwn(request.addressId, accountId);
       if (!address) throw new NotFoundError('Không tìm thấy địa chỉ giao hàng');
-      const lines = await cartRepository.findCartOf(accountId);
+      const lines = request.buyNow ? [request.buyNow] : await cartRepository.findCartOf(accountId);
       if (lines.length === 0) throw new ConflictError('Giỏ hàng đang trống');
       const views = await loadVariantViews(lines.map((l) => l.variantId));
       const problems = lines
@@ -251,7 +257,7 @@ export const orderService = {
         updatedAt: at,
       });
       await applySold(items, 1);
-      await cartRepository.clear(accountId);
+      if (!request.buyNow) await cartRepository.clear(accountId);
       recompute(accountId);
       return { order: toOrderResponse(order), created: true };
     });

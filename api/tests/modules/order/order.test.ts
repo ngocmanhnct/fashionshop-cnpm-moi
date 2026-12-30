@@ -316,3 +316,51 @@ describe('mã giảm giá', () => {
     expect(res.body.voucherError).toBe('Mã giảm giá áp dụng từ 08:30 01/07/2026');
   });
 });
+
+describe('mua ngay', () => {
+  it('đặt đúng sản phẩm mua ngay, giỏ hàng giữ nguyên', async () => {
+    const { customer, variantId: inCart, addressId } = await customerWithCart();
+    const other = await createProduct({ price: 200_000, stock: 5 });
+    const buyNow = { variantId: other.variants[0].id, quantity: 2 };
+    const preview = await api()
+      .get('/api/orders/preview')
+      .query(buyNow)
+      .set(bearer(customer.token))
+      .expect(200);
+    expect(preview.body.items).toMatchObject([buyNow]);
+    expect(preview.body.subtotal).toBe(400_000);
+    const order = await api()
+      .post('/api/orders')
+      .set(bearer(customer.token))
+      .send({
+        idempotencyKey: 'mua-ngay-0001',
+        paymentMethod: 'COD',
+        addressId,
+        expectedTotal: preview.body.total,
+        buyNow,
+      })
+      .expect(201);
+    expect(order.body.items).toMatchObject([buyNow]);
+    const cart = await api().get('/api/cart').set(bearer(customer.token)).expect(200);
+    expect(cart.body.items).toMatchObject([{ variantId: inCart, quantity: 1 }]);
+    expect((await variantRepository.findById(buyNow.variantId))!.stock).toBe(3);
+  });
+
+  it('mua ngay nhiều hơn tồn kho thì 409, số lượng sai thì 400', async () => {
+    const { customer, addressId } = await customerWithCart();
+    const scarce = await createProduct({ price: 100_000, stock: 1 });
+    const send = (quantity: number) =>
+      api()
+        .post('/api/orders')
+        .set(bearer(customer.token))
+        .send({
+          idempotencyKey: `mua-ngay-loi-${quantity}`,
+          paymentMethod: 'COD',
+          addressId,
+          expectedTotal: 0,
+          buyNow: { variantId: scarce.variants[0].id, quantity },
+        });
+    await send(2).expect(409);
+    await send(0).expect(400);
+  });
+});

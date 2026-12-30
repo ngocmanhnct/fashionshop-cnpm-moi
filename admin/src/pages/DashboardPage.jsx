@@ -90,17 +90,14 @@ function DashboardPage() {
     }
   };
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    if (!draft.from || !draft.to) {
-      setRangeError(t('dashboard.rangeRequired'));
-      return;
-    }
-    if (draft.from > draft.to) {
-      setRangeError(t('dashboard.rangeOrder'));
-      return;
-    }
-    applyRange(draft);
+  // Đổi ngày là tải ngay. Đang gõ dở năm (vd 0002) thì chờ gõ xong.
+  const changeDate = (field, value) => {
+    const next = { ...draft, [field]: value };
+    setDraft(next);
+    if (!next.from || !next.to) setRangeError(t('dashboard.rangeRequired'));
+    else if (next.from < '2000' || next.to < '2000') return;
+    else if (next.from > next.to) setRangeError(t('dashboard.rangeOrder'));
+    else applyRange(next);
   };
 
   const activePreset = PRESETS.find((n) => {
@@ -118,7 +115,11 @@ function DashboardPage() {
           </h1>
           <p>{t('dashboard.subtitle')}</p>
         </div>
-        <form className="dash-range" onSubmit={handleSubmit} aria-label={t('common.period')}>
+        <form
+          className="dash-range"
+          onSubmit={(event) => event.preventDefault()}
+          aria-label={t('common.period')}
+        >
           <div className="dash-presets" role="group" aria-label={t('dashboard.presets')}>
             {PRESETS.map((n) => (
               <button
@@ -138,19 +139,16 @@ function DashboardPage() {
               type="date"
               aria-label={t('dashboard.from')}
               value={draft.from}
-              onChange={(event) => setDraft({ ...draft, from: event.target.value })}
+              onChange={(event) => changeDate('from', event.target.value)}
             />
             <Icon name="arrowRight" size={16} />
             <input
               type="date"
               aria-label={t('dashboard.to')}
               value={draft.to}
-              onChange={(event) => setDraft({ ...draft, to: event.target.value })}
+              onChange={(event) => changeDate('to', event.target.value)}
             />
           </div>
-          <button type="submit" className="btn btn-primary">
-            {t('dashboard.apply')}
-          </button>
           <button
             type="button"
             className="btn btn-ghost"

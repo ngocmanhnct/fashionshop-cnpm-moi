@@ -27,6 +27,20 @@ describe('AddToCart', () => {
     expect(screen.getByRole('link', { name: 'Xem giỏ hàng' })).toHaveAttribute('href', '/cart');
   });
 
+  it('mua ngay thì sang thanh toán với đúng món, không thêm vào giỏ', async () => {
+    const { cart } = renderAdd({ variant: VARIANT });
+    await userEvent.click(screen.getByRole('button', { name: 'Tăng số lượng' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Mua ngay' }));
+    expect(screen.getByTestId('location')).toHaveTextContent('/checkout?variantId=11&quantity=2');
+    expect(cart.addItem).not.toHaveBeenCalled();
+  });
+
+  it('mua ngay khi chưa chọn đủ phân loại thì nhắc chọn', async () => {
+    renderAdd({ variant: null, missingTiers: ['Kích cỡ'] });
+    await userEvent.click(screen.getByRole('button', { name: 'Mua ngay' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Vui lòng chọn kích cỡ');
+  });
+
   it('lỗi từ backend hiện ngay cạnh nút', async () => {
     const error = { response: { data: { detail: 'Sản phẩm đã ngừng bán' } } };
     const cart = cartValue({ addItem: vi.fn(() => Promise.reject(error)) });
