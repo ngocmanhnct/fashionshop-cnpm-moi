@@ -9,3 +9,10 @@ import apiClient from './apiClient';
 export function getDashboard({ from, to }) {
   return apiClient.get('/api/admin/dashboard', { params: { from, to } }).then((res) => res.data);
 }
+
+/** Tệp Excel (.xlsx) của cùng số liệu, dạng Blob. */
+export function exportDashboard({ from, to }) {
+  return apiClient
+    .get('/api/admin/dashboard/export', { params: { from, to }, responseType: 'blob' })
+    .then((res) => res.data);
+}

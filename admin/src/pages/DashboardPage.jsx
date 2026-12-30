@@ -11,7 +11,7 @@ import StatusDonut from '../components/StatusDonut';
 import Trend from '../components/Trend';
 import { useApiData } from '../hooks/useApiData';
 import { t } from '../i18n';
-import { getDashboard } from '../services/dashboardApi';
+import { exportDashboard, getDashboard } from '../services/dashboardApi';
 import { getErrorMessage } from '../services/errorMessage';
 import { formatDay, formatNumber, formatPercent, formatPrice } from '../services/format';
 import { PLACEMENT_LABELS, SOURCE_LABELS } from '../services/recommendationLabels';
@@ -42,6 +42,16 @@ function previousRange({ from, to }) {
   return { from: iso(start - length), to: iso(start - DAY_MS) };
 }
 
+/** Lưu Blob thành tệp tải về. */
+function saveFile(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 /**
  * Trang quản trị / (US-26): tổng quan trong khoảng ngày chọn (mặc định 30 ngày gần nhất).
  * Doanh thu theo ngày, đơn theo trạng thái, sản phẩm bán chạy, và hiệu quả gợi ý (tỷ lệ bấm theo
@@ -52,6 +62,8 @@ function DashboardPage() {
   const [range, setRange] = useState(() => lastDays(30));
   const [draft, setDraft] = useState(range);
   const [rangeError, setRangeError] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const [exportFailed, setExportFailed] = useState(false);
   const { data, lastData, error, loading, reload } = useApiData(`${range.from}_${range.to}`, () =>
     getDashboard(range)
   );
@@ -64,6 +76,18 @@ function DashboardPage() {
     setRangeError('');
     setDraft(next);
     setRange(next);
+  };
+
+  const handleExport = async () => {
+    setExportFailed(false);
+    setExporting(true);
+    try {
+      saveFile(await exportDashboard(range), `bao-cao-${range.from}_${range.to}.xlsx`);
+    } catch {
+      setExportFailed(true);
+    } finally {
+      setExporting(false);
+    }
   };
 
   const handleSubmit = (event) => {
@@ -127,11 +151,24 @@ function DashboardPage() {
           <button type="submit" className="btn btn-primary">
             {t('dashboard.apply')}
           </button>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            disabled={exporting}
+            onClick={handleExport}
+          >
+            {t(exporting ? 'dashboard.exporting' : 'dashboard.exportExcel')}
+          </button>
         </form>
       </div>
       {rangeError && (
         <p className="alert alert-error" role="alert">
           {rangeError}
+        </p>
+      )}
+      {exportFailed && (
+        <p className="alert alert-error" role="alert">
+          {t('dashboard.exportError')}
         </p>
       )}
       {error && (

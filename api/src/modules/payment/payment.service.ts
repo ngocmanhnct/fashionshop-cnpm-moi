@@ -1,4 +1,4 @@
-import { vnPayClient, vnpayTime } from '../../clients/vnpay.client.js';
+import { vnPayClient } from '../../clients/vnpay.client.js';
 import { withTransaction } from '../../core/db/transaction.js';
 import { ConflictError, InvalidRequestError, NotFoundError } from '../../core/http/errors.js';
 import { logger } from '../../core/logger.js';
@@ -10,10 +10,11 @@ import { PAYMENT_TIMEOUT_MS } from '../order/order.model.js';
 import { orderRepository } from '../order/order.repository.js';
 import { newRefund, orderService } from '../order/order.service.js';
 import { requestRecompute, STRONG_ACTION_DELAY_MS } from '../recompute/recompute.service.js';
+import { callbackSchema } from './payment.schemas.js';
+import { orderIdOf, txnRefOf } from './txn-ref.js';
 
 /** Thời hạn 1 đường dẫn thanh toán. */
 export const LINK_TTL_MS = 15 * 60_000;
-const CREATE_DATE_LENGTH = 14;
 
 export type CallbackOutcome =
   | 'PAID'
@@ -27,21 +28,6 @@ export type CallbackOutcome =
 export interface CallbackResult {
   outcome: CallbackOutcome;
   orderId: number | null;
-}
-
-/** 14 chữ số cuối của vnp_TxnRef là thời điểm tạo link (vnp_TransactionDate khi hoàn tiền). */
-export const createDateOf = (txnRef: string) => txnRef.slice(-CREATE_DATE_LENGTH);
-
-function orderIdOf(txnRef: string | undefined): number | null {
-  if (
-    !txnRef ||
-    txnRef.length <= CREATE_DATE_LENGTH ||
-    txnRef.length > CREATE_DATE_LENGTH + 15 ||
-    !/^\d+$/.test(txnRef)
-  ) {
-    return null;
-  }
-  return Number(txnRef.slice(0, -CREATE_DATE_LENGTH));
 }
 
 /** Thanh toán VNPay (US-10; BR-28, BR-34). */
@@ -59,7 +45,7 @@ export const paymentService = {
     if (at >= deadline) throw new ConflictError('Đơn hàng đã quá hạn thanh toán và sẽ tự hủy');
     let expiresAt = new Date(at.getTime() + LINK_TTL_MS);
     if (expiresAt > deadline) expiresAt = deadline;
-    const txnRef = `${order._id}${vnpayTime(at)}`;
+    const txnRef = txnRefOf(order._id, at);
     const paymentUrl = vnPayClient.paymentUrl({
       txnRef,
       amount: order.totalAmount,
@@ -74,25 +60,35 @@ export const paymentService = {
   /** Xử lý dữ liệu VNPay gửi về (trang trả về và IPN); chạy lại nhiều lần vẫn đúng. */
   async handleCallback(params: Record<string, string>): Promise<CallbackResult> {
     if (!vnPayClient.verify(params)) return { outcome: 'INVALID_SIGNATURE', orderId: null };
-    const orderId = orderIdOf(params.vnp_TxnRef);
+    const data = callbackSchema.parse(params);
+    const orderId = orderIdOf(data.vnp_TxnRef);
     if (orderId === null) return { outcome: 'ORDER_NOT_FOUND', orderId: null };
     return withTransaction(async () => {
       const found = await orderRepository.findById(orderId);
       if (!found) return { outcome: 'ORDER_NOT_FOUND' as const, orderId: null };
       await accountRepository.lock(found.accountId);
       const order = (await orderRepository.findById(orderId))!;
-      if (String(order.totalAmount * 100) !== params.vnp_Amount) {
+      if (String(order.totalAmount * 100) !== data.vnp_Amount) {
         return { outcome: 'INVALID_AMOUNT' as const, orderId };
       }
-      if (order.paymentStatus === 'PAID') return { outcome: 'ALREADY_CONFIRMED' as const, orderId };
-      const paid = params.vnp_ResponseCode === '00' && params.vnp_TransactionStatus === '00';
+      const paid = data.vnp_ResponseCode === '00' && data.vnp_TransactionStatus === '00';
+      if (order.paymentStatus === 'PAID') {
+        // Khách trả 2 link của cùng đơn: đơn chỉ giữ giao dịch đầu, khoản sau phải hoàn tay.
+        if (paid && data.vnp_TransactionNo !== (order.paymentTransactionNo ?? '')) {
+          logger.warn(
+            `Đơn ${orderId} bị thanh toán 2 lần: giao dịch VNPay ${data.vnp_TransactionNo} ` +
+              `(TxnRef ${data.vnp_TxnRef}) chưa được ghi nhận, cần hoàn tiền thủ công`
+          );
+        }
+        return { outcome: 'ALREADY_CONFIRMED' as const, orderId };
+      }
       // Khách hủy hoặc lỗi: đơn vẫn chờ thanh toán đến hạn (BR-34), khách thử lại được.
       if (!paid) return { outcome: 'PAYMENT_FAILED' as const, orderId };
       const at = now();
       const fields: Record<string, unknown> = {
         paymentStatus: 'PAID',
-        paymentTxnRef: params.vnp_TxnRef,
-        paymentTransactionNo: params.vnp_TransactionNo ?? null,
+        paymentTxnRef: data.vnp_TxnRef,
+        paymentTransactionNo: data.vnp_TransactionNo || null,
         paidAt: at,
         updatedAt: at,
       };
@@ -114,17 +110,22 @@ export const paymentService = {
     const cutoff = new Date(now().getTime() - PAYMENT_TIMEOUT_MS);
     let cancelled = 0;
     for (const id of await orderRepository.idsAwaitingPaymentBefore(cutoff)) {
-      const done = await withTransaction(async () => {
-        const found = await orderRepository.findById(id);
-        if (!found) return false;
-        await accountRepository.lock(found.accountId);
-        const order = (await orderRepository.findById(id))!;
-        if (!awaitingPayment(order) || order.createdAt > cutoff) return false;
-        await orderService.cancelWithPayment(order);
-        requestRecompute(order.accountId, 'RECOMMENDATION', STRONG_ACTION_DELAY_MS);
-        return true;
-      });
-      if (done) cancelled++;
+      // Đơn lỗi để lượt sau thử lại, không chặn các đơn phía sau.
+      try {
+        const done = await withTransaction(async () => {
+          const found = await orderRepository.findById(id);
+          if (!found) return false;
+          await accountRepository.lock(found.accountId);
+          const order = (await orderRepository.findById(id))!;
+          if (!awaitingPayment(order) || order.createdAt > cutoff) return false;
+          await orderService.cancelWithPayment(order);
+          requestRecompute(order.accountId, 'RECOMMENDATION', STRONG_ACTION_DELAY_MS);
+          return true;
+        });
+        if (done) cancelled++;
+      } catch (err) {
+        logger.error({ err }, `Không hủy được đơn quá hạn ${id}`);
+      }
     }
     if (cancelled > 0) logger.info(`Đã hủy ${cancelled} đơn ONLINE quá hạn thanh toán`);
     return cancelled;

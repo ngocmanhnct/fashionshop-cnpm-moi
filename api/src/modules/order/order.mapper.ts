@@ -74,6 +74,7 @@ export function toOrderResponse(o: Order) {
     updatedAt: toLocalDateTime(o.updatedAt),
     paymentDeadline: awaitingPayment(o) ? toLocalDateTime(paymentDeadline(o)) : null,
     paidAt: toLocalDateTime(o.paidAt),
+    paymentTransactionNo: o.paymentTransactionNo,
     refund: o.refund ? toRefundResponse(o.refund) : null,
   };
 }
