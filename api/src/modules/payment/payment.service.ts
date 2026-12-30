@@ -10,6 +10,7 @@ import { PAYMENT_TIMEOUT_MS } from '../order/order.model.js';
 import { orderRepository } from '../order/order.repository.js';
 import { newRefund, orderService } from '../order/order.service.js';
 import { requestRecompute, STRONG_ACTION_DELAY_MS } from '../recompute/recompute.service.js';
+import { callbackSchema } from './payment.schemas.js';
 import { orderIdOf, txnRefOf } from './txn-ref.js';
 
 /** Thời hạn 1 đường dẫn thanh toán. */
@@ -59,25 +60,26 @@ export const paymentService = {
   /** Xử lý dữ liệu VNPay gửi về (trang trả về và IPN); chạy lại nhiều lần vẫn đúng. */
   async handleCallback(params: Record<string, string>): Promise<CallbackResult> {
     if (!vnPayClient.verify(params)) return { outcome: 'INVALID_SIGNATURE', orderId: null };
-    const orderId = orderIdOf(params.vnp_TxnRef ?? '');
+    const data = callbackSchema.parse(params);
+    const orderId = orderIdOf(data.vnp_TxnRef);
     if (orderId === null) return { outcome: 'ORDER_NOT_FOUND', orderId: null };
     return withTransaction(async () => {
       const found = await orderRepository.findById(orderId);
       if (!found) return { outcome: 'ORDER_NOT_FOUND' as const, orderId: null };
       await accountRepository.lock(found.accountId);
       const order = (await orderRepository.findById(orderId))!;
-      if (String(order.totalAmount * 100) !== params.vnp_Amount) {
+      if (String(order.totalAmount * 100) !== data.vnp_Amount) {
         return { outcome: 'INVALID_AMOUNT' as const, orderId };
       }
       if (order.paymentStatus === 'PAID') return { outcome: 'ALREADY_CONFIRMED' as const, orderId };
-      const paid = params.vnp_ResponseCode === '00' && params.vnp_TransactionStatus === '00';
+      const paid = data.vnp_ResponseCode === '00' && data.vnp_TransactionStatus === '00';
       // Khách hủy hoặc lỗi: đơn vẫn chờ thanh toán đến hạn (BR-34), khách thử lại được.
       if (!paid) return { outcome: 'PAYMENT_FAILED' as const, orderId };
       const at = now();
       const fields: Record<string, unknown> = {
         paymentStatus: 'PAID',
-        paymentTxnRef: params.vnp_TxnRef,
-        paymentTransactionNo: params.vnp_TransactionNo ?? null,
+        paymentTxnRef: data.vnp_TxnRef,
+        paymentTransactionNo: data.vnp_TransactionNo || null,
         paidAt: at,
         updatedAt: at,
       };
