@@ -180,7 +180,7 @@ describe('OrderDetailPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('đơn Đã giao: đánh giá ngay dưới dòng đơn, sản phẩm đã đánh giá thì sửa', async () => {
+  it('đơn Đã giao: đánh giá trong hộp thoại, sản phẩm đã đánh giá thì sửa', async () => {
     const user = userEvent.setup();
     vi.mocked(orderApi.getOrder).mockResolvedValueOnce({
       ...ORDER,
@@ -205,11 +205,34 @@ describe('OrderDetailPage', () => {
     expect(screen.getAllByRole('button', { name: 'Sửa đánh giá' })).toHaveLength(1);
 
     await user.click(screen.getByRole('button', { name: 'Đánh giá ngay' }));
-    await user.click(await screen.findByLabelText('5 sao'));
-    await user.click(screen.getByRole('button', { name: 'Gửi đánh giá' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Đánh giá Balo du lịch' }));
+    await user.click(await dialog.findByLabelText('5 sao'));
+    expect(dialog.getByText('Rất tốt')).toBeInTheDocument();
+    await user.click(dialog.getByRole('button', { name: 'Gửi đánh giá' }));
     expect(reviewApi.saveMyReview).toHaveBeenCalledWith(3, { rating: 5, comment: '' });
     expect(await screen.findByText('Đã lưu đánh giá của bạn.')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Sửa đánh giá' })).toHaveLength(2);
+  });
+
+  it('sửa đánh giá: tải lỗi thì thử lại được, bấm Hủy thì đóng và không lưu', async () => {
+    const user = userEvent.setup();
+    vi.mocked(orderApi.getOrder).mockResolvedValueOnce({ ...ORDER, status: 'DELIVERED' });
+    vi.mocked(reviewApi.getPendingReviews).mockResolvedValue({ total: 0, items: [] });
+    vi.mocked(reviewApi.getMyReview)
+      .mockRejectedValueOnce(new Error('mất mạng'))
+      .mockResolvedValue({ canReview: true, review: { rating: 2, comment: 'Hơi chật' } });
+    vi.mocked(reviewApi.saveMyReview).mockClear();
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: 'Sửa đánh giá' }));
+    await user.click(await screen.findByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByLabelText('2 sao')).toBeChecked();
+    expect(screen.getByLabelText('Nhận xét (không bắt buộc)')).toHaveValue('Hơi chật');
+    expect(screen.getByText('8/1000')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Hủy' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(reviewApi.saveMyReview).not.toHaveBeenCalled();
   });
 
   it('đơn chưa giao thì không có ô đánh giá và không tải danh sách chờ đánh giá', async () => {

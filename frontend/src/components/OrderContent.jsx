@@ -7,9 +7,9 @@ import ProductImage from './ProductImage';
 /**
  * Phần thân chi tiết đơn hàng: bên trái là sản phẩm và giá như lúc đặt (BR-15), bên phải là người
  * nhận (BR-29), thanh toán và tổng chi phí. itemAction(item) (không bắt buộc) thêm 1 thao tác dưới
- * mỗi dòng, vd "Đánh giá".
+ * mỗi dòng, vd "Đánh giá". children (không bắt buộc) nằm cuối cột phải, vd hàng nút của đơn.
  */
-function OrderContent({ order, itemAction }) {
+function OrderContent({ order, itemAction, children }) {
   return (
     <div className="order-columns">
       <section className="order-panel">
@@ -93,6 +93,7 @@ function OrderContent({ order, itemAction }) {
             <strong>{formatPrice(order.total)}</strong>
           </p>
         </section>
+        {children}
       </div>
     </div>
   );

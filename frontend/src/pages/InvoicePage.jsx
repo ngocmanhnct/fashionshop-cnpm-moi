@@ -90,11 +90,6 @@ function Invoice({ order }) {
               <th>Đơn giá (đ)</th>
               <th>Thành tiền (đ)</th>
             </tr>
-            <tr className="invoice-index">
-              {['1', '2', '3', '4', '5', '6 = 4 × 5'].map((label) => (
-                <th key={label}>{label}</th>
-              ))}
-            </tr>
           </thead>
           <tbody>
             {order.items.map((item, index) => (
