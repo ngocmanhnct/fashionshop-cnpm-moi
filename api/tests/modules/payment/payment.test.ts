@@ -351,4 +351,15 @@ describe('VNPay: độ ổn định', () => {
     expect((await ipn(paid)).body).toEqual({ RspCode: '99', Message: 'Unknown error' });
     expect((await ipn(paid)).body.RspCode).toBe('00');
   });
+
+  it('hoàn tiền đơn thiếu mã giao dịch chuyển thất bại để admin xử lý tay', async () => {
+    const { customer, order } = await refundingOrder();
+    await OrderModel.updateOne({ _id: order.id }, { $set: { paymentTxnRef: null } });
+    await refundService.processPending();
+    const res = await api().get(`/api/orders/${order.id}`).set(bearer(customer.token));
+    expect(res.body.refund).toMatchObject({
+      status: 'FAILED',
+      failureCode: 'REFUND_NO_TRANSACTION',
+    });
+  });
 });

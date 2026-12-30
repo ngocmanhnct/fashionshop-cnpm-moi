@@ -9,6 +9,10 @@ import { createDateOf } from './txn-ref.js';
 
 // Lưu trong đơn rồi mới hiện: khai ở đầu file để luôn tra được mã (xem vnpay.client.ts).
 const MANUAL = coded('REFUND_MANUAL', 'Quản trị viên xác nhận đã hoàn tiền thủ công');
+const NO_TRANSACTION = coded(
+  'REFUND_NO_TRANSACTION',
+  'Đơn không có mã giao dịch VNPay, cần hoàn tiền thủ công'
+);
 
 /** Số lần gọi VNPay tối đa trước khi chuyển Hoàn tiền thất bại. */
 export const MAX_REFUND_ATTEMPTS = 3;
@@ -16,7 +20,16 @@ export const MAX_REFUND_ATTEMPTS = 3;
 /** Gọi VNPay cho 1 đơn rồi ghi kết quả trong 1 giao dịch. */
 async function processOne(id: number): Promise<void> {
   const order = await orderRepository.findById(id);
-  if (!order?.refund || order.refund.status !== 'PROCESSING' || !order.paymentTxnRef) return;
+  if (!order?.refund || order.refund.status !== 'PROCESSING') return;
+  // Không có giao dịch VNPay để hoàn: chuyển cho admin thay vì treo mãi ở Đang xử lý.
+  if (!order.paymentTxnRef) {
+    await orderRepository.update(id, {
+      'refund.status': 'FAILED',
+      'refund.failureReason': NO_TRANSACTION,
+    });
+    logger.warn(`Hoàn tiền đơn ${id}: ${NO_TRANSACTION}`);
+    return;
+  }
   const result = await vnPayClient.refund({
     txnRef: order.paymentTxnRef,
     transactionNo: order.paymentTransactionNo ?? '',
