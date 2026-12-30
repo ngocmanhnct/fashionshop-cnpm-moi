@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { refundReasonCode, setRefundOverride } from '../../../src/clients/vnpay.client.js';
+import { vnPayClient } from '../../../src/clients/vnpay.client.js';
 import { env } from '../../../src/config/env.js';
 import { logger } from '../../../src/core/logger.js';
 import { variantRepository } from '../../../src/modules/catalog/catalog.repository.js';
@@ -306,7 +307,6 @@ async function refundingOrder() {
 const refundOf = async (id: number) => (await OrderModel.findById(id).lean())!.refund!;
 
 describe('VNPay: độ ổn định', () => {
-
   it('một đơn hoàn tiền bị lỗi không chặn đơn phía sau', async () => {
     const first = await refundingOrder();
     const second = await refundingOrder();
@@ -361,5 +361,15 @@ describe('VNPay: độ ổn định', () => {
       status: 'FAILED',
       failureCode: 'REFUND_NO_TRANSACTION',
     });
+  });
+
+  it('chỉ điền 1 trong 2 biến VNPAY_* thì cảnh báo', () => {
+    const warn = vi.spyOn(logger, 'warn');
+    vnPayClient.warnIfHalfConfigured();
+    env.VNPAY_HASH_SECRET = undefined;
+    vnPayClient.warnIfHalfConfigured();
+    env.VNPAY_TMN_CODE = undefined;
+    vnPayClient.warnIfHalfConfigured();
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 });

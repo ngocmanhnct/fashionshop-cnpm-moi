@@ -1,6 +1,7 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { env } from '../config/env.js';
 import { coded, codeOf } from '../core/http/error-codes.js';
+import { logger } from '../core/logger.js';
 import { VN_OFFSET_MS } from '../core/time/vn.js';
 
 const VERSION = '2.1.0';
@@ -94,6 +95,15 @@ export function setRefundOverride(fn: ((r: RefundRequest) => Promise<RefundResul
 export const vnPayClient = {
   configured(): boolean {
     return Boolean(env.VNPAY_TMN_CODE && env.VNPAY_HASH_SECRET);
+  },
+
+  /** Cảnh báo lúc khởi động khi chỉ điền 1 trong 2 biến: cửa hàng sẽ chỉ còn COD. */
+  warnIfHalfConfigured(): void {
+    if (Boolean(env.VNPAY_TMN_CODE) !== Boolean(env.VNPAY_HASH_SECRET)) {
+      logger.warn(
+        'Chỉ có 1 trong 2 biến VNPAY_TMN_CODE, VNPAY_HASH_SECRET: thanh toán online đang tắt'
+      );
+    }
   },
 
   /** Đường dẫn thanh toán: tham số sắp theo tên, `vnp_Amount` = tổng × 100. */
