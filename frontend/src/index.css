@@ -891,52 +891,6 @@ textarea:disabled {
   accent-color: var(--primary);
 }
 
-.auth-divider {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 18px 0 12px;
-  color: var(--muted);
-}
-
-.auth-divider::before,
-.auth-divider::after {
-  flex: 1;
-  height: 1px;
-  background: var(--border);
-  content: '';
-}
-
-.auth-social-list {
-  display: flex;
-  justify-content: center;
-  gap: 32px;
-}
-
-.auth-social-list button {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  padding: 0;
-  border: 1.5px solid var(--border);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-}
-
-.auth-social-list button:hover {
-  border-color: var(--primary);
-}
-
-.auth-social-note {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-  text-align: center;
-}
-
 .auth-field {
   margin-bottom: 12px;
 }
@@ -1195,15 +1149,6 @@ textarea:disabled {
 
   .auth-radios label {
     min-height: 38px;
-  }
-
-  .auth-divider {
-    margin: 12px 0 8px;
-  }
-
-  .auth-social-list button {
-    width: 46px;
-    height: 46px;
   }
 
   .auth-switch {

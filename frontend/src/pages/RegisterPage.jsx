@@ -5,7 +5,6 @@ import AuthField from '../components/AuthField';
 import BirthdateField from '../components/BirthdateField';
 import GenderField from '../components/GenderField';
 import Icon from '../components/Icon';
-import SocialLogin from '../components/SocialLogin';
 import { useAuth } from '../hooks/useAuth';
 import { getErrorMessage, getFieldErrors } from '../services/errorMessage';
 import { birthdateError, birthdateToIso, passwordError } from '../services/registerForm';
@@ -136,7 +135,6 @@ function RegisterPage() {
           {submitting ? 'Đang tạo tài khoản...' : 'Đăng ký'}
         </button>
       </form>
-      <SocialLogin action="đăng ký" />
       <p className="auth-switch">
         Đã có tài khoản?{' '}
         <Link to="/login" state={returnState(location.state?.from)}>

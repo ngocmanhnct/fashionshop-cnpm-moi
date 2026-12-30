@@ -131,8 +131,7 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
   đầu trang và chân trang (bấm tên cửa hàng để về trang chủ); ảnh người mẫu (`public/anh-dang-nhap/`), khẩu hiệu bên trái, thẻ form bên phải; dưới 1200px chỉ
   còn thẻ form. Ô nhập `AuthField.jsx` có biểu tượng, nhãn nằm trong ô và thu nhỏ lên trên khi có chữ, nút
   hiện mật khẩu. Giới tính là nút tròn (radio), ngày sinh gõ dạng dd/mm/yyyy (`BirthdateField.jsx`), mật khẩu sai báo
-  ngay khi gõ (`services/registerForm.js`). Nút Google, Facebook, Apple (`SocialLogin.jsx`) chỉ báo chưa
-  hỗ trợ vì backend chưa có. "Ghi nhớ đăng nhập"
+  ngay khi gõ (`services/registerForm.js`). "Ghi nhớ đăng nhập"
   chọn nơi lưu token: `localStorage` hoặc `sessionStorage` (mất khi đóng tab).
 - **Trạng thái trống, không tìm thấy** (`components/EmptyState.jsx`): biểu tượng trong vòng tròn tím nhạt,
   lời giải thích và 1 nút dẫn đi tiếp.

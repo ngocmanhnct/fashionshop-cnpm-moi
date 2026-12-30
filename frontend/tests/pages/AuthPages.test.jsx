@@ -27,14 +27,6 @@ describe('LoginPage', () => {
     expect(auth.login).toHaveBeenCalledWith('a@b.vn', 'MatKhau123', false);
   });
 
-  it('bấm Google thì báo chưa hỗ trợ, không gửi đăng nhập', async () => {
-    const auth = authValue();
-    renderWithContext(<LoginPage />, { auth, path: '/login' });
-    await userEvent.click(screen.getByRole('button', { name: 'Google' }));
-    expect(screen.getByRole('status')).toHaveTextContent('Chưa hỗ trợ đăng nhập bằng Google');
-    expect(auth.login).not.toHaveBeenCalled();
-  });
-
   it('nút con mắt hiện rồi ẩn lại mật khẩu', async () => {
     renderWithContext(<LoginPage />, { path: '/login' });
     const password = screen.getByLabelText('Mật khẩu');
