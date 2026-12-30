@@ -4,6 +4,7 @@ import { refundReasonCode, setRefundOverride } from '../../../src/clients/vnpay.
 import { env } from '../../../src/config/env.js';
 import { variantRepository } from '../../../src/modules/catalog/catalog.repository.js';
 import { OrderModel } from '../../../src/modules/order/order.model.js';
+import { orderService } from '../../../src/modules/order/order.service.js';
 import { paymentService } from '../../../src/modules/payment/payment.service.js';
 import { refundService } from '../../../src/modules/payment/refund.service.js';
 import { api, bearer, createAdmin } from '../../helpers.js';
@@ -315,5 +316,17 @@ describe('VNPay: độ ổn định', () => {
     expect((await refundOf(second.order.id)).status).toBe('COMPLETED');
     expect((await refundOf(first.order.id)).status).toBe('PROCESSING');
     await OrderModel.updateOne({ _id: first.order.id }, { $set: { 'refund.status': 'COMPLETED' } });
+  });
+
+  it('một đơn quá hạn hủy bị lỗi không chặn đơn phía sau', async () => {
+    const first = await onlineOrder(100_000, 5, 1);
+    const second = await onlineOrder(100_000, 5, 1);
+    await OrderModel.updateMany(
+      { _id: { $in: [first.order.id, second.order.id] } },
+      { $set: { createdAt: new Date(Date.now() - 31 * 60_000) } }
+    );
+    vi.spyOn(orderService, 'cancelWithPayment').mockRejectedValueOnce(new Error('Lỗi giả lập'));
+    expect(await paymentService.cancelExpiredOnlineOrders()).toBe(1);
+    expect((await OrderModel.findById(second.order.id).lean())!.status).toBe('CANCELLED');
   });
 });

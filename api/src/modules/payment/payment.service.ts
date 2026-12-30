@@ -101,17 +101,22 @@ export const paymentService = {
     const cutoff = new Date(now().getTime() - PAYMENT_TIMEOUT_MS);
     let cancelled = 0;
     for (const id of await orderRepository.idsAwaitingPaymentBefore(cutoff)) {
-      const done = await withTransaction(async () => {
-        const found = await orderRepository.findById(id);
-        if (!found) return false;
-        await accountRepository.lock(found.accountId);
-        const order = (await orderRepository.findById(id))!;
-        if (!awaitingPayment(order) || order.createdAt > cutoff) return false;
-        await orderService.cancelWithPayment(order);
-        requestRecompute(order.accountId, 'RECOMMENDATION', STRONG_ACTION_DELAY_MS);
-        return true;
-      });
-      if (done) cancelled++;
+      // Đơn lỗi để lượt sau thử lại, không chặn các đơn phía sau.
+      try {
+        const done = await withTransaction(async () => {
+          const found = await orderRepository.findById(id);
+          if (!found) return false;
+          await accountRepository.lock(found.accountId);
+          const order = (await orderRepository.findById(id))!;
+          if (!awaitingPayment(order) || order.createdAt > cutoff) return false;
+          await orderService.cancelWithPayment(order);
+          requestRecompute(order.accountId, 'RECOMMENDATION', STRONG_ACTION_DELAY_MS);
+          return true;
+        });
+        if (done) cancelled++;
+      } catch (err) {
+        logger.error({ err }, `Không hủy được đơn quá hạn ${id}`);
+      }
     }
     if (cancelled > 0) logger.info(`Đã hủy ${cancelled} đơn ONLINE quá hạn thanh toán`);
     return cancelled;
