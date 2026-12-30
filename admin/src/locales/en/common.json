@@ -12,6 +12,7 @@
   "orders_other": "{{n}} orders",
   "close": "Close",
   "retry": "Try again",
+  "reload": "Reload",
   "detailError": "Could not load the details",
   "loading": "Loading...",
   "add": "Add",

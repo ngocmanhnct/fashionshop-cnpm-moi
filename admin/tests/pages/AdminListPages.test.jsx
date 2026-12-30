@@ -78,6 +78,21 @@ describe('trang danh sách quản trị (issue #104)', () => {
     expect(screen.getByLabelText('Lọc theo trạng thái')).toHaveValue('Tất cả trạng thái');
   });
 
+  it('đơn hàng: nút tải lại lấy danh sách mới, giữ nguyên bộ lọc và trang', async () => {
+    renderWithContext(<OrderListPage />, { path: '/orders?status=PENDING&keyword=lan&page=2' });
+    const button = screen.getByRole('button', { name: 'Tải lại' });
+    await waitFor(() => expect(button).toBeEnabled());
+    vi.mocked(orderAdminApi.searchOrders).mockClear();
+    await userEvent.click(button);
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(orderAdminApi.searchOrders).toHaveBeenCalledExactlyOnceWith({
+      status: 'PENDING',
+      refundStatus: '',
+      keyword: 'lan',
+      page: 1,
+    });
+  });
+
   it('khách hàng: nút chổi bỏ từ khóa và nhóm đang lọc', async () => {
     vi.mocked(customerAdminApi.getSegments).mockResolvedValue({
       segments: [{ code: 'VIP', name: 'Khách VIP' }],

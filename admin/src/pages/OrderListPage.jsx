@@ -97,6 +97,7 @@ function OrderListPage() {
             searchable={false}
           />
         </SearchForm>
+        <RowAction icon="refresh" label={t('common.reload')} onClick={reload} disabled={loading} />
       </div>
 
       {error && (
