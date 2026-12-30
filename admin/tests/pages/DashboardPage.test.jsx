@@ -164,20 +164,18 @@ describe('DashboardPage', () => {
     const from = screen.getByLabelText('Từ ngày');
     const to = screen.getByLabelText('Đến ngày');
     fireEvent.change(from, { target: { value: '2026-10-20' } });
-    fireEvent.change(to, { target: { value: '2026-10-10' } });
     const calls = dashboardApi.getDashboard.mock.calls.length;
-    await user.click(screen.getByRole('button', { name: 'Xem' }));
+    fireEvent.change(to, { target: { value: '2026-10-10' } });
+    expect(screen.queryByRole('button', { name: 'Xem' })).toBeNull();
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc'
     );
     expect(dashboardApi.getDashboard).toHaveBeenCalledTimes(calls);
 
     fireEvent.change(to, { target: { value: '' } });
-    await user.click(screen.getByRole('button', { name: 'Xem' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Chọn đủ ngày bắt đầu và ngày kết thúc');
 
     fireEvent.change(to, { target: { value: '2026-10-25' } });
-    await user.click(screen.getByRole('button', { name: 'Xem' }));
     expect(screen.queryByRole('alert')).toBeNull();
     expect(dashboardApi.getDashboard).toHaveBeenCalledWith({
       from: '2026-10-20',

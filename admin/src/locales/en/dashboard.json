@@ -29,7 +29,6 @@
   "deliveredCount_other": "{{n}} delivered orders",
   "loading": "Loading data...",
   "loadError": "Could not load the dashboard",
-  "apply": "Apply",
   "exportExcel": "Export Excel",
   "exporting": "Exporting...",
   "exportError": "Could not export the Excel file",
