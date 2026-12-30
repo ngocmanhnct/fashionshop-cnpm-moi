@@ -2,11 +2,11 @@ import type { Request, Response } from 'express';
 import { currentAccountId } from '../../core/auth/guards.js';
 import { InvalidRequestError } from '../../core/http/errors.js';
 import { enumList, enumParam, optionalInt, optionalString } from '../../core/http/page.js';
-import { idParam, parseBody } from '../../core/http/validate.js';
+import { idParam, parseBody, parseQuery } from '../../core/http/validate.js';
 import { paymentService } from '../payment/payment.service.js';
 import { ORDER_STATUSES, REFUND_STATUSES } from './order.model.js';
 import { orderAdminService } from './order-admin.service.js';
-import { orderStatusSchema, placeOrderSchema } from './order.schemas.js';
+import { buyNowQuerySchema, orderStatusSchema, placeOrderSchema } from './order.schemas.js';
 import { orderService } from './order.service.js';
 
 /** Địa chỉ IPv4 của khách; IPv6 (kể cả loopback) đổi thành 127.0.0.1 cho VNPay. */
@@ -22,7 +22,9 @@ export const orderController = {
     if (voucherCode !== null && voucherCode.length > 50) {
       throw new InvalidRequestError('Mã giảm giá tối đa 50 ký tự');
     }
-    res.json(await orderService.preview(currentAccountId(req), voucherCode));
+    // Trang "Mua ngay" gửi kèm variantId, quantity trên query.
+    const buyNow = req.query.variantId === undefined ? null : parseQuery(buyNowQuerySchema, req);
+    res.json(await orderService.preview(currentAccountId(req), voucherCode, buyNow));
   },
   async place(req: Request, res: Response) {
     const result = await orderService.placeOrder(
