@@ -167,6 +167,11 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
   với khoảng liền trước cùng số ngày (`Trend.jsx`), "—" khi kỳ trước không có số liệu. Doanh thu theo ngày là đường
   (`RevenueChart.jsx`), ô chọn trên biểu đồ chỉ thu gọn biểu đồ. Đơn theo trạng thái là vòng tròn
   (`StatusDonut.jsx`), màu ở biến `--chart-*` cùng tông với nhãn `.status`, luôn có chú giải kèm số vì không chỉ dựa vào màu.
+- **Phân nhóm khách hàng** (`pages/SegmentPage.jsx`): ô mở đầu nền `--deep-gradient` có tiêu đề, thông tin lần huấn
+  luyện và hình vẽ (`SegmentArt.jsx`), hàng 4 ô số liệu, mỗi nhóm 1 thẻ, cuối trang là cách hệ thống phân nhóm. Màu
+  từng nhóm khai 1 chỗ ở `.segment-vip`, `.segment-loyal`... (`segmentClass`), dùng chung cho thẻ và nhãn
+  `SegmentBadge.jsx` nên 1 nhóm cùng màu ở mọi trang. Thanh màu trong thẻ là tỷ lệ doanh thu. Hàng 4 thẻ, dưới 1700px
+  còn 2, dưới 720px còn 1; thẻ "Chưa phân nhóm" lấp phần trống của hàng cuối vì số nhóm thay đổi (3 đến 6).
 - **Bảng danh sách quản trị**: cột đầu là STT (lớp `.stt`), đếm nối tiếp qua các trang bằng `rowNumber`; mỗi
   trang 20 dòng (`PAGE_SIZE`, `services/paging.js`), chuyển trang bằng `Pagination.jsx` (nút mũi tên,
   ô số trang gõ được rồi nhấn Enter). Nút sửa, xóa là biểu
@@ -184,7 +189,7 @@ nhạt: `--shadow-soft` cho khối đứng yên, `--shadow-card` cho thẻ khi r
   mở trang riêng (`/products/:id`, `/vouchers/:id`, xử lý đơn `/orders/:id`), biểu mẫu ít ô mở hộp thoại (danh mục,
   thương hiệu `NameDialog.jsx`, biến thể `VariantDialog.jsx`). Không mở hộp thoại chồng lên hộp chi tiết.
 - **Tiêu đề trang quản trị**: không hiện khi trùng dòng vị trí (`h1` có lớp `.visually-hidden` cho trình đọc màn
-  hình); trang chi tiết đơn, khách, nhóm vẫn hiện vì tiêu đề cho biết đang xem mục nào. Nút lưu, tạo của biểu mẫu nằm bên phải (`.form-actions`), thẳng với cột Thao tác của bảng biến thể.
+  hình), trừ trang phân nhóm có ô mở đầu; trang chi tiết đơn, khách, nhóm vẫn hiện vì tiêu đề cho biết đang xem mục nào. Nút lưu, tạo của biểu mẫu nằm bên phải (`.form-actions`), thẳng với cột Thao tác của bảng biến thể.
 
 ## Chuyển động
 

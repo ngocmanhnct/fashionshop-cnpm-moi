@@ -24,3 +24,8 @@ export const TARGET_LABELS = labels('campaign.target', ['ALL', 'CARE', 'AUTO']);
 export function segmentText(code, field, original) {
   return fromServer(`segment.${code}.${field}`, original);
 }
+
+/** Lớp CSS mang màu của nhóm, dùng chung cho nhãn và thẻ nhóm: "AT_RISK" thành "segment-at-risk". */
+export function segmentClass(code) {
+  return `segment-${code.toLowerCase().replaceAll('_', '-')}`;
+}

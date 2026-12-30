@@ -2775,44 +2775,51 @@ body:has(.auth-layout) .toast {
 }
 
 /* Khách hàng và phân nhóm (US-18, US-19) */
+/* Màu của từng nhóm, dùng chung cho nhãn và thẻ nhóm nên 1 nhóm cùng màu ở mọi trang */
+.segment-badge,
+.segment-card {
+  --tone-bg: var(--surface-muted);
+  --tone-text: var(--muted);
+}
+
+.segment-vip {
+  --tone-bg: var(--tag-gold-bg);
+  --tone-text: var(--tag-gold-text);
+}
+
+.segment-loyal {
+  --tone-bg: var(--success-bg);
+  --tone-text: var(--success-text);
+}
+
+.segment-saver {
+  --tone-bg: var(--tag-teal-bg);
+  --tone-text: var(--tag-teal-text);
+}
+
+.segment-new {
+  --tone-bg: var(--tag-violet-bg);
+  --tone-text: var(--tag-violet-text);
+}
+
+.segment-at-risk {
+  --tone-bg: var(--tag-orange-bg);
+  --tone-text: var(--tag-orange-text);
+}
+
+.segment-lost {
+  --tone-bg: var(--error-bg);
+  --tone-text: var(--error-text);
+}
+
 .segment-badge {
   display: inline-block;
   padding: 2px 10px;
   border-radius: var(--radius-pill);
   font-size: 0.85rem;
   white-space: nowrap;
-  background: var(--surface-muted);
-  color: var(--muted);
-}
-
-.segment-vip {
-  background: var(--tag-gold-bg);
-  color: var(--tag-gold-text);
-}
-
-.segment-loyal {
-  background: var(--success-bg);
-  color: var(--success-text);
-}
-
-.segment-saver {
-  background: var(--tag-teal-bg);
-  color: var(--tag-teal-text);
-}
-
-.segment-new {
-  background: var(--tag-violet-bg);
-  color: var(--tag-violet-text);
-}
-
-.segment-at-risk {
-  background: var(--tag-orange-bg);
-  color: var(--tag-orange-text);
-}
-
-.segment-lost {
-  background: var(--error-bg);
-  color: var(--error-text);
+  background: var(--tone-bg);
+  color: var(--tone-text);
 }
 
 .info-grid {
@@ -2846,21 +2853,153 @@ body:has(.auth-layout) .toast {
   background: var(--surface-muted);
 }
 
+/* Ô mở đầu trang phân nhóm */
+.segment-hero {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 10px;
+  padding: 26px 32px;
+  border-radius: var(--radius-lg);
+  background: var(--deep-gradient);
+  color: var(--on-primary);
+}
+
+.segment-hero-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.segment-hero h1 {
+  margin: 0 0 8px;
+}
+
+.segment-hero p {
+  max-width: 62ch;
+  margin: 0;
+}
+
+.segment-hero-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.segment-hero-facts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.segment-hero-facts .icon {
+  flex: none;
+}
+
+.segment-hero-link {
+  flex: none;
+  background: var(--on-primary);
+  color: var(--primary-fill);
+}
+
+.segment-hero-link:hover {
+  box-shadow: 0 10px 22px -10px var(--scrim);
+}
+
+/* Hình trang trí (components/SegmentArt.jsx) */
+.segment-art {
+  flex: none;
+  width: 270px;
+  margin: -10px 0;
+}
+
+.segment-art .is-base {
+  fill: rgb(255 255 255 / 22%);
+}
+
+.segment-art .is-top {
+  fill: rgb(255 255 255 / 34%);
+}
+
+.segment-art .is-back {
+  fill: color-mix(in srgb, var(--on-primary) 62%, var(--primary-fill));
+}
+
+.segment-art .is-front {
+  fill: color-mix(in srgb, var(--on-primary) 90%, var(--primary-fill));
+}
+
+.segment-art .is-bubble {
+  fill: rgb(255 255 255 / 20%);
+}
+
+.segment-art .is-line {
+  fill: none;
+  stroke: var(--on-primary);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.segment-art .is-star {
+  fill: rgb(255 255 255 / 55%);
+}
+
+.stat-tiles.segment-summary {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.segment-summary .stat-tile {
+  border-radius: var(--radius-lg);
+}
+
+.segment-summary .stat-tile dt {
+  font-size: 0.9rem;
+}
+
+.segment-summary .stat-tile strong {
+  font-size: 1.6rem;
+  line-height: 1.3;
+}
+
+:is(.segment-summary, .segment-count) small {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
 .segment-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin: 16px 0;
+}
+
+/* Thẻ cuối (chưa phân nhóm) lấp hết phần trống của hàng, số nhóm đổi theo mỗi lần huấn luyện (3 đến 6) */
+.is-unsegmented:nth-child(4n + 1) {
+  grid-column: 1 / -1;
+}
+
+.is-unsegmented:nth-child(4n + 2) {
+  grid-column: span 3;
+}
+
+.is-unsegmented:nth-child(4n + 3) {
+  grid-column: span 2;
 }
 
 .segment-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 22px;
   background: var(--surface);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-soft);
+  overflow: hidden;
 }
 
 .segment-card p {
@@ -2869,28 +3008,125 @@ body:has(.auth-layout) .toast {
 
 .segment-card-head {
   display: flex;
-  white-space: nowrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
+  min-height: 64px;
+  padding: 10px 20px;
+  background: linear-gradient(
+    100deg,
+    var(--tone-bg),
+    color-mix(in srgb, var(--tone-bg) 55%, var(--surface))
+  );
 }
 
-.segment-card .rfm-grid {
+.segment-card-head h2 {
+  flex: 1;
+  min-width: 0;
   margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.2;
 }
 
-.segment-card .rfm-cell {
-  padding: 6px 8px;
+.segment-card-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--tone-text);
+  color: var(--surface);
 }
 
-.segment-card .rfm-cell strong {
-  font-size: 0.9rem;
-  overflow-wrap: anywhere;
+.segment-share {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--tone-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.segment-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px 20px;
+}
+
+/* Doanh thu dài thì xuống dòng: vạch ngăn cách khi đó nằm ngoài lề trái và bị cắt đi */
+.segment-figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
+  overflow: hidden;
 }
 
 .segment-count {
-  font-size: 1.4rem;
-  font-weight: 600;
+  font-family: var(--font-heading);
+  font-size: 1.7rem;
+  font-weight: var(--heading-weight);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.segment-figures .segment-count {
+  padding-right: 30px;
+}
+
+.segment-figures .segment-revenue {
+  display: flex;
+  flex-direction: column;
+  margin-left: -15px;
+  padding-left: 14px;
+  border-left: 1px solid var(--border);
+}
+
+.segment-bar {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.segment-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tone-text);
+}
+
+.segment-card .rfm-grid {
+  grid-template-columns: 1fr 1fr 1.2fr;
+  gap: 6px;
+  margin: -6px 0 0;
+}
+
+.segment-card .rfm-cell {
+  padding: 8px 4px;
+  text-align: center;
+}
+
+.segment-card .rfm-cell strong {
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.segment-goal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--tone-bg);
+}
+
+.segment-goal :is(.icon, strong) {
+  flex: none;
+  color: var(--tone-text);
 }
 
 .segment-card-links {
@@ -2900,6 +3136,57 @@ body:has(.auth-layout) .toast {
   justify-content: space-between;
   gap: 8px;
   margin-top: auto;
+}
+
+.segment-card-links .btn {
+  padding: 8px 18px;
+  font-size: 0.9rem;
+}
+
+.segment-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.87rem;
+  font-weight: 600;
+}
+
+.is-unsegmented .segment-card-body {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.is-unsegmented .small {
+  max-width: 46ch;
+}
+
+.is-unsegmented .segment-card-links {
+  margin-top: 8px;
+}
+
+.segment-empty-art {
+  width: 150px;
+}
+
+.segment-empty-art .is-blob {
+  fill: var(--primary-soft);
+}
+
+.segment-empty-art .is-person {
+  fill: color-mix(in srgb, var(--primary-fill) 55%, var(--primary-soft));
+}
+
+.segment-empty-art .is-mark {
+  fill: var(--primary-fill);
+}
+
+.segment-empty-art .is-line {
+  fill: none;
+  stroke: var(--on-primary);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* Hồ sơ nhóm khách hàng (US-25) */
@@ -3063,13 +3350,151 @@ body:has(.auth-layout) .toast {
   margin-top: 16px;
 }
 
-.segment-explain ol {
+/* Cách hệ thống phân nhóm: tóm tắt R, F, M bên trái, các bước bên phải */
+.segment-explain {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 24px 32px;
+}
+
+.segment-explain-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.segment-explain-head h2 {
+  margin: 0 0 4px;
+  font-size: 1.35rem;
+}
+
+.segment-explain-head p {
   margin: 0;
-  padding-left: 1.2rem;
+}
+
+.segment-explain-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-lg);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.segment-letters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0 0;
+}
+
+.segment-letters > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+}
+
+.segment-letters dt {
+  color: var(--primary);
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: var(--heading-weight);
+  line-height: 1;
+}
+
+.segment-letters dd {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.segment-explain ol {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 0 32px;
+  border-left: 1px solid var(--border);
+  list-style: none;
+  counter-reset: step;
 }
 
 .segment-explain li {
-  margin-bottom: 6px;
+  display: flex;
+  gap: 12px;
+  font-size: 0.9rem;
+  counter-increment: step;
+}
+
+.segment-explain li::before {
+  content: counter(step);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--primary-fill);
+  color: var(--on-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+@media (max-width: 1699px) {
+  .segment-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .is-unsegmented:nth-child(n) {
+    grid-column: auto;
+  }
+
+  .is-unsegmented:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 1279px) {
+  .segment-art {
+    display: none;
+  }
+
+  .stat-tiles.segment-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .segment-explain {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .segment-explain ol {
+    padding: 0;
+    border: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .segment-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 22px 20px;
+  }
+
+  .segment-cards,
+  .stat-tiles.segment-summary,
+  .segment-letters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .is-unsegmented:nth-child(n) {
+    grid-column: auto;
+  }
 }
 
 @media (max-width: 520px) {
@@ -3258,12 +3683,6 @@ body:has(.auth-layout) .toast {
 .next-action .voucher-editor {
   margin-top: 12px;
   background: var(--surface);
-}
-
-.segment-goal {
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--accent-soft);
 }
 
 .table .voucher-code {
