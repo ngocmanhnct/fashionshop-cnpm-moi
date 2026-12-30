@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { refundReasonCode, setRefundOverride } from '../../../src/clients/vnpay.client.js';
 import { env } from '../../../src/config/env.js';
+import { logger } from '../../../src/core/logger.js';
 import { variantRepository } from '../../../src/modules/catalog/catalog.repository.js';
 import { OrderModel } from '../../../src/modules/order/order.model.js';
 import { orderService } from '../../../src/modules/order/order.service.js';
@@ -328,5 +329,17 @@ describe('VNPay: độ ổn định', () => {
     vi.spyOn(orderService, 'cancelWithPayment').mockRejectedValueOnce(new Error('Lỗi giả lập'));
     expect(await paymentService.cancelExpiredOnlineOrders()).toBe(1);
     expect((await OrderModel.findById(second.order.id).lean())!.status).toBe('CANCELLED');
+  });
+
+  it('khách trả tiền lần 2 cho đơn đã thanh toán thì ghi cảnh báo để hoàn tay', async () => {
+    const { customer, order } = await onlineOrder(100_000, 5, 1);
+    const paid = callback(queryOf(await paymentUrl(customer.token, order.id)), '00', '00');
+    await ipn(paid);
+    const warn = vi.spyOn(logger, 'warn');
+    await ipn(paid);
+    expect(warn).not.toHaveBeenCalled();
+    const again = signed({ ...paid, vnp_TransactionNo: '14000002' });
+    expect((await ipn(again)).body.RspCode).toBe('02');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('14000002'));
   });
 });

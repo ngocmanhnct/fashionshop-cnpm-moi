@@ -71,8 +71,17 @@ export const paymentService = {
       if (String(order.totalAmount * 100) !== data.vnp_Amount) {
         return { outcome: 'INVALID_AMOUNT' as const, orderId };
       }
-      if (order.paymentStatus === 'PAID') return { outcome: 'ALREADY_CONFIRMED' as const, orderId };
       const paid = data.vnp_ResponseCode === '00' && data.vnp_TransactionStatus === '00';
+      if (order.paymentStatus === 'PAID') {
+        // Khách trả 2 link của cùng đơn: đơn chỉ giữ giao dịch đầu, khoản sau phải hoàn tay.
+        if (paid && data.vnp_TransactionNo !== (order.paymentTransactionNo ?? '')) {
+          logger.warn(
+            `Đơn ${orderId} bị thanh toán 2 lần: giao dịch VNPay ${data.vnp_TransactionNo} ` +
+              `(TxnRef ${data.vnp_TxnRef}) chưa được ghi nhận, cần hoàn tiền thủ công`
+          );
+        }
+        return { outcome: 'ALREADY_CONFIRMED' as const, orderId };
+      }
       // Khách hủy hoặc lỗi: đơn vẫn chờ thanh toán đến hạn (BR-34), khách thử lại được.
       if (!paid) return { outcome: 'PAYMENT_FAILED' as const, orderId };
       const at = now();
