@@ -52,6 +52,17 @@ describe('OrderDetailPage', () => {
     vi.mocked(orderApi.getOrder).mockResolvedValue(ORDER);
   });
 
+  it('chỉ đơn đã thanh toán hoặc đã giao mới có liên kết Xuất hóa đơn', async () => {
+    const first = renderPage();
+    await screen.findByRole('heading', { name: 'Chi tiết đơn hàng #55' });
+    expect(screen.queryByRole('link', { name: 'Xuất hóa đơn' })).not.toBeInTheDocument();
+    first.unmount();
+    vi.mocked(orderApi.getOrder).mockResolvedValue({ ...ORDER, paymentStatus: 'PAID' });
+    renderPage();
+    const link = await screen.findByRole('link', { name: 'Xuất hóa đơn' });
+    expect(link).toHaveAttribute('href', '/orders/55/invoice');
+  });
+
   it('khách tự hủy đơn còn chờ xử lý', async () => {
     vi.mocked(orderApi.cancelOrder).mockResolvedValue({
       ...ORDER,
