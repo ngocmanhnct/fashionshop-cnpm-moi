@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { refundReasonCode, setRefundOverride } from '../../../src/clients/vnpay.client.js';
 import { env } from '../../../src/config/env.js';
 import { variantRepository } from '../../../src/modules/catalog/catalog.repository.js';
@@ -73,6 +73,7 @@ afterEach(() => {
   env.VNPAY_TMN_CODE = undefined;
   env.VNPAY_HASH_SECRET = undefined;
   setRefundOverride(null);
+  vi.restoreAllMocks();
 });
 
 describe('thanh toán VNPay', () => {
@@ -287,5 +288,32 @@ describe('thanh toán VNPay', () => {
     const own = await api().post(`/api/orders/${fresh.id}/cancel`).set(bearer(customer.token));
     expect(own.body).toMatchObject({ paymentStatus: 'FAILED', refund: null });
     expect((await variantRepository.findById(variantId))!.stock).toBe(5);
+  });
+});
+
+/** Đơn ONLINE đã trả tiền rồi khách hủy: có lần hoàn tiền đang xử lý. */
+async function refundingOrder() {
+  const shop = await onlineOrder(100_000, 5, 1);
+  const { token } = shop.customer;
+  await ipn(callback(queryOf(await paymentUrl(token, shop.order.id)), '00', '00'));
+  await api().post(`/api/orders/${shop.order.id}/cancel`).set(bearer(token)).expect(200);
+  return shop;
+}
+
+const refundOf = async (id: number) => (await OrderModel.findById(id).lean())!.refund!;
+
+describe('VNPay: độ ổn định', () => {
+
+  it('một đơn hoàn tiền bị lỗi không chặn đơn phía sau', async () => {
+    const first = await refundingOrder();
+    const second = await refundingOrder();
+    setRefundOverride(async (r) => {
+      if (r.orderInfo.endsWith(` ${first.order.id}`)) throw new Error('Lỗi giả lập');
+      return { succeeded: true, failureReason: null };
+    });
+    await refundService.processPending();
+    expect((await refundOf(second.order.id)).status).toBe('COMPLETED');
+    expect((await refundOf(first.order.id)).status).toBe('PROCESSING');
+    await OrderModel.updateOne({ _id: first.order.id }, { $set: { 'refund.status': 'COMPLETED' } });
   });
 });
