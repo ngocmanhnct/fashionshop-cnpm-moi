@@ -22,7 +22,7 @@ const ORDER_ID_PATTERN = /^\d{1,18}$/;
 /**
  * Trang chi tiết đơn hàng /orders/:id (US-11, US-20): tiến trình đơn, sản phẩm và giá như lúc mua (BR-15), người
  * nhận và địa chỉ lúc đặt (BR-29), nút tự hủy khi đơn còn Chờ xử lý hoặc Đang xử lý (BR-13). Đơn
- * Đã giao: đánh giá từng sản phẩm ngay dưới dòng đơn (US-15).
+ * Đã giao: nút đánh giá từng sản phẩm ở dòng đơn, mở hộp thoại (US-15).
  */
 function OrderDetailPage() {
   const { id } = useParams();
@@ -120,49 +120,49 @@ function OrderDetail({ id }) {
             ? reviewAction(order.items, pending.data, reviewedIds, setReviewedIds)
             : undefined
         }
-      />
-
-      {location.state?.paymentError && !paying && (
-        <p className="alert alert-error" role="alert">
-          {location.state.paymentError}
-        </p>
-      )}
-      {cancelError && (
-        <p className="alert alert-error" role="alert">
-          {cancelError}
-        </p>
-      )}
-      {(order.cancellable || order.paymentDeadline || canInvoice(order)) && (
-        <div className="order-actions">
-          {canInvoice(order) && (
-            <Link to={`/orders/${order.id}/invoice`} className="btn btn-ghost btn-lg">
-              <Icon name="receipt" />
-              Xuất hóa đơn
-            </Link>
-          )}
-          {order.cancellable && (
-            <button
-              type="button"
-              className="btn btn-danger btn-lg"
-              disabled={cancelling}
-              onClick={handleCancel}
-            >
-              {cancelling ? 'Đang hủy...' : 'Hủy đơn hàng'}
-            </button>
-          )}
-          {order.paymentDeadline && (
-            <button
-              type="button"
-              className="btn btn-primary btn-lg"
-              disabled={paying}
-              onClick={handlePay}
-            >
-              <Icon name="card" />
-              {paying ? 'Đang mở VNPay...' : 'Thanh toán qua VNPay'}
-            </button>
-          )}
-        </div>
-      )}
+      >
+        {location.state?.paymentError && !paying && (
+          <p className="alert alert-error" role="alert">
+            {location.state.paymentError}
+          </p>
+        )}
+        {cancelError && (
+          <p className="alert alert-error" role="alert">
+            {cancelError}
+          </p>
+        )}
+        {(order.cancellable || order.paymentDeadline || canInvoice(order)) && (
+          <div className="order-actions">
+            {canInvoice(order) && (
+              <Link to={`/orders/${order.id}/invoice`} className="btn btn-ghost btn-lg">
+                <Icon name="receipt" />
+                Xuất hóa đơn
+              </Link>
+            )}
+            {order.cancellable && (
+              <button
+                type="button"
+                className="btn btn-danger btn-lg"
+                disabled={cancelling}
+                onClick={handleCancel}
+              >
+                {cancelling ? 'Đang hủy...' : 'Hủy đơn hàng'}
+              </button>
+            )}
+            {order.paymentDeadline && (
+              <button
+                type="button"
+                className="btn btn-primary btn-lg"
+                disabled={paying}
+                onClick={handlePay}
+              >
+                <Icon name="card" />
+                {paying ? 'Đang mở VNPay...' : 'Thanh toán qua VNPay'}
+              </button>
+            )}
+          </div>
+        )}
+      </OrderContent>
       {(order.status === 'SHIPPING' || order.status === 'DELIVERED') && (
         <p className="muted small">
           Đơn hàng đã rời kho nên không thể tự hủy. Hãy liên hệ cửa hàng nếu cần hỗ trợ.
@@ -184,7 +184,7 @@ function OrderNotFound() {
 }
 
 /**
- * Đơn Đã giao: ô đánh giá dưới dòng đầu tiên của mỗi sản phẩm (đơn có thể có nhiều phân loại của
+ * Đơn Đã giao: nút đánh giá dưới dòng đầu tiên của mỗi sản phẩm (đơn có thể có nhiều phân loại của
  * cùng sản phẩm, mà mỗi sản phẩm chỉ có 1 đánh giá, BR-18). Chưa tải xong danh sách chờ đánh giá thì
  * chưa hiện nút, để không hiện sai "Sửa đánh giá".
  */
@@ -199,7 +199,7 @@ function reviewAction(items, pendingData, reviewedIds, setReviewedIds) {
     if (firstLine.get(item.productId) !== item.variantId) return null;
     return (
       <OrderItemReview
-        productId={item.productId}
+        item={item}
         pending={pendingIds.has(item.productId) && !reviewedIds.includes(item.productId)}
         onSaved={() => setReviewedIds((ids) => [...ids, item.productId])}
       />

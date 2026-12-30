@@ -891,52 +891,6 @@ textarea:disabled {
   accent-color: var(--primary);
 }
 
-.auth-divider {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 18px 0 12px;
-  color: var(--muted);
-}
-
-.auth-divider::before,
-.auth-divider::after {
-  flex: 1;
-  height: 1px;
-  background: var(--border);
-  content: '';
-}
-
-.auth-social-list {
-  display: flex;
-  justify-content: center;
-  gap: 32px;
-}
-
-.auth-social-list button {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  padding: 0;
-  border: 1.5px solid var(--border);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-}
-
-.auth-social-list button:hover {
-  border-color: var(--primary);
-}
-
-.auth-social-note {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-  text-align: center;
-}
-
 .auth-field {
   margin-bottom: 12px;
 }
@@ -1195,15 +1149,6 @@ textarea:disabled {
 
   .auth-radios label {
     min-height: 38px;
-  }
-
-  .auth-divider {
-    margin: 12px 0 8px;
-  }
-
-  .auth-social-list button {
-    width: 46px;
-    height: 46px;
   }
 
   .auth-switch {
@@ -3496,7 +3441,7 @@ body:has(.auth-layout) .toast {
 
 .review-rating {
   border: 0;
-  margin: 0 0 8px;
+  margin: 0 0 12px;
   padding: 0;
 }
 
@@ -3511,8 +3456,80 @@ body:has(.auth-layout) .toast {
   color: var(--border);
 }
 
-.review-rating label.is-on {
+.review-rating label.is-on,
+.review-rating label:hover,
+.review-rating label:has(~ label:hover) {
   color: var(--star);
+}
+
+.review-rating-word {
+  margin-left: 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.review-form .field {
+  margin-bottom: 4px;
+}
+
+.review-count {
+  margin: 0 0 12px;
+  text-align: right;
+}
+
+.review-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.review-dialog {
+  width: min(520px, 100%);
+}
+
+.review-dialog-head {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.review-dialog-head > :first-child {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.review-dialog-head h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.review-dialog-head p {
+  margin: 2px 0 0;
+}
+
+.review-dialog-head .icon-btn {
+  align-self: start;
+}
+
+.review-dialog .review-form {
+  max-width: none;
+  margin: 0;
+}
+
+.review-dialog .review-rating label {
+  font-size: 2.1rem;
+  line-height: 1.2;
+}
+
+.review-dialog .review-form-actions {
+  justify-content: flex-end;
 }
 
 .review-rating input {
@@ -4647,6 +4664,12 @@ body:has(.auth-layout) .toast {
   grid-column: 2 / -1;
 }
 
+/* Dòng có nút đánh giá: ảnh cao bằng cả tên lẫn nút, nút nằm sát dưới tên */
+.order-items li:has(.order-item-review) .order-item-image {
+  grid-row: span 2;
+  align-self: start;
+}
+
 .order-delivery {
   display: grid;
   gap: 14px;
@@ -4709,8 +4732,16 @@ body:has(.auth-layout) .toast {
   gap: 12px;
 }
 
+/* 2 nút chia đều cột phải; chữ dài quá thì nút tự xuống dòng chứ không tràn khỏi cột */
 .order-actions .btn {
-  min-width: 220px;
+  flex: 1 1 0;
+  min-width: max-content;
+  max-width: 220px;
+  padding-inline: 10px;
+}
+
+.order-side > .alert {
+  margin: 0;
 }
 
 @media (max-width: 1160px) {
@@ -4784,11 +4815,12 @@ body:has(.auth-layout) .toast {
   }
 
   .order-items .order-item-review {
-    grid-column: 1 / -1;
+    margin-top: 0;
   }
 
   .order-actions .btn {
     flex: 1 1 100%;
+    max-width: none;
   }
 }
 
@@ -6174,18 +6206,12 @@ body:has(.auth-layout) .toast {
   white-space: nowrap;
 }
 
-.pending-review .review-form,
-.order-item-review .review-form {
+.pending-review .review-form {
   margin: 12px 0 4px;
 }
 
 .order-item-review {
-  margin-top: 6px;
-}
-
-/* Ô đánh giá đang mở: giá và thành tiền đứng ở đầu dòng, không trôi xuống giữa */
-.order-items li:has(.review-form) {
-  align-items: start;
+  margin-top: 8px;
 }
 
 .review-reminder > svg {
@@ -6684,13 +6710,6 @@ body:has(.auth-layout) .toast {
 .invoice-table .invoice-money {
   text-align: right;
   white-space: nowrap;
-}
-
-.invoice-table .invoice-index th {
-  padding: 2px 8px;
-  font-weight: 400;
-  font-style: italic;
-  text-align: center;
 }
 
 .invoice-total {

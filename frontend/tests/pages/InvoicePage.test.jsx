@@ -55,7 +55,7 @@ describe('InvoicePage', () => {
     expect(screen.getByText('14000001')).toBeInTheDocument();
     expect(screen.getByText('Đơn vị bán hàng:')).toBeInTheDocument();
     expect(screen.getByText('Mã số thuế:')).toBeInTheDocument();
-    expect(screen.getByRole('row', { name: '1 2 3 4 5 6 = 4 × 5' })).toBeInTheDocument();
+    expect(screen.queryByRole('row', { name: /4 × 5/ })).not.toBeInTheDocument();
     const row = screen.getByRole('row', { name: /Balo du lịch/ });
     expect(within(row).getByText('Balo du lịch (Đen)')).toBeInTheDocument();
     expect(within(row).getByText('Cái')).toBeInTheDocument();

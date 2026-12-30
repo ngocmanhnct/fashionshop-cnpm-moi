@@ -150,7 +150,8 @@ describe('SegmentPage', () => {
 
   it('mỗi nhóm hiện doanh thu và mở được hồ sơ nhóm', async () => {
     renderWithContext(<SegmentPage />, { path: '/segments' });
-    expect(await screen.findByText('5 khách')).toBeInTheDocument();
+    const card = (await screen.findByRole('heading', { name: 'Khách VIP' })).closest('article');
+    expect(card).toHaveTextContent('5 khách');
     expect(screen.getByText(/45\.000\.000/)).toBeInTheDocument();
     expect(screen.getByText('(61,5% tổng)')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Hồ sơ nhóm' })).toHaveAttribute(
@@ -158,6 +159,34 @@ describe('SegmentPage', () => {
       '/segments/VIP'
     );
     expect(screen.getByText('Giữ chân nhóm mang lại nhiều doanh thu nhất')).toBeInTheDocument();
+  });
+
+  it('hiện số liệu tổng quan và thông tin lần huấn luyện', async () => {
+    renderWithContext(<SegmentPage />, { path: '/segments' });
+    const total = await screen.findByText('Tổng khách hàng');
+    expect(total.closest('div')).toHaveTextContent('52 khách');
+    expect(screen.getByText('Khách đã phân nhóm').closest('div')).toHaveTextContent('40 khách');
+    expect(screen.getByText('Số nhóm phân tích').closest('div')).toHaveTextContent('1 nhóm');
+    expect(screen.getByText('Silhouette = 0,384')).toBeInTheDocument();
+    expect(screen.getByText('K = 4 nhóm (điểm gãy Elbow: 4)')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Xem danh sách' })).toHaveAttribute(
+      'href',
+      '/customers?segment=NONE'
+    );
+  });
+
+  it('chưa có mô hình thì báo lý do, vẫn hiện số khách chưa phân nhóm', async () => {
+    customerAdminApi.getSegments.mockResolvedValue({
+      model: null,
+      segments: [],
+      segmentedCount: 0,
+      unsegmentedCount: 12,
+    });
+    renderWithContext(<SegmentPage />, { path: '/segments' });
+    expect(await screen.findByText(/Chưa có mô hình phân nhóm/)).toBeInTheDocument();
+    expect(screen.queryByText(/Silhouette =/)).not.toBeInTheDocument();
+    const card = screen.getByRole('heading', { name: 'Chưa phân nhóm' }).closest('article');
+    expect(card).toHaveTextContent('12 khách');
   });
 });
 

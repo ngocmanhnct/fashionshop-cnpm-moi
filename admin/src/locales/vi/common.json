@@ -10,6 +10,7 @@
   "orders": "{{n}} đơn",
   "close": "Đóng",
   "retry": "Thử lại",
+  "reload": "Tải lại",
   "detailError": "Không tải được chi tiết",
   "loading": "Đang tải...",
   "add": "Thêm",

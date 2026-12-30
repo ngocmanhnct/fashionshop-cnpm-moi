@@ -95,6 +95,7 @@ describe('ProductReviews', () => {
     expect(saveMyReview).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getByLabelText('4 sao'));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Nhận xét (không bắt buộc)'), 'Ổn');
     await userEvent.click(submit);
     expect(saveMyReview).toHaveBeenCalledWith(3, { rating: 4, comment: 'Ổn' });

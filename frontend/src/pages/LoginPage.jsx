@@ -3,7 +3,6 @@ import { Link, Navigate, useLocation } from 'react-router';
 import AuthCard from '../components/AuthCard';
 import AuthField from '../components/AuthField';
 import Icon from '../components/Icon';
-import SocialLogin from '../components/SocialLogin';
 import { useAuth } from '../hooks/useAuth';
 import { getErrorMessage, getFieldErrors } from '../services/errorMessage';
 import { landingPath, returnState } from '../services/returnPath';
@@ -82,7 +81,6 @@ function LoginPage() {
           {submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
         </button>
       </form>
-      <SocialLogin action="đăng nhập" />
       <p className="auth-switch">
         Chưa có tài khoản?{' '}
         <Link to="/register" state={returnState(location.state?.from)}>
