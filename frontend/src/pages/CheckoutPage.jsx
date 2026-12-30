@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import AddressForm from '../components/AddressForm';
 import AddressText from '../components/AddressText';
 import { useApiData } from '../hooks/useApiData';
@@ -26,18 +26,25 @@ const FREE_SHIPPING_THRESHOLD = 500_000;
  *
  * Mã định danh lần đặt hàng (BR-10) được sinh 1 lần khi mở trang: bấm lại sau khi mất mạng gửi
  * cùng mã, backend trả lại đơn đã tạo thay vì tạo thêm đơn.
+ *
+ * "Mua ngay" mở /checkout?variantId=…&quantity=…: chỉ đặt món đó, giỏ hàng giữ nguyên.
  */
 function CheckoutPage() {
   const navigate = useNavigate();
   const showToast = useToast();
   const { refresh: refreshCart, loading: cartLoading } = useCart();
+  const [searchParams] = useSearchParams();
+  const variantId = Number(searchParams.get('variantId'));
+  const quantity = Number(searchParams.get('quantity'));
+  const buyNow = variantId > 0 && quantity > 0 ? { variantId, quantity } : null;
   // Vừa đăng nhập thì CartProvider còn đang gộp giỏ của trình duyệt vào tài khoản: chờ gộp xong
   // mới xem trước đơn, nếu không preview đọc giỏ cũ và báo giỏ trống (issue #63).
   // Mã giảm giá khách bấm "Áp dụng" nằm trong requestKey: đổi mã là tải lại tóm tắt.
   const [voucherInput, setVoucherInput] = useState('');
   const [appliedCode, setAppliedCode] = useState('');
-  const preview = useApiData(cartLoading ? null : `checkout-preview:${appliedCode}`, () =>
-    getCheckoutPreview(appliedCode)
+  const previewKey = `checkout-preview:${appliedCode}:${variantId}:${quantity}`;
+  const preview = useApiData(cartLoading ? null : previewKey, () =>
+    buyNow ? getCheckoutPreview(appliedCode, buyNow) : getCheckoutPreview(appliedCode)
   );
   const addressBook = useApiData('addresses', listAddresses);
   // Không tải được mã được tặng thì chỉ thiếu nút chọn nhanh, khách vẫn gõ mã được.
@@ -70,7 +77,11 @@ function CheckoutPage() {
     return (
       <div className="empty-state">
         <h1>Thanh toán</h1>
-        <p>Giỏ hàng của bạn đang trống.</p>
+        <p>
+          {buyNow
+            ? (summary.notices[0]?.message ?? 'Sản phẩm này hiện không mua được.')
+            : 'Giỏ hàng của bạn đang trống.'}
+        </p>
         <Link to="/products" className="btn btn-primary">
           Xem sản phẩm
         </Link>
@@ -96,6 +107,7 @@ function CheckoutPage() {
         addressId: selected.id,
         expectedTotal: summary.total,
         voucherCode: summary.voucherCode ?? null,
+        ...(buyNow && { buyNow }),
       });
       refreshCart().catch(() => {});
       if (method === 'ONLINE') {
@@ -252,9 +264,15 @@ function CheckoutPage() {
                 </li>
               ))}
             </ul>
-            <Link to="/cart" className="small">
-              Sửa giỏ hàng
-            </Link>
+            {buyNow ? (
+              <Link to={`/products/${summary.items[0].productId}`} className="small">
+                Quay lại sản phẩm
+              </Link>
+            ) : (
+              <Link to="/cart" className="small">
+                Sửa giỏ hàng
+              </Link>
+            )}
           </section>
         </div>
         <aside className="cart-summary">

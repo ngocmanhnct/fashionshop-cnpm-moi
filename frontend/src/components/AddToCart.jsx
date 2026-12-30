@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useCart } from '../hooks/useCart';
 import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../services/errorMessage';
@@ -7,7 +7,7 @@ import { MAX_QUANTITY } from '../services/guestCart';
 import QuantityStepper from './QuantityStepper';
 
 /**
- * Chọn số lượng và thêm vào giỏ hàng ở trang chi tiết (US-06). Số lượng chọn được tối đa bằng
+ * Chọn số lượng rồi thêm vào giỏ hàng hoặc mua ngay ở trang chi tiết (US-06). Số lượng chọn được tối đa bằng
  * tồn kho trừ số đã có trong giỏ (chỉ để tham khảo; tồn kho chỉ bị trừ khi đặt hàng, BR-08).
  * VariantPicker tạo lại component này mỗi khi đổi biến thể (key), nên số lượng và lỗi cũ
  * không áp sang biến thể khác.
@@ -19,6 +19,7 @@ import QuantityStepper from './QuantityStepper';
 function AddToCart({ variant, missingTiers, onAdded }) {
   const { mode, cart, addItem } = useCart();
   const showToast = useToast();
+  const navigate = useNavigate();
   const [quantity, setQuantity] = useState(1);
   const [status, setStatus] = useState({ type: 'idle', message: '' });
 
@@ -29,14 +30,21 @@ function AddToCart({ variant, missingTiers, onAdded }) {
   const submitting = status.type === 'submitting';
   const effectiveQuantity = Math.min(quantity, Math.max(available, 1));
 
+  const askForVariant = () =>
+    setStatus({
+      type: 'error',
+      message: `Vui lòng chọn ${missingTiers.join(' và ').toLowerCase()}`,
+    });
+
+  // Không qua giỏ: trang thanh toán chỉ đặt món này. Khách chưa đăng nhập được đưa đi đăng nhập
+  // rồi quay lại đúng đường dẫn này.
+  const handleBuyNow = (amount) => {
+    if (!variant) return askForVariant();
+    navigate(`/checkout?variantId=${variant.id}&quantity=${amount}`);
+  };
+
   const handleAdd = async () => {
-    if (!variant) {
-      setStatus({
-        type: 'error',
-        message: `Vui lòng chọn ${missingTiers.join(' và ').toLowerCase()}`,
-      });
-      return;
-    }
+    if (!variant) return askForVariant();
     setStatus({ type: 'submitting', message: '' });
     try {
       await addItem(variant.id, effectiveQuantity);
@@ -54,7 +62,10 @@ function AddToCart({ variant, missingTiers, onAdded }) {
       {variant && available <= 0 ? (
         <p className="muted">
           Giỏ hàng đã có {inCart} sản phẩm này, bằng số lượng còn lại.{' '}
-          <Link to="/cart">Xem giỏ hàng</Link>
+          <Link to="/cart">Xem giỏ hàng</Link>{' '}
+          <button type="button" className="btn-link" onClick={() => handleBuyNow(1)}>
+            Mua ngay
+          </button>
         </p>
       ) : (
         <div className="add-to-cart-row">
@@ -72,6 +83,14 @@ function AddToCart({ variant, missingTiers, onAdded }) {
             disabled={submitting || mode === null}
           >
             {submitting ? 'Đang thêm...' : 'Thêm vào giỏ hàng'}
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => handleBuyNow(effectiveQuantity)}
+            disabled={submitting}
+          >
+            Mua ngay
           </button>
         </div>
       )}
