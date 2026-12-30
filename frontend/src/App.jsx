@@ -9,6 +9,7 @@ import CheckoutPage from './pages/CheckoutPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import HealthCheckPage from './pages/HealthCheckPage';
 import HomePage from './pages/HomePage';
+import InvoicePage from './pages/InvoicePage';
 import LoginPage from './pages/LoginPage';
 import NotFoundPage from './pages/NotFoundPage';
 import OffersPage from './pages/OffersPage';
@@ -33,6 +34,15 @@ function App() {
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
       </Route>
+      {/* Ngoài Layout: in ra chỉ có tờ hóa đơn */}
+      <Route
+        path="orders/:id/invoice"
+        element={
+          <RequireLogin>
+            <InvoicePage />
+          </RequireLogin>
+        }
+      />
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="products" element={<ProductsPage />} />
