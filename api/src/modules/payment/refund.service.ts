@@ -5,7 +5,7 @@ import { ConflictError, NotFoundError } from '../../core/http/errors.js';
 import { logger } from '../../core/logger.js';
 import { now } from '../../core/time/clock.js';
 import { orderRepository } from '../order/order.repository.js';
-import { createDateOf } from './payment.service.js';
+import { createDateOf } from './txn-ref.js';
 
 // Lưu trong đơn rồi mới hiện: khai ở đầu file để luôn tra được mã (xem vnpay.client.ts).
 const MANUAL = coded('REFUND_MANUAL', 'Quản trị viên xác nhận đã hoàn tiền thủ công');

@@ -1,4 +1,4 @@
-import { vnPayClient, vnpayTime } from '../../clients/vnpay.client.js';
+import { vnPayClient } from '../../clients/vnpay.client.js';
 import { withTransaction } from '../../core/db/transaction.js';
 import { ConflictError, InvalidRequestError, NotFoundError } from '../../core/http/errors.js';
 import { logger } from '../../core/logger.js';
@@ -10,10 +10,10 @@ import { PAYMENT_TIMEOUT_MS } from '../order/order.model.js';
 import { orderRepository } from '../order/order.repository.js';
 import { newRefund, orderService } from '../order/order.service.js';
 import { requestRecompute, STRONG_ACTION_DELAY_MS } from '../recompute/recompute.service.js';
+import { orderIdOf, txnRefOf } from './txn-ref.js';
 
 /** Thời hạn 1 đường dẫn thanh toán. */
 export const LINK_TTL_MS = 15 * 60_000;
-const CREATE_DATE_LENGTH = 14;
 
 export type CallbackOutcome =
   | 'PAID'
@@ -27,21 +27,6 @@ export type CallbackOutcome =
 export interface CallbackResult {
   outcome: CallbackOutcome;
   orderId: number | null;
-}
-
-/** 14 chữ số cuối của vnp_TxnRef là thời điểm tạo link (vnp_TransactionDate khi hoàn tiền). */
-export const createDateOf = (txnRef: string) => txnRef.slice(-CREATE_DATE_LENGTH);
-
-function orderIdOf(txnRef: string | undefined): number | null {
-  if (
-    !txnRef ||
-    txnRef.length <= CREATE_DATE_LENGTH ||
-    txnRef.length > CREATE_DATE_LENGTH + 15 ||
-    !/^\d+$/.test(txnRef)
-  ) {
-    return null;
-  }
-  return Number(txnRef.slice(0, -CREATE_DATE_LENGTH));
 }
 
 /** Thanh toán VNPay (US-10; BR-28, BR-34). */
@@ -59,7 +44,7 @@ export const paymentService = {
     if (at >= deadline) throw new ConflictError('Đơn hàng đã quá hạn thanh toán và sẽ tự hủy');
     let expiresAt = new Date(at.getTime() + LINK_TTL_MS);
     if (expiresAt > deadline) expiresAt = deadline;
-    const txnRef = `${order._id}${vnpayTime(at)}`;
+    const txnRef = txnRefOf(order._id, at);
     const paymentUrl = vnPayClient.paymentUrl({
       txnRef,
       amount: order.totalAmount,
@@ -74,7 +59,7 @@ export const paymentService = {
   /** Xử lý dữ liệu VNPay gửi về (trang trả về và IPN); chạy lại nhiều lần vẫn đúng. */
   async handleCallback(params: Record<string, string>): Promise<CallbackResult> {
     if (!vnPayClient.verify(params)) return { outcome: 'INVALID_SIGNATURE', orderId: null };
-    const orderId = orderIdOf(params.vnp_TxnRef);
+    const orderId = orderIdOf(params.vnp_TxnRef ?? '');
     if (orderId === null) return { outcome: 'ORDER_NOT_FOUND', orderId: null };
     return withTransaction(async () => {
       const found = await orderRepository.findById(orderId);
