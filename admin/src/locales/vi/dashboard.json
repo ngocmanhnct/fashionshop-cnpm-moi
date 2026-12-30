@@ -26,7 +26,6 @@
   "deliveredCount": "{{n}} đơn đã giao",
   "loading": "Đang tải số liệu...",
   "loadError": "Không tải được bảng điều khiển",
-  "apply": "Xem",
   "exportExcel": "Xuất Excel",
   "exporting": "Đang xuất...",
   "exportError": "Không xuất được tệp Excel",
