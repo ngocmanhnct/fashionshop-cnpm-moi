@@ -1,3 +1,4 @@
+import ExcelJS from 'exceljs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ProductEventLogModel } from '../../../src/modules/activity/activity.model.js';
 import { AccountModel } from '../../../src/modules/auth/account.model.js';
@@ -144,5 +145,77 @@ describe('bảng điều khiển (US-26, BR-45)', () => {
     expect(year.body.days).toHaveLength(366);
     await dashboard({ from: '2031-13-01' }).expect(400);
     await dashboard({ from: '2031-02-30' }).expect(400);
+  });
+});
+
+/** Tải tệp nhị phân qua supertest. */
+const download = (query: Record<string, string>, token = admin) =>
+  api()
+    .get('/api/admin/dashboard/export')
+    .query(query)
+    .set(bearer(token))
+    .buffer(true)
+    .parse((res, done) => {
+      const chunks: Buffer[] = [];
+      res.on('data', (c: Buffer) => chunks.push(c));
+      res.on('end', () => done(null, Buffer.concat(chunks)));
+    });
+
+describe('xuất Excel bảng điều khiển', () => {
+  it('đủ 6 trang tính, số liệu là số, đúng khoảng ngày', async () => {
+    const buyer = await customerSince('2032-03-02T09:00');
+    const shoe = await createProduct({ name: '=Giày xuất Excel' });
+    await insertOrder(buyer, {
+      totalAmount: 230_000,
+      subtotalAmount: 200_000,
+      createdAt: at('2032-03-03T01:00'),
+      items: [{ productId: shoe.id, quantity: 2 }],
+    });
+    const res = await download({ from: '2032-03-01', to: '2032-03-05' }).expect(200);
+    expect(res.headers['content-type']).toContain('spreadsheetml.sheet');
+    expect(res.headers['content-disposition']).toBe(
+      'attachment; filename=bao-cao-2032-03-01_2032-03-05.xlsx'
+    );
+    const book = new ExcelJS.Workbook();
+    await book.xlsx.load(res.body as never);
+    expect(book.worksheets.map((s) => s.name)).toEqual([
+      'Tổng quan',
+      'Theo ngày',
+      'Trạng thái đơn',
+      'Sản phẩm bán chạy',
+      'Gợi ý theo vị trí',
+      'Gợi ý theo nguồn',
+    ]);
+    const rows = (name: string) => {
+      const values: unknown[][] = [];
+      book.getWorksheet(name)!.eachRow((r) => values.push((r.values as unknown[]).slice(1)));
+      return values;
+    };
+    expect(rows('Tổng quan')).toContainEqual(['Doanh thu', 230_000]);
+    expect(rows('Theo ngày')).toContainEqual(['03/03/2032', 230_000, 1, 1]);
+    expect(rows('Trạng thái đơn')).toContainEqual(['Đã giao', 1]);
+    expect(rows('Theo ngày')).toContainEqual(['Tổng cộng', 230_000, 1, 1]);
+    expect(rows('Trạng thái đơn')).toContainEqual(['Tổng cộng', 1]);
+    const first = book.getWorksheet('Theo ngày')!;
+    expect(first.getCell('A1').value).toBe('AURA BOUTIQUE');
+    expect(first.getCell('A2').value).toBe('BÁO CÁO DOANH THU THEO NGÀY');
+    expect(rows('Theo ngày').flat()).toContain('Người lập biểu');
+    // Chỉ trang có tiền mới ghi đơn vị tính.
+    expect(rows('Theo ngày').flat()).toContain('Đơn vị tính: VNĐ');
+    expect(rows('Trạng thái đơn').flat()).not.toContain('Đơn vị tính: VNĐ');
+    // Tên bắt đầu bằng "=" vẫn là chữ, không thành công thức.
+    expect(rows('Sản phẩm bán chạy')).toContainEqual([
+      1,
+      '=Giày xuất Excel',
+      2,
+      expect.any(Number),
+    ]);
+  });
+
+  it('chỉ quản trị viên tải được; khoảng ngày sai thì 400', async () => {
+    const customer = await createCustomer();
+    await api().get('/api/admin/dashboard/export').expect(401);
+    await download({}, customer.token).expect(403);
+    await download({ from: '2032-03-05', to: '2032-03-01' }).expect(400);
   });
 });
